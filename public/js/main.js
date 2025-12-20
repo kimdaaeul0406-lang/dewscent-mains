@@ -1151,30 +1151,62 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
           return random / 233280;
         };
         
-        // 🎯 감정 키워드와 매칭되는 상품 찾기
-        let matchedProducts = productsArray.filter(p => {
-          const searchText = (p.name + ' ' + (p.desc || '') + ' ' + (p.category || '') + ' ' + (p.type || '')).toLowerCase();
-          // 키워드 중 하나라도 포함되면 매칭
-          return keywords.some(keyword => searchText.includes(keyword.toLowerCase()));
+        // 🎯 카테고리별로 상품 분류
+        const categories = {
+          '향수': [],
+          '디퓨저': [],
+          '바디미스트': [],
+          '기타': []
+        };
+
+        productsArray.forEach(p => {
+          const cat = p.category || p.type || '기타';
+          if (categories[cat]) {
+            categories[cat].push(p);
+          } else {
+            categories['기타'].push(p);
+          }
         });
-        
-        console.log(`[openEmotionRecommendation] 키워드 매칭 상품: ${matchedProducts.length}개`);
-        
-        // 매칭된 상품이 10개 미만이면 전체에서 랜덤 추가
-        if (matchedProducts.length < 10) {
-          const remaining = productsArray.filter(p => !matchedProducts.find(m => m.id === p.id));
-          matchedProducts = [...matchedProducts, ...remaining];
+
+        console.log('[openEmotionRecommendation] 카테고리별 상품:',
+          Object.keys(categories).map(k => `${k}:${categories[k].length}`).join(', '));
+
+        // 각 카테고리에서 골고루 선택 (시드 기반 랜덤)
+        let selectedProducts = [];
+        const categoriesArray = Object.keys(categories).filter(k => categories[k].length > 0);
+
+        // 10개를 카테고리별로 균등 분배
+        const perCategory = Math.floor(10 / categoriesArray.length);
+        const remainder = 10 % categoriesArray.length;
+
+        categoriesArray.forEach((catName, idx) => {
+          const catProducts = categories[catName];
+          if (catProducts.length === 0) return;
+
+          // 시드 기반 셔플
+          const shuffled = [...catProducts];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(seededRandom() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+
+          // 카테고리별 할당량 + 나머지 분배
+          const count = perCategory + (idx < remainder ? 1 : 0);
+          selectedProducts.push(...shuffled.slice(0, Math.min(count, shuffled.length)));
+        });
+
+        // 부족하면 전체에서 랜덤 추가
+        if (selectedProducts.length < 10) {
+          const remaining = productsArray.filter(p => !selectedProducts.find(s => s.id === p.id));
+          const shuffled = [...remaining];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(seededRandom() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          selectedProducts.push(...shuffled.slice(0, 10 - selectedProducts.length));
         }
-        
-        // 시드 기반 셔플
-        const shuffled = [...matchedProducts];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(seededRandom() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        
-        // 10개 선택
-        recommendations = shuffled.slice(0, 10);
+
+        recommendations = selectedProducts.slice(0, 10);
         console.log(`[openEmotionRecommendation] 최종 추천: ${recommendations.length}개`);
         console.log('[openEmotionRecommendation] 추천 상품 종류:', 
           recommendations.map(p => p.category || p.type).join(', '));
@@ -1193,7 +1225,7 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
       modal.id = "emotionRecommendationModal";
       modal.innerHTML = `
       <div class="modal" style="max-width:500px;width:90%;" onclick="event.stopPropagation();">
-        <button class="modal-close" onclick="closeEmotionRecommendation()">×</button>
+        <button class="modal-close" data-close-modal>×</button>
         <div class="modal-header" style="text-align:center;padding:2rem 2rem 1rem;">
           <p class="modal-logo" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--sage);margin-bottom:.5rem;">
             ${emotionData?.title || "추천 향수"}
@@ -1205,17 +1237,23 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
         <div class="modal-body" style="padding:2rem;text-align:center;">
           <p style="font-size:1.1rem;color:var(--mid);margin-bottom:1rem;">상품을 준비중입니다</p>
           <p style="font-size:.9rem;color:var(--light);margin-bottom:1.5rem;">잠시 후 다시 시도해주세요.</p>
-          <button onclick="closeEmotionRecommendation()" class="form-btn primary">확인</button>
+          <button class="form-btn primary" data-close-modal>확인</button>
         </div>
       </div>
     `;
-      // 🆕 배경 클릭으로 닫기
+      document.body.appendChild(modal);
+
+      // X 버튼과 확인 버튼에 이벤트 리스너 추가
+      modal.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', closeEmotionRecommendation);
+      });
+
+      // 배경 클릭으로 닫기
       modal.addEventListener('click', function(e) {
         if (e.target === modal) {
           closeEmotionRecommendation();
         }
       });
-      document.body.appendChild(modal);
       return;
     }
 
@@ -1264,7 +1302,7 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
     
     modal.innerHTML = `
     <div class="modal" style="max-width:900px;width:90%;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation();">
-      <button class="modal-close" onclick="closeEmotionRecommendation()">×</button>
+      <button class="modal-close" data-close-modal>×</button>
       <div class="modal-header" style="text-align:center;padding:1.5rem 2rem 1rem;">
         <p class="modal-logo" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--sage);margin-bottom:.4rem;">
           ${emotionData?.title || "추천 향수"}
@@ -1278,21 +1316,27 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
           ${productsHTML}
         </div>
         <div style="text-align:center;padding-top:1rem;border-top:1px solid var(--border);">
-          <a href="pages/emotions.php?emotion=${emotionKey}" class="form-btn primary" 
+          <a href="pages/emotions.php?emotion=${emotionKey}" class="form-btn primary"
              style="display:inline-block;padding:.6rem 1.5rem;">전체보기 (${recommendations.length}개)</a>
         </div>
       </div>
     </div>
     `;
-    
-    // 🆕 배경 클릭으로 닫기
+
+    document.body.appendChild(modal);
+
+    // X 버튼에 이벤트 리스너 추가
+    const closeBtn = modal.querySelector('[data-close-modal]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeEmotionRecommendation);
+    }
+
+    // 배경 클릭으로 닫기
     modal.addEventListener('click', function(e) {
       if (e.target === modal) {
         closeEmotionRecommendation();
       }
     });
-    
-    document.body.appendChild(modal);
     
     // lazy loading 초기화
     requestAnimationFrame(() => {
