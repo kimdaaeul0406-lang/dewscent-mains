@@ -1645,7 +1645,24 @@ async function renderProducts() {
     })
     .join("");
 
-  // lazy loading 초기화
+  // 🆕 메인 상품 이미지 우선 로딩 (첫 4개만 즉시 로드)
+  const firstProducts = grid.querySelectorAll('.product-card');
+  const preloadCount = Math.min(4, firstProducts.length);
+  for (let i = 0; i < preloadCount; i++) {
+    const lazyImg = firstProducts[i].querySelector('.lazy-image');
+    if (lazyImg) {
+      const bgUrl = lazyImg.getAttribute('data-bg');
+      if (bgUrl) {
+        const imageUrl = bgUrl.startsWith('data:') ? bgUrl : `'${bgUrl}'`;
+        lazyImg.style.setProperty('background-image', `url(${imageUrl})`, 'important');
+        lazyImg.style.setProperty('background-size', 'cover', 'important');
+        lazyImg.style.setProperty('background-position', 'center', 'important');
+        lazyImg.classList.add('loaded');
+      }
+    }
+  }
+
+  // lazy loading 초기화 (나머지 이미지는 lazy load)
   requestAnimationFrame(() => {
     initLazyLoading();
   });

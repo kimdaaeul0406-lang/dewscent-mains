@@ -136,11 +136,22 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 	grid.innerHTML = '<p style="text-align:center;padding:2rem;color:var(--light);">추천 상품을 불러오는 중...</p>';
 	section.style.display = 'block';
 
+	// 상품 데이터가 로드될 때까지 대기
+	let productsArray = window.products || [];
+	if (!productsArray || productsArray.length === 0) {
+		console.log('[loadEmotionProducts] 상품 데이터 로드 중...');
+		if (typeof loadProducts === 'function') {
+			await loadProducts();
+		}
+		productsArray = window.products || [];
+	}
+
 	// 추천 상품 가져오기 (전체보기 페이지에서는 10개 추천)
 	let recommendations = [];
 	if (typeof API !== 'undefined' && API.getEmotionRecommendations) {
 		try {
 			recommendations = await API.getEmotionRecommendations(emotionKey, 10);
+			console.log('[loadEmotionProducts] 추천 상품:', recommendations.length, '개');
 		} catch (e) {
 			console.error('추천 상품 로드 실패:', e);
 		}
