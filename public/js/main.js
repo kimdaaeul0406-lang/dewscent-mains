@@ -1335,6 +1335,8 @@ function closeEmotionRecommendation() {
     window.removeEventListener("resize", () => {});
   }
 }
+// 전역 스코프에 노출 (onclick에서 호출 가능하도록)
+window.closeEmotionRecommendation = closeEmotionRecommendation;
 
 // 감정별 추천 상품 가져오기 (7일 주기)
 async function getEmotionRecommendations(emotionKey) {
@@ -1468,7 +1470,7 @@ async function renderProducts() {
   if (!grid) return;
 
   // 로딩 표시
-  grid.innerHTML = '<p style="text-align:center;color:var(--light);padding:2rem;">상품을 불러오는 중...</p>';
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--light);padding:3rem 2rem;"><p style="font-size:1rem;margin:0;">상품을 불러오는 중...</p></div>';
 
   // 1) 메인 상품 ID를 먼저 조회
   let mainIds = [];
@@ -1546,7 +1548,7 @@ async function renderProducts() {
 
   // 상품이 없으면 에러 메시지 표시
   if (displayProducts.length === 0) {
-    grid.innerHTML = '<p style="text-align:center;color:var(--light);padding:2rem;">상품을 불러올 수 없습니다. 페이지를 새로고침해주세요.</p>';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--light);padding:3rem 2rem;"><p style="font-size:1rem;margin:0;">상품을 불러올 수 없습니다. 페이지를 새로고침해주세요.</p></div>';
     return;
   }
 
