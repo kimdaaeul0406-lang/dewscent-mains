@@ -1,0 +1,44 @@
+# 환경 설정 파일 (민감한 정보 포함)
+.env
+.env.local
+.env.*.local
+includes/config.local.php
+
+# 데이터베이스
+*.sql
+*.sqlite
+*.db
+
+# 로그 파일
+*.log
+logs/
+error_log
+
+# 임시 파일
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# OS 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE 설정
+.vscode/
+.idea/
+*.sublime-*
+
+# 업로드 파일 (용량 큰 파일)
+uploads/
+upload/
+
+# 캐시
+cache/
+*.cache
+
+# 백업 파일
+*.bak
+*.backup
