@@ -122,10 +122,10 @@ async function loadProducts(options = {}, retryCount = 0) {
   
   try {
     if (typeof API !== "undefined" && API.getPublicProducts) {
-      // 초기 로드는 6~8개만 우선 로드 (메인 페이지 최초 렌더용)
+      // 초기 로드는 24개 우선 로드 (메인 페이지 최초 렌더용, 로딩 속도 개선)
       // 상품 목록 페이지는 페이징 옵션 전달
-      // options가 빈 객체 {}이면 전체 로드, limit이 있으면 해당 limit 사용, 둘 다 없으면 기본 8개
-      const loadOptions = options && Object.keys(options).length === 0 ? {} : (options.limit !== undefined ? options : { limit: 8 });
+      // options가 빈 객체 {}이면 전체 로드, limit이 있으면 해당 limit 사용, 둘 다 없으면 기본 24개
+      const loadOptions = options && Object.keys(options).length === 0 ? {} : (options.limit !== undefined ? options : { limit: 24 });
       
       // 타임아웃 제거: API.getPublicProducts가 캐시를 사용하므로 즉시 반환됨
       const result = await API.getPublicProducts(loadOptions);
@@ -1526,9 +1526,9 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
           ${productsHTML}
         </div>
         <div style="text-align:center;padding-top:1rem;border-top:1px solid var(--border);">
-          <a href="pages/products.php?fragrance=${encodeURIComponent(emotionKey)}" class="form-btn primary"
+          <a href="pages/emotions.php?emotion=${encodeURIComponent(emotionKey)}" class="form-btn primary"
              style="display:inline-block;padding:.6rem 1.5rem;"
-             onclick="event.preventDefault(); window.location.href='pages/products.php?fragrance=${encodeURIComponent(emotionKey)}';">전체보기 (${recommendations.length}개)</a>
+             onclick="event.preventDefault(); window.location.href='pages/emotions.php?emotion=${encodeURIComponent(emotionKey)}';">전체보기 (${recommendations.length}개)</a>
         </div>
       </div>
     </div>
@@ -1818,7 +1818,7 @@ async function renderProducts() {
       const imageUrl = hasImage && img.startsWith("data:") ? img : (hasImage ? `'${img}'` : '');
       
       return `
-        <div class="product-card" onclick="openProductModal(${productIndex})">
+        <div class="product-card" onclick="openProductModalById(${product.id})">
           <div class="product-image lazy-image" ${hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ''} style="position:relative;${hasImage ? `background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;` : `background-color:var(--sage-lighter) !important;`}">
             ${
               product.badge

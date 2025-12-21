@@ -166,8 +166,10 @@ try {
                 $fieldsList = "id, name, type, price, rating, reviews, badge, image, status, fragrance_type";
                 $fieldsDetail = "id, name, type, price, originalPrice, rating, reviews, badge, `desc`, image, detail_image, stock, status, fragrance_type, emotion_keys, created_at, updated_at";
                 $fields = ($limit !== null && $limit > 0 && !$search) ? $fieldsList : $fieldsDetail;
-                
-                $query = "SELECT {$fields} FROM products";
+
+                // SQL_CALC_FOUND_ROWS 사용 (COUNT 쿼리 통합)
+                $useSqlCalc = ($limit !== null || $page !== null);
+                $query = "SELECT " . ($useSqlCalc ? "SQL_CALC_FOUND_ROWS " : "") . "{$fields} FROM products";
                 $params = [];
                 $whereConditions = [];
                 
@@ -254,81 +256,30 @@ try {
                     $params[] = $limit;
                     $params[] = $offset;
                 }
-                
-                // Total count 조회 (페이징용) - WHERE 조건만 복사해서 COUNT 쿼리
-                $totalCount = 0;
-                if ($limit !== null || $page !== null) {
-                    $countQuery = "SELECT COUNT(*) as total FROM products";
-                    $countWhereConditions = [];
-                    $countParams = [];
-                    
-                    // status 조건
-                    if ($status) {
-                        $countWhereConditions[] = "status = ?";
-                        $countParams[] = $status;
-                    } else {
-                        $countWhereConditions[] = "(status = '판매중' OR status IS NULL OR status = '')";
-                    }
-                    
-                    // featured 조건
-                    if ($featured && !empty($featuredProductIds)) {
-                        $placeholders = implode(',', array_fill(0, count($featuredProductIds), '?'));
-                        $countWhereConditions[] = "id IN ($placeholders)";
-                        $countParams = array_merge($countParams, $featuredProductIds);
-                    }
-                    
-                    // category 조건
-                    if ($category) {
-                        $countWhereConditions[] = "type = ?";
-                        $countParams[] = $category;
-                    }
-                    
-                    // fragrance 조건
-                    if ($fragrance) {
-                        $countWhereConditions[] = "LOWER(fragrance_type) = LOWER(?)";
-                        $countParams[] = $fragrance;
-                    }
-                    
-                    // filter 조건
-                    if ($filter === 'best') {
-                        $countWhereConditions[] = "(badge = 'BEST' OR badge = 'best' OR reviews >= 10)";
-                    } elseif ($filter === 'new') {
-                        $countWhereConditions[] = "(badge = 'NEW' OR badge = 'new')";
-                    }
-                    
-                    // search 조건
-                    if ($search) {
-                        $countWhereConditions[] = "(name LIKE ? OR `desc` LIKE ? OR type LIKE ?)";
-                        $searchTerm = '%' . $search . '%';
-                        $countParams[] = $searchTerm;
-                        $countParams[] = $searchTerm;
-                        $countParams[] = $searchTerm;
-                    }
-                    
-                    if (!empty($countWhereConditions)) {
-                        $countQuery .= " WHERE " . implode(" AND ", $countWhereConditions);
-                    }
-                    
-                    try {
-                        $countResult = db()->fetchOne($countQuery, $countParams);
-                        $totalCount = (int)($countResult['total'] ?? 0);
-                    } catch (Exception $e) {
-                        if (defined('APP_DEBUG') && APP_DEBUG) {
-                            error_log('[Products API] Count query error: ' . $e->getMessage());
-                        }
-                        // count 실패해도 계속 진행
-                    }
-                }
-                
+
                 $queryStart = microtime(true);
                 try {
                     $products = db()->fetchAll($query, $params);
                     $queryTime = microtime(true) - $queryStart;
                     $rowCount = count($products);
-                    
+
+                    // FOUND_ROWS()로 totalCount 가져오기 (SQL_CALC_FOUND_ROWS 사용 시)
+                    $totalCount = 0;
+                    if ($useSqlCalc) {
+                        try {
+                            $foundRowsResult = db()->fetchOne("SELECT FOUND_ROWS() as total");
+                            $totalCount = (int)($foundRowsResult['total'] ?? 0);
+                        } catch (Exception $e) {
+                            if (defined('APP_DEBUG') && APP_DEBUG) {
+                                error_log('[Products API] FOUND_ROWS error: ' . $e->getMessage());
+                            }
+                            $totalCount = $rowCount; // fallback
+                        }
+                    }
+
                     // 디버그 모드에서만 상세 로그 출력
                     if (defined('APP_DEBUG') && APP_DEBUG) {
-                        error_log('[Products API] Query time: ' . round($queryTime * 1000, 2) . 'ms, Products count: ' . $rowCount);
+                        error_log('[Products API] Query time: ' . round($queryTime * 1000, 2) . 'ms, Products count: ' . $rowCount . ', Total: ' . $totalCount);
                     }
                 } catch (Exception $e) {
                     $queryTime = microtime(true) - $queryStart;
