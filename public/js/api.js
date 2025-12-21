@@ -743,21 +743,49 @@
       return productsCache;
     }
     
-    // 페이징 파라미터 추가
+    // 페이징 및 필터링 파라미터 추가
     const params = new URLSearchParams();
     if (options.limit) params.append('limit', options.limit);
     if (options.offset) params.append('offset', options.offset);
+    if (options.page) params.append('page', options.page);
+    if (options.category) params.append('category', options.category);
+    if (options.fragrance) params.append('fragrance', options.fragrance);
+    if (options.filter) params.append('filter', options.filter);
+    if (options.search) params.append('search', options.search);
+    if (options.sort) params.append('sort', options.sort);
+    if (options.featured !== undefined) params.append('featured', options.featured ? '1' : '0');
     const queryString = params.toString();
     const result = await getJSON(`/products.php${queryString ? '?' + queryString : ''}`);
     
-    // 캐시 저장 (페이징 옵션이 없을 때만)
-    if (!options.limit && Array.isArray(result)) {
-      productsCache = result;
-      productsCacheTime = now;
-      console.log('[getPublicProducts] 상품 데이터 캐시 저장:', result.length, '개');
+    // API 응답 형식: { items, total, page, limit } 또는 기존 배열 형식 (호환성)
+    let productsArray = [];
+    let totalCount = 0;
+    
+    if (result && typeof result === 'object' && !Array.isArray(result)) {
+      // 새로운 형식: { items, total, page, limit }
+      productsArray = result.items || [];
+      totalCount = result.total || 0;
+    } else if (Array.isArray(result)) {
+      // 기존 형식: 배열 (하위 호환성)
+      productsArray = result;
+      totalCount = result.length;
     }
     
-    return result;
+    // 캐시 저장 (페이징 옵션이 없을 때만, 전체 목록일 때)
+    if (!options.limit && !options.page && !options.category && !options.fragrance && !options.filter && !options.search && !options.featured) {
+      if (Array.isArray(productsArray) && productsArray.length > 0) {
+        productsCache = productsArray;
+        productsCacheTime = now;
+        console.log('[getPublicProducts] 상품 데이터 캐시 저장:', productsArray.length, '개');
+      }
+    }
+    
+    // 새로운 형식으로 반환하거나, 기존 형식 유지 (호환성)
+    if (result && typeof result === 'object' && !Array.isArray(result)) {
+      return result; // { items, total, page, limit } 형식 그대로 반환
+    }
+    
+    return productsArray; // 기존 배열 형식
   }
   
   // 상품 캐시 초기화 함수

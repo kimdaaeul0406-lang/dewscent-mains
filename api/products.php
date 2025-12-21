@@ -119,31 +119,205 @@ try {
                 $startTime = microtime(true);
                 
                 // 전체 상품 목록 조회 (판매중 상품만, 상태 인덱스 활용)
-                // 페이징 지원
+                // 페이징 및 필터링 지원
                 $status = $_GET['status'] ?? null;
                 $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : null;
                 $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
+                $page = isset($_GET['page']) ? (int)$_GET['page'] : null;
+                $category = $_GET['category'] ?? null;
+                $fragrance = $_GET['fragrance'] ?? null;
+                $filter = $_GET['filter'] ?? null;
+                $search = $_GET['search'] ?? null;
+                $sort = $_GET['sort'] ?? null;
+                $featured = isset($_GET['featured']) ? filter_var($_GET['featured'], FILTER_VALIDATE_BOOLEAN) : false;
                 
-                $query = "SELECT id, name, type, price, originalPrice, rating, reviews, badge, `desc`, 
-                         image, detail_image, stock, status, fragrance_type, emotion_keys, created_at, updated_at
-                         FROM products";
-                $params = [];
-                
-                // status 파라미터가 있으면 해당 status만, 없으면 모든 상품 조회
-                // (프론트엔드에서 판매중만 필터링하거나, 관리자에서 전체 조회 가능하도록)
-                if ($status) {
-                    $query .= " WHERE status = ?";
-                    $params[] = $status;
+                // page 파라미터가 있으면 offset 계산
+                if ($page !== null && $page > 0 && $limit !== null) {
+                    $offset = ($page - 1) * $limit;
                 }
-                // status가 없으면 모든 상품 조회 (프론트엔드에서 판매중만 필터링)
                 
-                $query .= " ORDER BY id DESC";
+                // featured가 true면 main_products 테이블에서 관리자 추천 ID 조회
+                $featuredProductIds = [];
+                if ($featured) {
+                    try {
+                        $mainProducts = db()->fetchAll(
+                            "SELECT product_id FROM main_products ORDER BY `order` ASC LIMIT 12"
+                        );
+                        $featuredProductIds = array_map(function($item) {
+                            return (int)$item['product_id'];
+                        }, $mainProducts);
+                        if (empty($featuredProductIds)) {
+                            // 관리자 추천이 없으면 빈 결과 반환
+                            echo json_encode([
+                                'items' => [],
+                                'total' => 0,
+                                'page' => $page ?? 1,
+                                'limit' => $limit ?? null
+                            ], JSON_UNESCAPED_UNICODE);
+                            exit;
+                        }
+                    } catch (Exception $e) {
+                        // main_products 테이블이 없거나 에러면 빈 배열
+                        $featuredProductIds = [];
+                    }
+                }
+                
+                // 목록 조회용 최소 필드 (성능 최적화)
+                $fieldsList = "id, name, type, price, rating, reviews, badge, image, status, fragrance_type";
+                $fieldsDetail = "id, name, type, price, originalPrice, rating, reviews, badge, `desc`, image, detail_image, stock, status, fragrance_type, emotion_keys, created_at, updated_at";
+                $fields = ($limit !== null && $limit > 0 && !$search) ? $fieldsList : $fieldsDetail;
+                
+                $query = "SELECT {$fields} FROM products";
+                $params = [];
+                $whereConditions = [];
+                
+                // status 파라미터가 있으면 해당 status만, 없으면 판매중만 (프론트엔드 목록 조회 기본값)
+                if ($status) {
+                    $whereConditions[] = "status = ?";
+                    $params[] = $status;
+                } else {
+                    // 프론트엔드 목록 조회는 기본적으로 판매중만
+                    $whereConditions[] = "(status = '판매중' OR status IS NULL OR status = '')";
+                }
+                
+                // featured 필터링 (관리자 추천)
+                if ($featured && !empty($featuredProductIds)) {
+                    $placeholders = implode(',', array_fill(0, count($featuredProductIds), '?'));
+                    $whereConditions[] = "id IN ($placeholders)";
+                    $params = array_merge($params, $featuredProductIds);
+                }
+                
+                // category 필터링 (type 필드 사용)
+                if ($category) {
+                    $whereConditions[] = "type = ?";
+                    $params[] = $category;
+                }
+                
+                // fragrance 필터링 (fragrance_type 필드 사용, 대소문자 구분 없이)
+                if ($fragrance) {
+                    $whereConditions[] = "LOWER(fragrance_type) = LOWER(?)";
+                    $params[] = $fragrance;
+                }
+                
+                // filter 필터링 (badge 또는 reviews 기준)
+                if ($filter === 'best') {
+                    // BEST 배지가 있거나 리뷰가 10개 이상
+                    $whereConditions[] = "(badge = 'BEST' OR badge = 'best' OR reviews >= 10)";
+                } elseif ($filter === 'new') {
+                    // NEW 배지가 있는 상품
+                    $whereConditions[] = "(badge = 'NEW' OR badge = 'new')";
+                }
+                
+                // search 필터링 (name, desc, type에서 검색)
+                if ($search) {
+                    $whereConditions[] = "(name LIKE ? OR `desc` LIKE ? OR type LIKE ?)";
+                    $searchTerm = '%' . $search . '%';
+                    $params[] = $searchTerm;
+                    $params[] = $searchTerm;
+                    $params[] = $searchTerm;
+                }
+                
+                // WHERE 절 구성
+                if (!empty($whereConditions)) {
+                    $query .= " WHERE " . implode(" AND ", $whereConditions);
+                }
+                
+                // 정렬: sort 파라미터 또는 filter에 따라
+                $orderBy = " ORDER BY ";
+                if ($sort === 'popular') {
+                    $orderBy .= "reviews DESC, id DESC";
+                } elseif ($sort === 'newest') {
+                    $orderBy .= "id DESC";
+                } elseif ($sort === 'price-low') {
+                    $orderBy .= "price ASC, id DESC";
+                } elseif ($sort === 'price-high') {
+                    $orderBy .= "price DESC, id DESC";
+                } elseif ($filter === 'best') {
+                    $orderBy .= "reviews DESC, id DESC";
+                } elseif ($filter === 'new') {
+                    $orderBy .= "id DESC";
+                } elseif ($featured) {
+                    // featured일 때는 main_products의 order 순서 유지
+                    if (!empty($featuredProductIds)) {
+                        $orderBy .= "FIELD(id, " . implode(',', $featuredProductIds) . ")";
+                    } else {
+                        $orderBy .= "id DESC";
+                    }
+                } else {
+                    $orderBy .= "id DESC";
+                }
+                $query .= $orderBy;
                 
                 // LIMIT 적용 (N+1 방지 및 성능 최적화)
                 if ($limit !== null && $limit > 0) {
                     $query .= " LIMIT ? OFFSET ?";
                     $params[] = $limit;
                     $params[] = $offset;
+                }
+                
+                // Total count 조회 (페이징용) - WHERE 조건만 복사해서 COUNT 쿼리
+                $totalCount = 0;
+                if ($limit !== null || $page !== null) {
+                    $countQuery = "SELECT COUNT(*) as total FROM products";
+                    $countWhereConditions = [];
+                    $countParams = [];
+                    
+                    // status 조건
+                    if ($status) {
+                        $countWhereConditions[] = "status = ?";
+                        $countParams[] = $status;
+                    } else {
+                        $countWhereConditions[] = "(status = '판매중' OR status IS NULL OR status = '')";
+                    }
+                    
+                    // featured 조건
+                    if ($featured && !empty($featuredProductIds)) {
+                        $placeholders = implode(',', array_fill(0, count($featuredProductIds), '?'));
+                        $countWhereConditions[] = "id IN ($placeholders)";
+                        $countParams = array_merge($countParams, $featuredProductIds);
+                    }
+                    
+                    // category 조건
+                    if ($category) {
+                        $countWhereConditions[] = "type = ?";
+                        $countParams[] = $category;
+                    }
+                    
+                    // fragrance 조건
+                    if ($fragrance) {
+                        $countWhereConditions[] = "LOWER(fragrance_type) = LOWER(?)";
+                        $countParams[] = $fragrance;
+                    }
+                    
+                    // filter 조건
+                    if ($filter === 'best') {
+                        $countWhereConditions[] = "(badge = 'BEST' OR badge = 'best' OR reviews >= 10)";
+                    } elseif ($filter === 'new') {
+                        $countWhereConditions[] = "(badge = 'NEW' OR badge = 'new')";
+                    }
+                    
+                    // search 조건
+                    if ($search) {
+                        $countWhereConditions[] = "(name LIKE ? OR `desc` LIKE ? OR type LIKE ?)";
+                        $searchTerm = '%' . $search . '%';
+                        $countParams[] = $searchTerm;
+                        $countParams[] = $searchTerm;
+                        $countParams[] = $searchTerm;
+                    }
+                    
+                    if (!empty($countWhereConditions)) {
+                        $countQuery .= " WHERE " . implode(" AND ", $countWhereConditions);
+                    }
+                    
+                    try {
+                        $countResult = db()->fetchOne($countQuery, $countParams);
+                        $totalCount = (int)($countResult['total'] ?? 0);
+                    } catch (Exception $e) {
+                        if (defined('APP_DEBUG') && APP_DEBUG) {
+                            error_log('[Products API] Count query error: ' . $e->getMessage());
+                        }
+                        // count 실패해도 계속 진행
+                    }
                 }
                 
                 $queryStart = microtime(true);
@@ -168,50 +342,60 @@ try {
                     exit;
                 }
                 
-                // N+1 문제 해결: 모든 variants를 한 번에 조회
-                $variantStart = microtime(true);
-                $productIds = array_column($products, 'id');
-                $allVariants = [];
-                if (!empty($productIds)) {
-                    try {
-                        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
-                        $variantQuery = "SELECT id, product_id, volume, price, stock, is_default, sort_order
-                                         FROM product_variants
-                                         WHERE product_id IN ($placeholders)
-                                         ORDER BY product_id ASC, sort_order ASC, price ASC";
-                        if (defined('APP_DEBUG') && APP_DEBUG) {
-                            error_log('[Products API] Variants query: ' . $variantQuery);
-                            error_log('[Products API] Variants params: ' . json_encode($productIds));
+                // 목록 조회일 때는 variants 생략 (성능 최적화)
+                // 상세 조회나 검색일 때만 variants 포함
+                $includeVariants = ($search !== null || $limit === null);
+                
+                if ($includeVariants) {
+                    // N+1 문제 해결: 모든 variants를 한 번에 조회
+                    $variantStart = microtime(true);
+                    $productIds = array_column($products, 'id');
+                    $allVariants = [];
+                    if (!empty($productIds)) {
+                        try {
+                            $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+                            $variantQuery = "SELECT id, product_id, volume, price, stock, is_default, sort_order
+                                             FROM product_variants
+                                             WHERE product_id IN ($placeholders)
+                                             ORDER BY product_id ASC, sort_order ASC, price ASC";
+                            if (defined('APP_DEBUG') && APP_DEBUG) {
+                                error_log('[Products API] Variants query: ' . $variantQuery);
+                                error_log('[Products API] Variants params: ' . json_encode($productIds));
+                            }
+                            $allVariants = db()->fetchAll($variantQuery, $productIds);
+                        } catch (Exception $e) {
+                            if (defined('APP_DEBUG') && APP_DEBUG) {
+                                error_log('[Products API] Variants query error: ' . $e->getMessage());
+                                error_log('[Products API] Variants stack trace: ' . $e->getTraceAsString());
+                            }
+                            $allVariants = [];
                         }
-                        $allVariants = db()->fetchAll($variantQuery, $productIds);
-                    } catch (Exception $e) {
-                        if (defined('APP_DEBUG') && APP_DEBUG) {
-                            error_log('[Products API] Variants query error: ' . $e->getMessage());
-                            error_log('[Products API] Variants stack trace: ' . $e->getTraceAsString());
+                    }
+                    
+                    // variants를 product_id로 그룹화
+                    $variantsByProduct = [];
+                    foreach ($allVariants as $variant) {
+                        $pid = $variant['product_id'];
+                        if (!isset($variantsByProduct[$pid])) {
+                            $variantsByProduct[$pid] = [];
                         }
-                        // variants 조회 실패해도 상품 목록은 반환 (variants는 빈 배열로)
-                        $allVariants = [];
+                        $variantsByProduct[$pid][] = $variant;
+                    }
+                    if (defined('APP_DEBUG') && APP_DEBUG) {
+                        $variantTime = microtime(true) - $variantStart;
+                        error_log('[Products API] Variants query time: ' . round($variantTime * 1000, 2) . 'ms, Variants count: ' . count($allVariants));
                     }
                 }
                 
-                // variants를 product_id로 그룹화
-                $variantsByProduct = [];
-                foreach ($allVariants as $variant) {
-                    $pid = $variant['product_id'];
-                    if (!isset($variantsByProduct[$pid])) {
-                        $variantsByProduct[$pid] = [];
-                    }
-                    $variantsByProduct[$pid][] = $variant;
-                }
-                if (defined('APP_DEBUG') && APP_DEBUG) {
-                    $variantTime = microtime(true) - $variantStart;
-                    error_log('[Products API] Variants query time: ' . round($variantTime * 1000, 2) . 'ms, Variants count: ' . count($allVariants));
-                }
-                
-                // variants를 각 상품에 추가 (DB 쿼리 없이)
+                // 상품 데이터 후처리
                 foreach ($products as &$p) {
-                    $p['variants'] = $variantsByProduct[$p['id']] ?? [];
-                    // 다른 필드 매핑 (기존 addVariantsToProduct 로직)
+                    if ($includeVariants) {
+                        $p['variants'] = $variantsByProduct[$p['id']] ?? [];
+                    } else {
+                        $p['variants'] = []; // 목록 조회는 variants 없음
+                    }
+                    
+                    // 필드 매핑
                     if (isset($p['type']) && !isset($p['category'])) {
                         $p['category'] = $p['type'];
                     }
@@ -246,10 +430,18 @@ try {
                 
                 if (defined('APP_DEBUG') && APP_DEBUG) {
                     $totalTime = microtime(true) - $startTime;
-                    error_log('[Products API] Total time: ' . round($totalTime * 1000, 2) . 'ms, Products: ' . count($products));
+                    error_log('[Products API] Total time: ' . round($totalTime * 1000, 2) . 'ms, Products: ' . count($products) . ', Total: ' . $totalCount);
                 }
                 
-                echo json_encode($products, JSON_UNESCAPED_UNICODE);
+                // 응답 형식: { items, total, page, limit }
+                $response = [
+                    'items' => $products,
+                    'total' => $totalCount > 0 ? $totalCount : count($products), // total이 없으면 현재 개수
+                    'page' => $page ?? 1,
+                    'limit' => $limit ?? count($products)
+                ];
+                
+                echo json_encode($response, JSON_UNESCAPED_UNICODE);
             }
             break;
 

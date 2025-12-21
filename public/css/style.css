@@ -458,6 +458,7 @@ main.visible {
   gap: 1.25rem;
   max-width: 900px;
   margin: 0 auto;
+  align-items: stretch; /* 모든 카드가 같은 높이를 갖도록 */
 }
 .emotion-card {
   background: var(--white);
@@ -467,6 +468,11 @@ main.visible {
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 180px; /* 최소 높이 설정으로 일관성 유지 */
 }
 .emotion-card:hover {
   transform: translateY(-4px);
@@ -532,11 +538,16 @@ main.visible {
   font-weight: 500;
   color: var(--dark);
   margin-bottom: 0.5rem;
+  min-height: 1.4em; /* 최소 높이 설정 */
+  width: 100%;
 }
 .emotion-desc {
   font-size: 0.8rem;
   color: var(--light);
   line-height: 1.5;
+  min-height: 2.4em; /* 최소 높이 설정 (2줄 기준) */
+  width: 100%;
+  flex: 1; /* 남은 공간 채우기 */
 }
 
 /* 감정 카드 반응형 */
