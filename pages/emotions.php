@@ -62,11 +62,57 @@ function getUrlEmotion() {
 	return params.get('emotion') || '';
 }
 
+// 감정별 색상 매핑 (스켈레톤용) - main.js와 동일
+function getEmotionColor(emotionKey) {
+	const colorMap = {
+		'calm': '#a8d5ba',        // 차분해지고 싶은 날 - 초록색
+		'warm': '#f5c2c7',        // 따뜻함이 필요한 순간 - 핑크색
+		'cozy': '#f5c2c7',        // 따뜻함 (cozy)
+		'fresh': '#a8d5e2',       // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
+		'romantic': '#f5d5e2',    // 설레는 마음을 담아 - 연한 핑크색
+		'happy': '#f5e2a8',       // 행복한 기분 - 밝은 노란색
+		'energetic': '#f5a8a8',  // 에너지 넘치는 - 밝은 오렌지/레드
+		'sophisticated': '#a8a8d5', // 세련된 - 진한 보라/네이비
+		'confident': '#d5a8a8'    // 자신감 있는 - 진한 레드/버건디
+	};
+	return colorMap[emotionKey] || '#e0e0e0'; // 기본 회색
+}
+
+// 감정 카드 스켈레톤 생성 (emotions.php 페이지용)
+function renderEmotionPageSkeleton(grid, emotionKeys = ['calm', 'warm', 'fresh', 'romantic']) {
+	grid.innerHTML = emotionKeys.map(emotionKey => {
+		const color = getEmotionColor(emotionKey);
+		const lighterColor = color + '80'; // 투명도 추가
+		
+		return `
+			<div class="emotion-card" style="opacity:0.8;">
+				<div class="emotion-visual" style="background:linear-gradient(90deg, ${color} 25%, ${lighterColor} 50%, ${color} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:120px;border-radius:50%;width:120px;height:120px;margin:0 auto 1rem;"></div>
+				<h3 class="emotion-title" style="height:1.4em;background:linear-gradient(90deg, ${color}40 25%, ${lighterColor} 50%, ${color}40 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;width:80%;margin:0 auto 0.5rem;"></h3>
+				<p class="emotion-desc" style="height:2.4em;background:linear-gradient(90deg, ${color}40 25%, ${lighterColor} 50%, ${color}40 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;width:90%;margin:0 auto;"></p>
+			</div>
+		`;
+	}).join('');
+	
+	// 스켈레톤 애니메이션 스타일 추가 (한 번만)
+	if (!document.getElementById('emotion-skeleton-style')) {
+		const style = document.createElement('style');
+		style.id = 'emotion-skeleton-style';
+		style.textContent = `
+			@keyframes skeleton-loading {
+				0% { background-position: 200% 0; }
+				100% { background-position: -200% 0; }
+			}
+		`;
+		document.head.appendChild(style);
+	}
+}
+
 // 감정 카드 로드
 async function loadEmotionCards() {
 	const grid = document.getElementById('emotionPageGrid');
 	if (!grid) return;
 
+	// 감정 카드는 스켈레톤 없이 바로 로드 (사용자 요청에 따라 제거)
 	let emotions = [];
 	if (typeof API !== 'undefined' && API.getActiveEmotions) {
 		try {
@@ -85,7 +131,7 @@ async function loadEmotionCards() {
 			} else if (result && typeof result === 'object') {
 				// 객체인 경우 배열로 변환
 				emotions = Object.values(result);
-				emotions = emotions.sort((a, b) => (a.order || 0) - (b.order || 0));
+		emotions = emotions.sort((a, b) => (a.order || 0) - (b.order || 0));
 			}
 		} catch (e) {
 			console.warn('[loadEmotionCards] 감정 로드 오류:', e.message);
@@ -145,14 +191,39 @@ async function selectEmotion(emotionKey, emotionData) {
 		}
 	});
 
-	// 로딩 표시 먼저 표시 (즉시)
+	// 로딩 표시 먼저 표시 (즉시) - 상품 카드 스켈레톤 표시
 	const section = document.getElementById('emotionProductsSection');
 	const grid = document.getElementById('emotionProductsGrid');
 	if (section) {
 		section.style.display = 'block';
 	}
 	if (grid) {
-		grid.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:300px;padding:4rem 2rem;"><p style="text-align:center;color:var(--light);font-size:1rem;">추천 상품을 불러오는 중...</p></div>';
+		// 상품 카드 스켈레톤 표시 (10개)
+		grid.className = 'products-grid';
+		grid.innerHTML = Array(10).fill(0).map(() => `
+			<div class="product-card" style="opacity:0.7;">
+				<div class="product-image" style="background:linear-gradient(90deg, var(--sage-lighter) 25%, rgba(255,255,255,0.5) 50%, var(--sage-lighter) 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:300px;border-radius:12px;"></div>
+				<div class="product-info">
+					<div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:40%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+					<div style="height:1.2rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:60%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+					<div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:50%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+					<div style="height:1.5rem;background:var(--sage-lighter);border-radius:4px;margin-top:0.5rem;width:70%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+				</div>
+			</div>
+		`).join('');
+		
+		// 스켈레톤 애니메이션 스타일 추가 (한 번만)
+		if (!document.getElementById('emotion-product-skeleton-style')) {
+			const style = document.createElement('style');
+			style.id = 'emotion-product-skeleton-style';
+			style.textContent = `
+				@keyframes skeleton-loading {
+					0% { background-position: 200% 0; }
+					100% { background-position: -200% 0; }
+				}
+			`;
+			document.head.appendChild(style);
+		}
 	}
 
 	// 추천 상품 로드 (제목은 상단 헤더에 고정, 중복 제거)
@@ -172,8 +243,134 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 	if (titleEl) titleEl.textContent = emotionData.title || '오늘, 어떤 기분인가요?';
 	if (subEl) subEl.textContent = emotionData.desc || '감정에 맞는 향기를 추천해드릴게요';
 
-	// 로딩 표시 (중앙 정렬) - 섹션은 아직 숨김 상태
-	grid.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:300px;padding:4rem 2rem;"><p style="text-align:center;color:var(--light);font-size:1rem;">추천 상품을 불러오는 중...</p></div>';
+	// 🆕 캐시 초기화 및 확인
+	if (typeof window === 'undefined') window = {};
+	if (!window.emotionPageRecommendationsCache) {
+		window.emotionPageRecommendationsCache = {};
+	}
+	
+	// 7일 주기 시드 생성 (캐시 키에 포함)
+	const now = new Date();
+	const weekNumber = Math.floor(now.getTime() / (7 * 24 * 60 * 60 * 1000));
+	const cacheKey = `${emotionKey}_${weekNumber}`;
+	
+	// 캐시 확인 (캐시 히트 시 즉시 표시)
+	if (window.emotionPageRecommendationsCache[cacheKey] && Array.isArray(window.emotionPageRecommendationsCache[cacheKey]) && window.emotionPageRecommendationsCache[cacheKey].length > 0) {
+		console.log('[loadEmotionProducts] 캐시된 추천 상품 사용:', cacheKey, window.emotionPageRecommendationsCache[cacheKey].length, '개');
+		const cachedRecommendations = window.emotionPageRecommendationsCache[cacheKey];
+		
+		// 캐시된 데이터를 allProductsForModal에 저장
+		if (typeof window !== 'undefined') {
+			window.allProductsForModal = cachedRecommendations;
+		}
+		
+		// 섹션 표시
+	section.style.display = 'block';
+
+		// 감정별 색상 가져오기 (렌더링용)
+		const emotionColor = getEmotionColor(emotionKey);
+		
+		// 캐시된 상품 즉시 렌더링 (기존 렌더링 로직과 동일하게)
+		const allProductsForModal = window.emotionsProducts || window.products || (typeof products !== 'undefined' ? products : []);
+		grid.className = 'products-grid';
+		grid.innerHTML = cachedRecommendations.map((product, index) => {
+			const productIndex = allProductsForModal.findIndex(p => p && p.id === product.id);
+			
+			const img = product.imageUrl || product.image || "";
+			const imageStyle = (() => {
+				if (img && img.trim() && img !== "null" && img !== "NULL" && img.length > 10) {
+					const imageUrl = img.startsWith("data:") ? img : `'${img}'`;
+					return `background-image:url(${imageUrl}) !important;background-size:cover !important;background-position:center !important;background-color:transparent !important;`;
+				}
+				return "";
+			})();
+			
+			// 품절 체크
+			const isSoldOut = (() => {
+				if (product.status === "품절") return true;
+				if (product.variants && Array.isArray(product.variants) && product.variants.length > 0) {
+					const hasStock = product.variants.some((v) => {
+						if (v.stock == null || typeof v.stock !== "number") return true;
+						return v.stock > 0;
+					});
+					return !hasStock;
+				}
+				return product.status !== "판매중";
+			})();
+			
+			// 상품 모달 열기 핸들러 (기존 로직과 동일)
+			const onClickHandler = productIndex >= 0 
+				? `openProductModal(${productIndex})`
+				: (typeof openProductModalById === 'function' ? `openProductModalById(${product.id})` : `alert('상품 정보를 불러올 수 없습니다.')`);
+			
+			return `
+				<div class="product-card" onclick="${onClickHandler}">
+					<div class="product-image" style="position:relative;${imageStyle}">
+						${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+						${isSoldOut ? `<div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;border-radius:12px;z-index:1;">
+							<span style="background:var(--rose);color:#fff;padding:.5rem 1rem;border-radius:8px;font-weight:600;font-size:.9rem;">품절</span>
+						</div>` : ''}
+						<button class="product-wishlist" data-id="${product.id}" onclick="event.stopPropagation();toggleWishlist(this)">
+							${typeof inWishlist !== 'undefined' && inWishlist(product.id) ? '♥' : '♡'}
+						</button>
+					</div>
+					<div class="product-info">
+						<p class="product-brand">DewScent</p>
+						${product.category || product.type ? `<p class="product-category">${product.category || product.type}</p>` : ''}
+						<p class="product-name">${product.name}</p>
+						<div class="product-rating">
+							<span class="stars">${'★'.repeat(Math.round(product.rating || 0))}</span>
+							<span class="rating-count">(${product.reviews || 0})</span>
+						</div>
+						<p class="product-price">
+							${product.variants && product.variants.length > 0 
+								? `₩${(product.variants.find(v => v.is_default)?.price || product.variants[0].price || product.price).toLocaleString()}부터`
+								: `₩${(product.price || 0).toLocaleString()}`
+							}
+						</p>
+						${product.variants && product.variants.length > 0 
+							? `<p style="font-size:.75rem;color:var(--light);margin-top:.25rem;">${product.variants.length}가지 용량</p>`
+							: ''
+						}
+					</div>
+				</div>
+			`;
+		}).join('');
+		
+		return; // 캐시 히트 시 즉시 반환
+	}
+
+	// 캐시 미스: 기존 로직 실행 (스켈레톤 표시)
+	const emotionColor = getEmotionColor(emotionKey);
+	const lighterColor = emotionColor + '80'; // 투명도 추가
+	const lightestColor = emotionColor + '40'; // 더 연한 색상
+	
+	// 상품 카드 스켈레톤 표시 (10개, 감정별 색상) - 섹션은 아직 숨김 상태
+	grid.className = 'products-grid';
+	grid.innerHTML = Array(10).fill(0).map(() => `
+		<div class="product-card" style="opacity:0.7;">
+			<div class="product-image" style="background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:300px;border-radius:12px;"></div>
+			<div class="product-info">
+				<div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:40%;"></div>
+				<div style="height:1.2rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:60%;"></div>
+				<div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:50%;"></div>
+				<div style="height:1.5rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-top:0.5rem;width:70%;"></div>
+			</div>
+		</div>
+	`).join('');
+	
+	// 스켈레톤 애니메이션 스타일 추가 (한 번만)
+	if (!document.getElementById('emotion-product-skeleton-style')) {
+		const style = document.createElement('style');
+		style.id = 'emotion-product-skeleton-style';
+		style.textContent = `
+			@keyframes skeleton-loading {
+				0% { background-position: 200% 0; }
+				100% { background-position: -200% 0; }
+			}
+		`;
+		document.head.appendChild(style);
+	}
 
 	// 감정 키워드 매핑 (서버 필터링용)
 	const emotionKeywords = {
@@ -216,6 +413,39 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 			if (productsArray.length > 0) {
 				console.log('[loadEmotionProducts] 서버 필터링 완료:', productsArray.length, '개');
 			}
+			
+			// 서버 필터링 결과가 10개 미만이면 전체 상품에서 보충
+			if (productsArray.length < 10) {
+				console.warn('[loadEmotionProducts] 서버 필터링 결과가 부족합니다. 전체 상품에서 보충합니다.');
+				
+				try {
+					const allProductsResult = await API.getPublicProducts({ limit: 100 });
+					let allProducts = [];
+					if (allProductsResult && typeof allProductsResult === 'object' && !Array.isArray(allProductsResult)) {
+						allProducts = allProductsResult.items || [];
+					} else if (Array.isArray(allProductsResult)) {
+						allProducts = allProductsResult;
+					}
+					
+					if (allProducts.length > 0) {
+						// 기존 상품과 병합 (중복 제거)
+						const existingIds = new Set(productsArray.map(p => p.id));
+						const additionalProducts = allProducts.filter(p => !existingIds.has(p.id));
+						productsArray = [...productsArray, ...additionalProducts];
+						console.log('[loadEmotionProducts] 전체 상품과 병합:', productsArray.length, '개');
+					}
+				} catch (e2) {
+					console.warn('[loadEmotionProducts] 전체 상품 로드 실패:', e2.message);
+					// 캐시 데이터로 보충
+					const existingProducts = window.emotionsProducts || window.products || (typeof products !== 'undefined' ? products : []);
+					if (existingProducts && existingProducts.length > 0) {
+						const existingIds = new Set(productsArray.map(p => p.id));
+						const additionalProducts = existingProducts.filter(p => !existingIds.has(p.id));
+						productsArray = [...productsArray, ...additionalProducts];
+						console.log('[loadEmotionProducts] 캐시 데이터로 보충:', productsArray.length, '개');
+					}
+				}
+			}
 		} catch (e) {
 			console.warn('[loadEmotionProducts] 서버 필터링 실패, 캐시 데이터 사용:', e.message);
 			// 캐시 데이터로 fallback
@@ -226,11 +456,22 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 			}
 		}
 	} else {
-		// API가 없거나 키워드가 없으면 캐시 데이터 사용
-		const existingProducts = window.emotionsProducts || window.products || (typeof products !== 'undefined' ? products : []);
-		if (existingProducts && existingProducts.length > 0) {
-			productsArray = existingProducts;
-			console.log('[loadEmotionProducts] 캐시 데이터 사용 (API 없음):', productsArray.length, '개');
+		// API가 없거나 키워드가 없으면 전체 상품 로드
+		try {
+			const allProductsResult = await API.getPublicProducts({ limit: 100 });
+			if (allProductsResult && typeof allProductsResult === 'object' && !Array.isArray(allProductsResult)) {
+				productsArray = allProductsResult.items || [];
+			} else if (Array.isArray(allProductsResult)) {
+				productsArray = allProductsResult;
+			}
+			console.log('[loadEmotionProducts] 전체 상품 로드 (API 없음):', productsArray.length, '개');
+		} catch (e) {
+			// 캐시 데이터 사용
+			const existingProducts = window.emotionsProducts || window.products || (typeof products !== 'undefined' ? products : []);
+			if (existingProducts && existingProducts.length > 0) {
+				productsArray = existingProducts;
+				console.log('[loadEmotionProducts] 캐시 데이터 사용 (API 없음):', productsArray.length, '개');
+			}
 		}
 	}
 	
@@ -254,12 +495,9 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 	
 	if (productsArray && productsArray.length > 0) {
 		// 감정 키워드는 이미 위에서 정의됨 (재사용)
-			
-			// 7일 주기 시드 생성 (메인 팝업과 동일)
-			const now = new Date();
-			const weekNumber = Math.floor(now.getTime() / (7 * 24 * 60 * 60 * 1000));
-			const emotionSeed = emotionKey.split('').reduce((acc, char, idx) => acc + char.charCodeAt(0) * (idx + 1), 0);
-			const seed = weekNumber * 10000 + emotionSeed;
+		// weekNumber는 이미 위에서 계산됨 (캐시 키 생성 시 사용), 재사용
+		const emotionSeed = emotionKey.split('').reduce((acc, char, idx) => acc + char.charCodeAt(0) * (idx + 1), 0);
+		const seed = weekNumber * 10000 + emotionSeed;
 			
 			// 시드 기반 랜덤 함수
 			let randomSeed = seed;
@@ -306,7 +544,21 @@ async function loadEmotionProducts(emotionKey, emotionData) {
 			
 			recommendations = uniqueProducts.slice(0, 10);
 			
-			console.log('[loadEmotionProducts] 자동 추천 상품:', recommendations.length, '개');
+			console.log('[loadEmotionProducts] 자동 추천 상품:', recommendations.length, '개 (목표: 10개)');
+			
+			// 🆕 추천 상품을 캐시에 저장 (다음 클릭 시 즉시 표시)
+			if (typeof window !== 'undefined' && recommendations.length > 0) {
+				if (!window.emotionPageRecommendationsCache) {
+					window.emotionPageRecommendationsCache = {};
+				}
+				window.emotionPageRecommendationsCache[cacheKey] = recommendations;
+				console.log('[loadEmotionProducts] 추천 상품 캐시 저장:', cacheKey);
+			}
+			
+			// recommendations를 allProductsForModal에 저장하여 openProductModalById에서 사용할 수 있도록
+			if (typeof window !== 'undefined') {
+				window.allProductsForModal = recommendations;
+			}
 		} else {
 			console.warn('[loadEmotionProducts] 상품 배열이 비어있습니다. 자동 추천을 생성할 수 없습니다.');
 		}

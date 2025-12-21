@@ -1828,12 +1828,22 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				return;
 			}
 			const linkValue = document.getElementById('bannerLink').value.trim();
+			const imageUrl = document.getElementById('bannerImageUrl').value.trim();
+			
+			// base64 이미지 크기 체크 (약 4MB 제한)
+			if (imageUrl && imageUrl.startsWith('data:image')) {
+				if (imageUrl.length > 4 * 1024 * 1024) {
+					alert('이미지 크기가 너무 큽니다. 이미지를 다시 선택하면 자동으로 압축됩니다.');
+					return;
+				}
+			}
+			
 			const data = {
 				title,
 				subtitle: document.getElementById('bannerSubtitle').value.trim(),
 				link: linkValue || 'pages/products.php', // 링크가 비어있으면 기본값 사용
 				order: parseInt(document.getElementById('bannerOrder').value) || 1,
-				imageUrl: document.getElementById('bannerImageUrl').value.trim(),
+				imageUrl: imageUrl,
 				active: document.getElementById('bannerActive').checked ? 1 : 0
 			};
 			
@@ -1858,7 +1868,8 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				alert('저장되었습니다.');
 			} catch (err) {
 				console.error('배너 저장 오류:', err);
-				alert('배너 저장 중 오류가 발생했습니다.');
+				const errorMessage = err.message || err.toString() || '배너 저장 중 오류가 발생했습니다.';
+				alert('배너 저장 오류: ' + errorMessage);
 			}
 		}
 		
@@ -2730,12 +2741,60 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					input.value = '';
 					return;
 				}
+				
+				// 이미지 압축 및 리사이즈
 				const reader = new FileReader();
 				reader.onload = function(e) {
-					document.getElementById('bannerImageUrl').value = e.target.result;
-					const preview = document.getElementById('bannerImagePreview');
-					preview.src = e.target.result;
-					preview.style.display = 'block';
+					const img = new Image();
+					img.onload = function() {
+						// Canvas를 사용하여 이미지 리사이즈 및 압축
+						const canvas = document.createElement('canvas');
+						const ctx = canvas.getContext('2d');
+						
+						// 최대 너비 1920px로 리사이즈 (배너는 넓게 사용)
+						const maxWidth = 1920;
+						const maxHeight = 1080;
+						let width = img.width;
+						let height = img.height;
+						
+						if (width > maxWidth || height > maxHeight) {
+							if (width > height) {
+								if (width > maxWidth) {
+									height = (height * maxWidth) / width;
+									width = maxWidth;
+								}
+							} else {
+								if (height > maxHeight) {
+									width = (width * maxHeight) / height;
+									height = maxHeight;
+								}
+							}
+						}
+						
+						canvas.width = width;
+						canvas.height = height;
+						ctx.drawImage(img, 0, 0, width, height);
+						
+						// JPEG 품질 0.85로 압축 (base64 크기 최적화)
+						const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+						
+						// base64 문자열 크기 체크 (약 4MB 제한 - base64는 원본보다 약 33% 큼)
+						if (compressedDataUrl.length > 4 * 1024 * 1024) {
+							alert('이미지가 너무 큽니다. 더 작은 이미지를 사용해주세요.');
+							input.value = '';
+							return;
+						}
+						
+						document.getElementById('bannerImageUrl').value = compressedDataUrl;
+						const preview = document.getElementById('bannerImagePreview');
+						preview.src = compressedDataUrl;
+						preview.style.display = 'block';
+					};
+					img.onerror = function() {
+						alert('이미지를 로드할 수 없습니다.');
+						input.value = '';
+					};
+					img.src = e.target.result;
 				};
 				reader.readAsDataURL(file);
 			}

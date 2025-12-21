@@ -999,10 +999,58 @@ function handleBannerClick(link) {
 // 자동 슬라이드 시작
 sliderInterval = setInterval(nextSlide, 4000);
 
+// 감정별 색상 매핑 (스켈레톤용)
+function getEmotionColor(emotionKey) {
+  const colorMap = {
+    'calm': '#a8d5ba',        // 차분해지고 싶은 날 - 초록색
+    'warm': '#f5c2c7',        // 따뜻함이 필요한 순간 - 핑크색
+    'cozy': '#f5c2c7',        // 따뜻함 (cozy)
+    'fresh': '#a8d5e2',       // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
+    'romantic': '#f5d5e2',    // 설레는 마음을 담아 - 연한 핑크색
+    'happy': '#f5e2a8',       // 행복한 기분 - 밝은 노란색
+    'energetic': '#f5a8a8',  // 에너지 넘치는 - 밝은 오렌지/레드
+    'sophisticated': '#a8a8d5', // 세련된 - 진한 보라/네이비
+    'confident': '#d5a8a8'    // 자신감 있는 - 진한 레드/버건디
+  };
+  return colorMap[emotionKey] || '#e0e0e0'; // 기본 회색
+}
+
+// 감정 카드 스켈레톤 생성
+function renderEmotionSkeleton(grid, emotionKeys = ['calm', 'warm', 'fresh', 'romantic']) {
+  grid.innerHTML = emotionKeys.map(emotionKey => {
+    const color = getEmotionColor(emotionKey);
+    const lighterColor = color + '80'; // 투명도 추가
+    
+    return `
+      <div class="emotion-card" style="opacity:0.8;">
+        <div class="emotion-visual" style="background:linear-gradient(90deg, ${color} 25%, ${lighterColor} 50%, ${color} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:120px;border-radius:50%;width:120px;height:120px;margin:0 auto 1rem;"></div>
+        <h3 class="emotion-title" style="height:1.4em;background:linear-gradient(90deg, ${color}40 25%, ${lighterColor} 50%, ${color}40 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;width:80%;margin:0 auto 0.5rem;"></h3>
+        <p class="emotion-desc" style="height:2.4em;background:linear-gradient(90deg, ${color}40 25%, ${lighterColor} 50%, ${color}40 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;width:90%;margin:0 auto;"></p>
+      </div>
+    `;
+  }).join('');
+  
+  // 스켈레톤 애니메이션 스타일 추가 (한 번만)
+  if (!document.getElementById('skeleton-style')) {
+    const style = document.createElement('style');
+    style.id = 'skeleton-style';
+    style.textContent = `
+      @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
 // 감정 섹션 동적 로드
 async function loadEmotionSection() {
   const grid = document.getElementById("emotionGrid");
   if (!grid) return;
+
+  // 기본 스켈레톤 UI 즉시 표시 (기본 감정 키 사용)
+  renderEmotionSkeleton(grid, ['calm', 'warm', 'fresh', 'romantic']);
 
   // 관리자에서 설정한 활성 감정만 가져오기
   let emotions = [];
@@ -1017,6 +1065,12 @@ async function loadEmotionSection() {
         // 배열이 아니면 빈 배열로 설정
         emotions = [];
         console.warn('[loadEmotionSection] emotions가 배열이 아닙니다:', result);
+      }
+      
+      // 실제 감정 키를 기반으로 스켈레톤 업데이트 (데이터 로드 중)
+      if (emotions.length > 0) {
+        const emotionKeys = emotions.map(e => e.key);
+        renderEmotionSkeleton(grid, emotionKeys);
       }
     }
   } catch (e) {
@@ -1082,21 +1136,47 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
   const modalInstanceId = Date.now() + '_' + Math.random();
   window.currentEmotionModalId = modalInstanceId;
   
-  // 간단한 로딩 표시
+  // 감정별 색상 가져오기
+  const emotionColor = getEmotionColor(emotionKey);
+  const lighterColor = emotionColor + '80'; // 투명도 추가
+  const lightestColor = emotionColor + '40'; // 더 연한 색상
+  
+  // 스켈레톤 UI가 포함된 로딩 모달 표시 (감정별 색상 적용)
   const loadingModal = document.createElement("div");
   loadingModal.className = "modal-overlay active";
   loadingModal.id = "emotionRecommendationModal";
   loadingModal.dataset.instanceId = modalInstanceId;
   loadingModal.innerHTML = `
-    <div class="modal" style="max-width:500px;width:90%;" onclick="event.stopPropagation();">
-      <div class="modal-body" style="padding:2rem;text-align:center;">
-        <p style="font-size:1rem;color:var(--mid);margin-bottom:1rem;">추천 상품을 불러오는 중...</p>
-        <div style="width:40px;height:40px;border:3px solid var(--sage-lighter);border-top-color:var(--sage);border-radius:50%;margin:1rem auto;animation:spin 1s linear infinite;"></div>
+    <div class="modal" style="max-width:900px;width:90%;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation();">
+      <button class="modal-close" style="position:absolute;top:1rem;right:1rem;z-index:10;background:transparent;border:none;font-size:2rem;cursor:pointer;color:var(--mid);line-height:1;" onclick="closeEmotionRecommendation()">×</button>
+      <div class="modal-header" style="text-align:center;padding:1.5rem 2rem 1rem;">
+        <p class="modal-logo" style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--sage);margin-bottom:.4rem;">
+          ${emotionData?.title || "추천 향수"}
+        </p>
+        <p class="modal-subtitle" style="color:var(--mid);font-size:.85rem;">
+          ${emotionData?.desc || "이 기분에 어울리는 향기를 추천해드려요"}
+        </p>
+      </div>
+      <div class="modal-body" style="padding:1rem 2rem 2rem;">
+        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1rem;margin-bottom:1.5rem;align-items:stretch;" id="emotionProductsGridModal">
+          ${Array(4).fill(0).map(() => `
+            <div class="product-card" style="opacity:0.7;">
+              <div class="product-image" style="background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:200px;border-radius:12px;"></div>
+              <div class="product-info" style="padding:0.8rem 0;">
+                <div style="height:0.9rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:40%;"></div>
+                <div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:60%;"></div>
+                <div style="height:0.8rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:50%;"></div>
+                <div style="height:1.2rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-top:0.4rem;width:70%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       </div>
     </div>
     <style>
-      @keyframes spin {
-        to { transform: rotate(360deg); }
+      @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
       }
     </style>
   `;
@@ -1137,7 +1217,7 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
         );
         
         const result = await Promise.race([
-          API.getPublicProducts({ search: searchKeyword, limit: 20, page: 1 }),
+          API.getPublicProducts({ search: searchKeyword, limit: 30, page: 1 }), // 4개 확보를 위해 30개 요청
           timeoutPromise
         ]);
         
@@ -1258,9 +1338,43 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
           return randomSeed / 233280;
         };
         
-        // 서버에서 이미 키워드로 필터링된 상품을 받았으므로, 추가 필터링 없이 바로 사용
-        const sourceProducts = productsArray;
-        console.log('[openEmotionRecommendation] 서버 필터링된 상품 사용:', sourceProducts.length, '개');
+        // 서버 필터링 결과가 부족할 경우 전체 상품에서 보충
+        let sourceProducts = productsArray;
+        console.log('[openEmotionRecommendation] 서버 필터링된 상품:', sourceProducts.length, '개');
+        
+        // 서버 필터링 결과가 10개 미만이면 전체 상품에서 보충
+        if (sourceProducts.length < 10) {
+          console.warn('[openEmotionRecommendation] 서버 필터링 결과가 부족합니다. 전체 상품에서 보충합니다.');
+          
+          // 전체 상품 로드 시도
+          try {
+            const allProductsResult = await API.getPublicProducts({ limit: 100 });
+            let allProducts = [];
+            if (allProductsResult && typeof allProductsResult === 'object' && !Array.isArray(allProductsResult)) {
+              allProducts = allProductsResult.items || [];
+            } else if (Array.isArray(allProductsResult)) {
+              allProducts = allProductsResult;
+            }
+            
+            if (allProducts.length > 0) {
+              // 기존 상품과 병합 (중복 제거)
+              const existingIds = new Set(sourceProducts.map(p => p.id));
+              const additionalProducts = allProducts.filter(p => !existingIds.has(p.id));
+              sourceProducts = [...sourceProducts, ...additionalProducts];
+              console.log('[openEmotionRecommendation] 전체 상품과 병합:', sourceProducts.length, '개');
+            }
+          } catch (e) {
+            console.warn('[openEmotionRecommendation] 전체 상품 로드 실패:', e.message);
+            // 캐시 데이터로 보충
+            const existingProducts = window.products || (typeof products !== 'undefined' ? products : []);
+            if (existingProducts && existingProducts.length > 0) {
+              const existingIds = new Set(sourceProducts.map(p => p.id));
+              const additionalProducts = existingProducts.filter(p => !existingIds.has(p.id));
+              sourceProducts = [...sourceProducts, ...additionalProducts];
+              console.log('[openEmotionRecommendation] 캐시 데이터로 보충:', sourceProducts.length, '개');
+            }
+          }
+        }
 
         // 키워드 매칭 상품을 시드 기반 셔플
         const shuffledSource = [...sourceProducts];
@@ -1340,6 +1454,11 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
         } else {
           recommendations = autoRecommendations;
           console.log(`[openEmotionRecommendation] 자동 추천만 사용: ${recommendations.length}개`);
+        }
+        
+        // recommendations를 allProductsForModal에 저장하여 openProductModalById에서 사용할 수 있도록
+        if (typeof window !== 'undefined' && recommendations.length > 0) {
+          window.allProductsForModal = recommendations;
         }
         
         // 중복 확인 로그
@@ -1438,24 +1557,16 @@ async function openEmotionRecommendation(emotionKey, emotionData) {
       return;
     }
 
-    // 추천 상품 모달 생성 (팝업에는 4개만 표시, 종류별로 겹치지 않게)
-    // 종류별로 1개씩만 선택하여 4개 표시
-    const categoryMap = {};
-    const displayRecommendations = [];
+    // 추천 상품 모달 생성 (팝업에는 4개만 표시)
+    // 최소 4개를 확보하기 위해 recommendations에서 최대 4개 선택
+    let displayRecommendations = [];
     
-    for (const product of recommendations) {
-      const cat = product.category || product.type || '기타';
-      // 아직 선택되지 않은 종류만 추가 (최대 4개)
-      if (!categoryMap[cat] && displayRecommendations.length < 4) {
-        categoryMap[cat] = true;
-        displayRecommendations.push(product);
-      }
-    }
-    
-    // 4개가 안 되면 나머지 추가 (종류 중복 허용)
-    if (displayRecommendations.length < 4) {
-      const remaining = recommendations.filter(p => !displayRecommendations.find(d => d.id === p.id));
-      displayRecommendations.push(...remaining.slice(0, 4 - displayRecommendations.length));
+    // recommendations가 4개 이상이면 처음 4개 사용
+    if (recommendations.length >= 4) {
+      displayRecommendations = recommendations.slice(0, 4);
+    } else {
+      // 4개 미만이면 전체 사용 (부족한 경우 있을 수 있음)
+      displayRecommendations = recommendations.slice(0, 4);
     }
     // 모달이 닫혔는지 다시 확인
     if (window.currentEmotionModalId !== modalInstanceId) {
@@ -1744,12 +1855,40 @@ async function loadSectionTitles() {
 // ───────────────────────────
 // 4. 상품 그리드 렌더링
 // ───────────────────────────
+// 스켈레톤 UI 생성 함수
+function renderProductSkeleton(container, count = 4) {
+  container.innerHTML = Array(count).fill(0).map(() => `
+    <div class="product-card" style="opacity:0.7;">
+      <div class="product-image" style="background:linear-gradient(90deg, var(--sage-lighter) 25%, rgba(255,255,255,0.5) 50%, var(--sage-lighter) 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:300px;border-radius:12px;"></div>
+      <div class="product-info">
+        <div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:40%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+        <div style="height:1.2rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:60%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+        <div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:50%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+        <div style="height:1.5rem;background:var(--sage-lighter);border-radius:4px;margin-top:0.5rem;width:70%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+      </div>
+    </div>
+  `).join('');
+  
+  // 스켈레톤 애니메이션 스타일 추가 (한 번만)
+  if (!document.getElementById('skeleton-style')) {
+    const style = document.createElement('style');
+    style.id = 'skeleton-style';
+    style.textContent = `
+      @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
 async function renderProducts() {
   const grid = document.getElementById("productsGrid");
   if (!grid) return;
 
-  // 로딩 표시 (스켈레톤)
-  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--light);padding:3rem 2rem;"><p style="font-size:1rem;margin:0;">상품을 불러오는 중...</p></div>';
+  // 스켈레톤 UI 즉시 표시
+  renderProductSkeleton(grid, 4);
 
   // 관리자 추천 상품만 먼저 로드 (featured 파라미터 사용)
   let displayProducts = [];
@@ -1775,6 +1914,31 @@ async function renderProducts() {
       
       // 최대 4개만 표시
       displayProducts = featuredProducts.slice(0, 4);
+      
+      // allProductsForModal에 전체 상품 저장 (동기적으로 로드하여 바로 사용 가능하도록)
+      if (typeof window !== 'undefined' && displayProducts.length > 0) {
+        // 먼저 featured 상품만 저장 (즉시 사용 가능)
+        window.allProductsForModal = displayProducts;
+        
+        // 전체 상품도 함께 로드하여 allProductsForModal에 저장 (메인 상품 클릭 시 사용)
+        try {
+          const allProductsResult = await API.getPublicProducts({ limit: 100 });
+          let allProducts = [];
+          if (allProductsResult && typeof allProductsResult === 'object' && !Array.isArray(allProductsResult)) {
+            allProducts = allProductsResult.items || [];
+          } else if (Array.isArray(allProductsResult)) {
+            allProducts = allProductsResult;
+          }
+          
+          if (allProducts.length > 0) {
+            window.allProductsForModal = allProducts;
+            console.log('[renderProducts] 전체 상품 로드 완료:', allProducts.length, '개');
+          }
+        } catch (e) {
+          console.warn('[renderProducts] 전체 상품 로드 실패:', e.message);
+          // 실패해도 featured 상품은 사용 가능
+        }
+      }
       
       console.log('[renderProducts] featured 상품 로드 완료:', displayProducts.length, '개');
     } catch (e) {
@@ -2783,19 +2947,26 @@ async function openProductModalById(productId) {
   // 전체 상품 배열에서 찾기 (우선순위: allProductsForModal > products)
   let allProducts = window.allProductsForModal || window.products || products || [];
   
-  // 전체 상품이 없으면 API에서 가져오기
+  // 전체 상품이 없거나 적으면 API에서 가져오기
   if (!allProducts || allProducts.length === 0) {
+    console.log('[openProductModalById] 상품 배열이 비어있습니다. 전체 상품 로드 중...');
+    
     if (typeof API !== "undefined" && API.getPublicProducts) {
       try {
-        const loadedProducts = await API.getPublicProducts();
-        if (Array.isArray(loadedProducts)) {
-          allProducts = loadedProducts.filter(p => p.status === '판매중' || !p.status);
-          window.allProductsForModal = allProducts;
-          window.products = allProducts;
-          products = allProducts;
+        const result = await API.getPublicProducts({ limit: 100 });
+        // 응답 형식 처리: { items, total } 또는 배열
+        if (result && typeof result === 'object' && !Array.isArray(result)) {
+          allProducts = result.items || [];
+        } else if (Array.isArray(result)) {
+          allProducts = result;
         }
+        allProducts = allProducts.filter(p => p.status === '판매중' || !p.status);
+        window.allProductsForModal = allProducts;
+        window.products = allProducts;
+        products = allProducts;
+        console.log('[openProductModalById] 전체 상품 로드 완료:', allProducts.length, '개');
       } catch (e) {
-        console.error('[openProductModalById] 상품 로드 실패:', e);
+        console.error('[openProductModalById] 전체 상품 로드 실패:', e);
       }
     } else if (typeof loadProducts === "function") {
       await loadProducts({}); // 전체 상품 로드
@@ -2803,7 +2974,72 @@ async function openProductModalById(productId) {
     }
   }
   
-  const productIndex = allProducts.findIndex(p => Number(p.id) === Number(productId));
+  let productIndex = allProducts.findIndex(p => Number(p.id) === Number(productId));
+  
+  // 상품을 찾지 못했거나 desc 필드가 없을 경우 개별 상품 API 호출하여 전체 정보 가져오기
+  if (productIndex >= 0) {
+    const foundProduct = allProducts[productIndex];
+    // desc 필드가 없으면 개별 상품 API 호출하여 전체 정보 가져오기
+    if (!foundProduct.desc && !foundProduct.description) {
+      console.log('[openProductModalById] desc 필드가 없어 개별 상품 API 호출:', productId);
+      
+      if (typeof API !== "undefined" && API.getProduct) {
+        try {
+          const fullProduct = await API.getProduct(productId);
+          if (fullProduct && fullProduct.id) {
+            // 기존 상품 정보 업데이트 (desc 필드 포함)
+            Object.assign(allProducts[productIndex], fullProduct);
+            console.log('[openProductModalById] 상품 정보 업데이트 완료 (desc 포함):', productId);
+          }
+        } catch (e) {
+          console.warn('[openProductModalById] 개별 상품 API 호출 실패 (desc 없이 진행):', e.message);
+        }
+      }
+    }
+  } else {
+    // 상품을 찾지 못한 경우 개별 상품 API 호출 시도
+    console.warn('[openProductModalById] 상품을 찾을 수 없습니다. 개별 상품 API 호출 시도:', productId);
+    
+    if (typeof API !== "undefined" && API.getProduct) {
+      try {
+        const product = await API.getProduct(productId);
+        
+        if (product && product.id) {
+          // 새로 추가
+          if (!allProducts || allProducts.length === 0) {
+            allProducts = [];
+          }
+          allProducts.push(product);
+          window.allProductsForModal = allProducts;
+          window.products = allProducts;
+          products = allProducts;
+          productIndex = allProducts.length - 1;
+          console.log('[openProductModalById] 개별 상품 로드 성공:', productId);
+        }
+      } catch (e) {
+        console.error('[openProductModalById] 개별 상품 API 호출 실패:', e);
+        // API.getProduct가 없으면 getJSON으로 시도
+        if (typeof API.getJSON === 'function') {
+          try {
+            const product = await API.getJSON(`/products.php/${productId}`);
+            if (product && product.id) {
+              if (!allProducts || allProducts.length === 0) {
+                allProducts = [];
+              }
+              allProducts.push(product);
+              window.allProductsForModal = allProducts;
+              window.products = allProducts;
+              products = allProducts;
+              productIndex = allProducts.length - 1;
+              console.log('[openProductModalById] 개별 상품 로드 성공 (getJSON):', productId);
+            }
+          } catch (e2) {
+            console.error('[openProductModalById] getJSON으로도 실패:', e2);
+          }
+        }
+      }
+    }
+  }
   
   if (productIndex >= 0) {
     // 임시로 products 배열에 전체 상품 할당
@@ -2818,7 +3054,7 @@ async function openProductModalById(productId) {
     // products = originalProducts; // 주석 처리 - 모달 열 때는 전체 상품 사용
   } else {
     console.error('[openProductModalById] 상품을 찾을 수 없습니다:', productId, '전체 상품 수:', allProducts.length);
-    alert('상품 정보를 찾을 수 없습니다.');
+    alert('상품 정보를 찾을 수 없습니다. 페이지를 새로고침해주세요.');
   }
 }
 // 전역에 노출

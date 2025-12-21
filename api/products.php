@@ -130,6 +130,7 @@ try {
                 $search = $_GET['search'] ?? null;
                 $sort = $_GET['sort'] ?? null;
                 $featured = isset($_GET['featured']) ? filter_var($_GET['featured'], FILTER_VALIDATE_BOOLEAN) : false;
+                $admin = isset($_GET['admin']) ? filter_var($_GET['admin'], FILTER_VALIDATE_BOOLEAN) : false;
                 
                 // page 파라미터가 있으면 offset 계산
                 if ($page !== null && $page > 0 && $limit !== null) {
@@ -162,8 +163,8 @@ try {
                     }
                 }
                 
-                // 목록 조회용 최소 필드 (성능 최적화)
-                $fieldsList = "id, name, type, price, rating, reviews, badge, image, status, fragrance_type";
+                // 목록 조회용 최소 필드 (성능 최적화) - desc 필드 추가 (상품 모달에서 설명 표시를 위해)
+                $fieldsList = "id, name, type, price, rating, reviews, badge, image, status, fragrance_type, `desc`";
                 $fieldsDetail = "id, name, type, price, originalPrice, rating, reviews, badge, `desc`, image, detail_image, stock, status, fragrance_type, emotion_keys, created_at, updated_at";
                 $fields = ($limit !== null && $limit > 0 && !$search) ? $fieldsList : $fieldsDetail;
 
@@ -173,10 +174,15 @@ try {
                 $params = [];
                 $whereConditions = [];
                 
-                // status 파라미터가 있으면 해당 status만, 없으면 판매중만 (프론트엔드 목록 조회 기본값)
+                // status 파라미터가 있으면 해당 status만
+                // admin=true이면 모든 상품 조회 (관리자 페이지용)
+                // 그 외에는 판매중만 (프론트엔드 목록 조회 기본값)
                 if ($status) {
                     $whereConditions[] = "status = ?";
                     $params[] = $status;
+                } elseif ($admin) {
+                    // 관리자 페이지에서는 모든 상품 조회 (status 필터링 없음)
+                    // whereConditions에 status 조건을 추가하지 않음
                 } else {
                     // 프론트엔드 목록 조회는 기본적으로 판매중만
                     $whereConditions[] = "(status = '판매중' OR status IS NULL OR status = '')";

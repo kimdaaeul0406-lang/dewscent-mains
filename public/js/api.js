@@ -359,12 +359,21 @@
       if (!res.ok) {
         let errorMessage = `API Error: ${res.status}`;
         try {
-          const errorData = await res.json();
-          if (errorData.message) {
-            errorMessage = errorData.message;
+          const text = await res.text();
+          try {
+            const errorData = JSON.parse(text);
+            if (errorData.message) {
+              errorMessage = errorData.message;
+            }
+          } catch (parseError) {
+            // JSON 파싱 실패 시 원본 텍스트 사용 (서버 오류 메시지일 수 있음)
+            if (text && text.trim()) {
+              errorMessage = text.substring(0, 200); // 최대 200자까지만
+            }
+            console.error('[putJSON] JSON 파싱 실패, 원본 응답:', text.substring(0, 500));
           }
         } catch (e) {
-          // JSON 파싱 실패 시 기본 메시지 사용
+          console.error('[putJSON] 응답 읽기 실패:', e);
         }
         const error = new Error(errorMessage);
         error.status = res.status;
@@ -638,13 +647,22 @@
 
   // ========== 상품 CRUD ==========
 
-  // 상품 목록 조회
+  // 상품 목록 조회 (관리자용 - 모든 상품 조회)
   async function getProducts() {
     if (USE_MOCK_API) {
       await delay(100);
       return getStoredProducts();
     }
-    return await getJSON("/products.php");
+    // 관리자 페이지에서는 모든 상품 조회 (admin=true 파라미터 전달)
+    const result = await getJSON("/products.php?admin=true");
+    
+    // 응답 형식 처리: { items, total, page, limit } 또는 배열 (하위 호환)
+    if (result && typeof result === 'object' && !Array.isArray(result)) {
+      // 새로운 형식: { items, total, page, limit }
+      return result.items || [];
+    }
+    // 기존 형식: 배열
+    return Array.isArray(result) ? result : [];
   }
 
   // 상품 단일 조회
@@ -1942,5 +1960,9 @@
     __MOCK__: mock,
     __getStoredProducts: getStoredProducts,
     __setStoredProducts: setStoredProducts,
+    // HTTP 메서드 (관리자 페이지용)
+    getJSON,
+    postJSON,
+    putJSON,
   };
 })(window);
