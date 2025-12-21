@@ -722,7 +722,7 @@
   // 프론트엔드용 상품 목록 (판매중인 것만, 페이징 지원, 캐싱 추가)
   let productsCache = null;
   let productsCacheTime = 0;
-  const PRODUCTS_CACHE_DURATION = 60000; // 1분 캐시
+  const PRODUCTS_CACHE_DURATION = 180000; // 3분 캐시 (로딩 속도 개선)
   
   async function getPublicProducts(options = {}) {
     if (USE_MOCK_API) {
