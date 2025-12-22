@@ -6606,7 +6606,7 @@ if (window.location.pathname.includes("/admin/")) {
     }
     
     <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
-      $      ${
+      ${
         getCurrentUser()
           ? `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');setTimeout(function(){openMypageTab('orders');}, 100);">주문내역 보기</button>`
           : `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');window.location.href='pages/order-lookup.php';">주문 조회하기</button>`
