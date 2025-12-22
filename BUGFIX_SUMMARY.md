@@ -145,8 +145,61 @@
 
 ---
 
+### 6. 공지사항/팝업 삭제 기능 완전 수정 (2차 수정)
+**문제**: 공지사항/팝업 삭제 시 삭제됐다고 표시되지만 새로고침하면 다시 나타남
+
+**원인**:
+- `deletePopup()`과 `deleteNotice()` 함수가 배열에서 필터링 후 `setPopups()`/`setNotices()`를 호출
+- 하지만 실제 DELETE API 엔드포인트를 호출하지 않아 DB에서 삭제되지 않음
+- 새로고침 시 DB에서 다시 불러와서 삭제된 항목이 다시 나타남
+
+**수정**:
+- `deleteJSON()` 함수 추가 (api.js 453-508번 라인)
+- `API.deletePopup(id)` 함수 추가 (api.js 980-992번 라인)
+- `API.deleteNotice(id)` 함수 추가 (api.js 1206-1218번 라인)
+- `savePopup()` 완전 재작성: 배열 관리 제거, 직접 POST/PUT 호출 (dashboard.php 2031-2072번 라인)
+- `deletePopup()` 수정: `API.deletePopup(id)` 직접 호출 (dashboard.php 2073-2092번 라인)
+- `saveNotice()` 완전 재작성: 배열 관리 제거, 직접 POST/PUT 호출 (dashboard.php 2940-2981번 라인)
+- `deleteNotice()` 수정: `API.deleteNotice(id)` 직접 호출 (dashboard.php 3027-3043번 라인)
+
+**파일**:
+- `public/js/api.js`: deleteJSON, deletePopup, deleteNotice 함수 추가
+- `admin/dashboard.php`: savePopup, deletePopup, saveNotice, deleteNotice 함수 완전 재작성
+
+---
+
+### 7. 브라우저 캐시 문제 해결 (중요!)
+**문제**: 모든 코드 수정을 완료했지만 브라우저가 이전 버전의 JavaScript 파일을 캐시하여 수정사항이 적용되지 않음
+
+**원인**:
+- 브라우저가 api.js와 main.js를 캐시하여 새 버전을 로드하지 않음
+- 파일마다 다른 버전 번호 사용 (v=4, v=7, v=10 등)
+
+**수정**:
+- **모든 페이지의 JavaScript 버전 번호를 v=11로 통일** (14개 파일 수정)
+- index.php: api.js?v=11, main.js?v=11
+- admin/dashboard.php: api.js?v=11
+- admin/index.php: main.js?v=11
+- admin/login.php: main.js?v=11
+- pages/*.php (10개 파일): api.js?v=11, main.js?v=11
+
+**파일**:
+- `index.php`, `admin/dashboard.php`, `admin/index.php`, `admin/login.php`
+- `pages/products.php`, `pages/product-detail.php`, `pages/order-lookup.php`
+- `pages/support-cs.php`, `pages/support-returns.php`, `pages/support-shipping.php`, `pages/support-faq.php`
+- `pages/about-brand.php`, `pages/about-stores.php`, `pages/about-partnership.php`
+
+**배포 후 필수 조치**:
+- 사용자에게 **강제 새로고침** 안내 필요:
+  - Windows/Linux: `Ctrl + Shift + R` 또는 `Ctrl + F5`
+  - Mac: `Cmd + Shift + R`
+- 또는 브라우저 캐시 완전 삭제
+
+---
+
 ## 📊 수정된 파일 목록
 
+### 1차 수정 (Commit: "Fix: 관리자 공지/팝업 및 문의/리뷰 등록 기능 수정")
 1. `admin/dashboard.php`
    - savePopup 함수: async로 변경, await 추가, 에러 처리
    - deletePopup 함수: async로 변경, await 추가, 에러 처리
@@ -159,6 +212,36 @@
 
 3. `SOCIAL_LOGIN_SETUP.md` (신규)
    - 소셜 로그인 배포 설정 가이드
+
+### 2차 수정 (Commit: "Fix: 공지사항/팝업 등록 및 삭제 기능 완전 수정")
+1. `public/js/api.js`
+   - deleteJSON 함수 추가 (453-508번 라인)
+   - deletePopup 함수 추가 (980-992번 라인)
+   - deleteNotice 함수 추가 (1206-1218번 라인)
+   - API 객체 export에 deletePopup, deleteNotice 추가
+
+2. `admin/dashboard.php`
+   - savePopup 함수 완전 재작성 (2031-2072번 라인)
+   - deletePopup 함수 수정 (2073-2092번 라인)
+   - saveNotice 함수 완전 재작성 (2940-2981번 라인)
+   - deleteNotice 함수 수정 (3027-3043번 라인)
+
+### 3차 수정 (Commit: "Fix: JavaScript 캐시 강제 갱신")
+**모든 페이지 JavaScript 버전을 v=11로 통일 (14개 파일)**:
+- `index.php`
+- `admin/dashboard.php`
+- `admin/index.php`
+- `admin/login.php`
+- `pages/products.php`
+- `pages/product-detail.php`
+- `pages/order-lookup.php`
+- `pages/support-cs.php`
+- `pages/support-returns.php`
+- `pages/support-shipping.php`
+- `pages/support-faq.php`
+- `pages/about-brand.php`
+- `pages/about-stores.php`
+- `pages/about-partnership.php`
 
 ---
 

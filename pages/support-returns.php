@@ -52,8 +52,8 @@ $pageTitle = "교환/반품 안내 | DewScent";
 <?php include __DIR__ . '/../includes/sidebar.php'; ?>
 <?php include __DIR__ . '/../includes/modals.php'; ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
-<script src="../public/js/api.js?v=4"></script>
-<script src="../public/js/main.js?v=4"></script>
+<script src="../public/js/api.js?v=11"></script>
+<script src="../public/js/main.js?v=11"></script>
 </body>
 </html>
 
