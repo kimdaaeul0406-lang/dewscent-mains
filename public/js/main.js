@@ -8998,4 +8998,29 @@ function registerUser(name, email, password) {
     updateCheckoutSummary();
     loadMyCouponsForCheckout(); // 목록 새로고침
   }
+
+  // ───────────────────────────
+  // 전역 함수 노출 (HTML onclick에서 호출 가능하도록)
+  // ───────────────────────────
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.showOrderDetail = showOrderDetail;
+  window.openReviewList = openReviewList;
+  window.openReviewModal = openReviewModal;
+  window.showSitePopups = showSitePopups;
+  window.hidePopupForWeek = hidePopupForWeek;
+  window.requestCancelOrder = requestCancelOrder;
+  window.requestReturnExchange = requestReturnExchange;
+  window.openMypageTab = openMypageTab;
+  window.continueShopping = continueShopping;
+  window.toggleFaqItem = toggleFaqItem;
+  window.openInquiry = openInquiry;
+  window.goToCheckout = goToCheckout;
+  window.goToPayment = goToPayment;
+  window.removeFromCart = removeFromCart;
+  window.updateCartQuantity = updateCartQuantity;
+  window.loadMyCouponsForCheckout = loadMyCouponsForCheckout;
+  window.applyMyCoupon = applyMyCoupon;
+  window.applyCoupon = applyCoupon;
+
 } // 관리자 페이지 체크 종료
