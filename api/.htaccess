@@ -1,0 +1,23 @@
+# ModSecurity 비활성화 (닷홈 호스팅용)
+<IfModule mod_security.c>
+    SecFilterEngine Off
+    SecFilterScanPOST Off
+</IfModule>
+
+# PHP 설정 조정
+<IfModule mod_php.c>
+    php_flag display_errors On
+    php_value max_input_vars 3000
+    php_value post_max_size 50M
+    php_value upload_max_filesize 50M
+</IfModule>
+
+# CORS 헤더 (API 요청용)
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>
+
+# JSON 요청 처리
+AddType application/json .json
