@@ -450,6 +450,63 @@
     }
   }
 
+  async function deleteJSON(path, opts = {}) {
+    // BASE_URL이 이미 /api를 포함하므로, path에서 /api 제거
+    if (path.startsWith("/api/")) {
+      path = path.substring(5);
+    } else if (path.startsWith("/api")) {
+      path = path.substring(4);
+    }
+    // path가 /로 시작하지 않으면 / 추가
+    if (!path.startsWith("/")) {
+      path = "/" + path;
+    }
+    // BASE_URL과 path를 합쳐서 최종 URL 생성
+    const finalUrl = `${BASE_URL}${path}`;
+
+    // 타임아웃 설정
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const res = await fetch(finalUrl, {
+        method: "DELETE",
+        credentials: "include",
+        signal: controller.signal,
+        ...opts,
+      });
+      clearTimeout(timeoutId);
+      if (!res.ok) {
+        let errorMessage = `API Error: ${res.status}`;
+        try {
+          const text = await res.text();
+          try {
+            const errorData = JSON.parse(text);
+            if (errorData.message) {
+              errorMessage = errorData.message;
+            }
+          } catch (parseError) {
+            if (text && text.trim()) {
+              errorMessage = text.substring(0, 200);
+            }
+          }
+        } catch (e) {
+          console.error('[deleteJSON] 응답 읽기 실패:', e);
+        }
+        const error = new Error(errorMessage);
+        error.status = res.status;
+        throw error;
+      }
+      return await res.json();
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        throw new Error('요청 시간 초과 (10초)');
+      }
+      throw err;
+    }
+  }
+
   // 공개 API (목업/실API 스위치)
   async function getProfile() {
     if (USE_MOCK_API) {
@@ -970,7 +1027,21 @@
       throw e;
     }
   }
-  
+
+  async function deletePopup(id) {
+    try {
+      await deleteJSON(`/popups.php?id=${id}`);
+      // 캐시 무효화
+      popupsCache = null;
+      popupsCacheTime = 0;
+      console.log('[deletePopup] 팝업 삭제 완료, ID:', id);
+      return { ok: true };
+    } catch (e) {
+      console.error("팝업 삭제 오류:", e);
+      throw e;
+    }
+  }
+
   async function getActivePopups() {
     try {
       const popups = await getPopups();
@@ -1208,7 +1279,21 @@
       throw e;
     }
   }
-  
+
+  async function deleteNotice(id) {
+    try {
+      await deleteJSON(`/notices.php?id=${id}`);
+      // 캐시 무효화
+      noticesCache = null;
+      noticesCacheTime = 0;
+      console.log('[deleteNotice] 공지사항 삭제 완료, ID:', id);
+      return { ok: true };
+    } catch (e) {
+      console.error("공지사항 삭제 오류:", e);
+      throw e;
+    }
+  }
+
   async function getActiveNotices() {
     try {
       const notices = await getNotices();
@@ -1838,6 +1923,7 @@
     // 팝업
     getPopups,
     setPopups,
+    deletePopup,
     getActivePopups,
     // 메인 상품 배치
     getMainProductIds,
@@ -1866,6 +1952,7 @@
     // 공지사항/이벤트
     getNotices,
     setNotices,
+    deleteNotice,
     getActiveNotices,
     // 배송 추적 시뮬레이션
     simulateShipping: function (orderId) {

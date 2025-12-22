@@ -2050,21 +2050,18 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					order: parseInt(document.getElementById('popupOrder').value) || 1,
 					content: document.getElementById('popupContent').value.trim(),
 					imageUrl: document.getElementById('popupImageUrl').value.trim(),
-					active: document.getElementById('popupActive').checked
+					active: document.getElementById('popupActive').checked ? 1 : 0
 				};
 
-				const popups = await API.getPopups();
 				if (editId) {
-					const idx = popups.findIndex(p => p.id === parseInt(editId));
-					if (idx !== -1) {
-						popups[idx] = { ...popups[idx], ...data };
-					}
+					// 수정
+					data.id = parseInt(editId);
+					await API.putJSON('/popups.php', data);
 				} else {
-					data.id = Date.now();
-					popups.push(data);
+					// 새로 추가
+					await API.postJSON('/popups.php', data);
 				}
 
-				await API.setPopups(popups);
 				closePopupForm();
 				await renderPopups();
 				alert('저장되었습니다.');
@@ -2076,11 +2073,15 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 		async function deletePopup(id) {
 			if (!confirm('정말 삭제하시겠습니까?')) return;
 
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+				return;
+			}
+
 			try {
-				const popups = await API.getPopups();
-				const filtered = popups.filter(p => p.id !== id);
-				await API.setPopups(filtered);
+				await API.deletePopup(id);
 				await renderPopups();
+				alert('삭제되었습니다.');
 			} catch (err) {
 				console.error('팝업 삭제 오류:', err);
 				alert('팝업 삭제 중 오류가 발생했습니다.');
@@ -2945,40 +2946,31 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				alert('제목과 내용을 입력해주세요.');
 				return;
 			}
-			
+
 			if (typeof API === 'undefined') {
 				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
 				return;
 			}
-			
+
 			try {
-				const notices = await API.getNotices();
+				const data = {
+					type, title, content,
+					startDate: document.getElementById('noticeStartDate').value || null,
+					endDate: document.getElementById('noticeEndDate').value || null,
+					link: document.getElementById('noticeLink').value.trim() || null,
+					imageUrl: document.getElementById('noticeImageUrl').value.trim() || null,
+					active: document.getElementById('noticeActive').checked ? 1 : 0
+				};
+
 				if (editId) {
-					const idx = notices.findIndex(n => n.id === parseInt(editId));
-					if (idx !== -1) {
-						notices[idx] = {
-							...notices[idx],
-							type, title, content,
-							startDate: document.getElementById('noticeStartDate').value || '',
-							endDate: document.getElementById('noticeEndDate').value || '',
-							link: document.getElementById('noticeLink').value.trim() || '',
-							imageUrl: document.getElementById('noticeImageUrl').value.trim() || '',
-							active: document.getElementById('noticeActive').checked
-						};
-					}
+					// 수정
+					data.id = parseInt(editId);
+					await API.putJSON('/notices.php', data);
 				} else {
-					notices.push({
-						id: Date.now(),
-						type, title, content,
-						startDate: document.getElementById('noticeStartDate').value || '',
-						endDate: document.getElementById('noticeEndDate').value || '',
-						link: document.getElementById('noticeLink').value.trim() || '',
-						imageUrl: document.getElementById('noticeImageUrl').value.trim() || '',
-						active: document.getElementById('noticeActive').checked,
-						createdAt: new Date().toISOString().split('T')[0]
-					});
+					// 새로 추가
+					await API.postJSON('/notices.php', data);
 				}
-				await API.setNotices(notices);
+
 				closeNoticeForm();
 				await renderNotices();
 				alert('저장되었습니다. 메인 페이지 상단에 표시됩니다.');
@@ -3022,17 +3014,16 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 		}
 		async function deleteNotice(id) {
 			if (!confirm('정말 삭제하시겠습니까?')) return;
-			
+
 			if (typeof API === 'undefined') {
 				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
 				return;
 			}
-			
+
 			try {
-				const notices = await API.getNotices();
-				const filtered = notices.filter(n => n.id !== id);
-				await API.setNotices(filtered);
+				await API.deleteNotice(id);
 				await renderNotices();
+				alert('삭제되었습니다.');
 			} catch (err) {
 				console.error('공지사항 삭제 오류:', err);
 				alert('공지사항 삭제 중 오류가 발생했습니다.');
