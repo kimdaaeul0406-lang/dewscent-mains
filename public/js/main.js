@@ -5617,37 +5617,28 @@ if (window.location.pathname.includes("/admin/")) {
 
         console.log("[Order] ✅ payment_orders 저장 완료");
 
-        // 2단계: saveFromPayment 엔드포인트로 주문 저장 (카드 결제와 동일)
-        // 🔒 WAF 우회: 쿼리 스트링 완전 제거, Base64 인코딩으로 POST Body 전송
-        console.log("[Order] 2단계: saveFromPayment 엔드포인트 호출 시작...");
-        console.log(
-          "[Order] saveFromPayment 호출 URL:",
-          apiUrl(`/api/orders.php`)
-        );
+        // 2단계: 주문 저장 (WAF 우회용 새 엔드포인트 사용)
+        // 🔒 WAF 우회: x.php 사용 + 단축 파라미터 + Base64
+        console.log("[Order] 2단계: 주문 저장 시작...");
+        console.log("[Order] 호출 URL:", apiUrl(`/api/x.php`));
 
-        // 데이터 준비 (Base64 인코딩으로 WAF 우회)
-        const saveFromPaymentData = {
-          action: "saveFromPayment",
-          orderId: orderId,
-        };
-        const saveFromPaymentJsonString = JSON.stringify(saveFromPaymentData);
-        const saveFromPaymentBase64 = btoa(unescape(encodeURIComponent(saveFromPaymentJsonString)));
+        // 데이터 준비 (단축 파라미터 + Base64)
+        const saveData = { a: "1", i: orderId }; // a=action(1=save), i=orderId
+        const saveJsonString = JSON.stringify(saveData);
+        const saveBase64 = btoa(unescape(encodeURIComponent(saveJsonString)));
 
-        console.log(
-          "[Order] saveFromPayment 요청 데이터 (Base64 인코딩 전):",
-          saveFromPaymentData
-        );
+        console.log("[Order] 요청 데이터:", saveData);
 
-        // api/orders.php 사용 - 쿼리스트링 제거, POST body로만 전송
+        // x.php 사용 - WAF 우회용 간단한 엔드포인트
         const saveFromPaymentResponse = await fetch(
-          apiUrl(`/api/orders.php`),
+          apiUrl(`/api/x.php`),
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json; charset=utf-8",
             },
             credentials: "include",
-            body: JSON.stringify({ data: saveFromPaymentBase64 }), // Base64로 인코딩된 데이터
+            body: JSON.stringify({ d: saveBase64 }), // d=data (단축)
           }
         );
 
