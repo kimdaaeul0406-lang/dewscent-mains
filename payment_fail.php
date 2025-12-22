@@ -120,8 +120,8 @@ if (!empty($orderId)) {
         </div>
 
         <div class="action-buttons">
-            <a href="/dewscent/payment.php" class="form-btn primary">다시 시도</a>
-            <a href="/dewscent/" class="form-btn secondary">홈으로 이동</a>
+            <a href="<?php echo SITE_URL; ?>/payment.php" class="form-btn primary">다시 시도</a>
+            <a href="<?php echo SITE_URL; ?>/" class="form-btn secondary">홈으로 이동</a>
         </div>
     </div>
 </body>

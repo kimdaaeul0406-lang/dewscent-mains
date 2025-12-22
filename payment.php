@@ -305,7 +305,8 @@ if (defined('APP_DEBUG') && APP_DEBUG) {
 
             try {
                 // 결제 준비 API 호출
-                const response = await fetch('/dewscent/api/payments/ready.php', {
+                const apiBaseUrl = '<?php echo SITE_URL; ?>/api';
+                const response = await fetch(apiBaseUrl + '/payments/ready.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

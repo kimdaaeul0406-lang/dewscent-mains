@@ -17,6 +17,21 @@ require_once __DIR__ . '/../includes/db_setup.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+// CORS 설정 (필요한 경우)
+$allowed_origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+if (strpos($allowed_origin, 'dothome.co.kr') !== false || strpos($allowed_origin, 'localhost') !== false || $allowed_origin === '') {
+    header('Access-Control-Allow-Origin: ' . ($allowed_origin ?: '*'));
+}
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Credentials: true');
+
+// OPTIONS 요청 처리 (CORS preflight)
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
 // 테이블 자동 생성
 try {
     ensure_tables_exist();

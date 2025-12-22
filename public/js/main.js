@@ -5612,40 +5612,38 @@ if (window.location.pathname.includes("/admin/")) {
         console.log("[Order] ✅ payment_orders 저장 완료");
 
         // 2단계: saveFromPayment 엔드포인트로 주문 저장 (카드 결제와 동일)
-        // 🔒 WAF 우회: Base64 인코딩으로 데이터 전송 (방화벽 차단 우회)
+        // 일반 JSON 사용 (WAF가 Base64를 차단할 수 있으므로)
         console.log("[Order] 2단계: saveFromPayment 엔드포인트 호출 시작...");
         console.log(
-          "[Order] saveFromPayment 호출 URL (쿼리 스트링 없음):",
+          "[Order] saveFromPayment 호출 URL:",
           apiUrl(`/api/save_order.php`)
         );
 
-        // 데이터 준비
+        // 데이터 준비 (일반 JSON 형식)
         const saveFromPaymentPayload = {
           action: "saveFromPayment",
           orderId: orderId,
         };
 
-        // Base64 인코딩 (WAF 우회)
-        const jsonString = JSON.stringify(saveFromPaymentPayload);
-        const base64Data = btoa(unescape(encodeURIComponent(jsonString)));
         console.log(
-          "[Order] 데이터 Base64 인코딩 완료. 원본:",
-          saveFromPaymentPayload,
-          "인코딩 길이:",
-          base64Data.length
+          "[Order] saveFromPayment 요청 데이터:",
+          saveFromPaymentPayload
         );
 
+        // api/orders.php 사용 (save_order.php가 WAF에 차단될 수 있으므로)
         const saveFromPaymentResponse = await fetch(
-          apiUrl(`/api/save_order.php`),
+          apiUrl(
+            `/api/orders.php?action=saveFromPayment&orderId=${encodeURIComponent(
+              orderId
+            )}`
+          ),
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json; charset=utf-8",
             },
             credentials: "include",
-            body: JSON.stringify({
-              data: base64Data,
-            }),
+            body: JSON.stringify({}), // 빈 본문 (orderId는 쿼리 파라미터로 전달)
           }
         );
 
@@ -6657,9 +6655,8 @@ if (window.location.pathname.includes("/admin/")) {
     const currentPath = window.location.pathname;
     // 현재 경로에서 index.php 경로 찾기
     let indexPath = "/index.php";
-    if (currentPath.includes("/dewscent/")) {
-      indexPath = "/dewscent/index.php";
-    } else if (currentPath.includes("/pages/")) {
+    // 하드코딩된 경로 제거 - 상대 경로 사용
+    if (currentPath.includes("/pages/")) {
       // pages 폴더에서 메인으로 이동
       indexPath = currentPath.replace(/\/pages\/.*$/, "/index.php");
     }

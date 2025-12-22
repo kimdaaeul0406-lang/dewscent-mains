@@ -3,6 +3,21 @@
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+// CORS 설정 (필요한 경우)
+$allowed_origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+if (strpos($allowed_origin, 'dothome.co.kr') !== false || strpos($allowed_origin, 'localhost') !== false || $allowed_origin === '') {
+    header('Access-Control-Allow-Origin: ' . ($allowed_origin ?: '*'));
+}
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Credentials: true');
+
+// OPTIONS 요청 처리 (CORS preflight)
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
 // 출력 버퍼링 시작 (HTML 오류 방지)
 ob_start();
 
@@ -159,17 +174,29 @@ if ($method === 'POST') {
         // JSON 파싱
         $postJson = json_decode($rawInput, true);
         
-        if ($postJson && isset($postJson['data'])) {
+        // Base64 인코딩된 데이터가 있는지 확인 (하위 호환성)
+        if ($postJson && isset($postJson['data']) && !isset($postJson['action'])) {
             // Base64 디코딩
             try {
-                $decodedJson = base64_decode($postJson['data'], true);
+                $base64Data = $postJson['data'];
+                $decodedJson = base64_decode($base64Data, true);
+                
                 if ($decodedJson === false) {
+                    // Base64 디코딩 실패 시 원본 데이터 로그
+                    $errorLog = date('Y-m-d H:i:s') . " - [ERROR] Base64 디코딩 실패. data length=" . strlen($base64Data) . ", first 100 chars=" . substr($base64Data, 0, 100) . PHP_EOL;
+                    @file_put_contents(__DIR__ . '/debug.log', $errorLog, FILE_APPEND);
                     throw new Exception('Base64 디코딩 실패');
                 }
                 
-                // UTF-8 디코딩 (한글 처리)
-                $decodedString = mb_convert_encoding($decodedJson, 'UTF-8', 'UTF-8');
-                $requestData = json_decode($decodedString, true);
+                // JavaScript의 btoa(unescape(encodeURIComponent())) 형식 처리
+                // 이미 UTF-8이므로 추가 변환 불필요
+                $requestData = json_decode($decodedJson, true);
+                
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    $errorLog = date('Y-m-d H:i:s') . " - [ERROR] JSON 파싱 실패: " . json_last_error_msg() . ", decoded length=" . strlen($decodedJson) . ", first 200 chars=" . substr($decodedJson, 0, 200) . PHP_EOL;
+                    @file_put_contents(__DIR__ . '/debug.log', $errorLog, FILE_APPEND);
+                    throw new Exception('JSON 파싱 실패: ' . json_last_error_msg());
+                }
                 
                 if ($requestData && isset($requestData['action'])) {
                     $action = trim($requestData['action']);
@@ -178,18 +205,24 @@ if ($method === 'POST') {
                 $decodeLog = date('Y-m-d H:i:s') . " - [SUCCESS] Base64 디코딩 성공. action=" . ($action ?? 'N/A') . ", keys=" . ($requestData ? implode(',', array_keys($requestData)) : 'N/A') . PHP_EOL;
                 @file_put_contents(__DIR__ . '/debug.log', $decodeLog, FILE_APPEND);
             } catch (Exception $decodeError) {
-                $errorLog = date('Y-m-d H:i:s') . " - [ERROR] Base64 디코딩 실패: " . $decodeError->getMessage() . PHP_EOL;
+                $errorLog = date('Y-m-d H:i:s') . " - [ERROR] Base64 디코딩 실패: " . $decodeError->getMessage() . ", postJson keys=" . ($postJson ? implode(',', array_keys($postJson)) : 'N/A') . PHP_EOL;
                 @file_put_contents(__DIR__ . '/debug.log', $errorLog, FILE_APPEND);
                 error_log('[Orders API] ❌ Base64 디코딩 실패: ' . $decodeError->getMessage());
+                
+                // 디코딩 실패 시에도 계속 진행 (하위 호환성)
+                $requestData = $postJson;
+                if ($requestData && isset($requestData['action'])) {
+                    $action = trim($requestData['action']);
+                }
             }
         } else {
-            // 하위 호환성: Base64 인코딩이 아닌 일반 JSON (기존 코드 호환)
+            // 일반 JSON 형식 (action이 직접 포함된 경우)
             $requestData = $postJson;
             if ($requestData && isset($requestData['action'])) {
                 $action = trim($requestData['action']);
             }
             
-            $fallbackLog = date('Y-m-d H:i:s') . " - [INFO] Base64 인코딩 없이 일반 JSON 사용. action=" . ($action ?? 'N/A') . PHP_EOL;
+            $fallbackLog = date('Y-m-d H:i:s') . " - [INFO] 일반 JSON 사용. action=" . ($action ?? 'N/A') . ", keys=" . ($requestData ? implode(',', array_keys($requestData)) : 'N/A') . PHP_EOL;
             @file_put_contents(__DIR__ . '/debug.log', $fallbackLog, FILE_APPEND);
         }
     }
@@ -341,24 +374,29 @@ if ($action === 'saveFromPayment' && $method === 'POST') {
     $debugLog .= "POST Body Length: " . strlen($rawInput) . "\n";
     $debugLog .= "POST Body (first 500 chars): " . substr($rawInput, 0, 500) . "\n";
     
-    // 위에서 이미 파싱된 requestData 사용 (Base64 디코딩 완료)
+    // 위에서 이미 파싱된 requestData 사용
     $postData = $requestData;
     if (!$postData && !empty($rawInput)) {
-        // 하위 호환성: Base64 디코딩이 안 된 경우 일반 JSON 파싱
+        // 하위 호환성: requestData가 없으면 직접 파싱
         $postJson = json_decode($rawInput, true);
-        if ($postJson && isset($postJson['data'])) {
-            // Base64 디코딩 시도
+        
+        // Base64 인코딩된 데이터가 있는 경우만 디코딩 시도 (하위 호환성)
+        if ($postJson && isset($postJson['data']) && !isset($postJson['action'])) {
             try {
                 $decodedJson = base64_decode($postJson['data'], true);
                 if ($decodedJson !== false) {
-                    $decodedString = mb_convert_encoding($decodedJson, 'UTF-8', 'UTF-8');
-                    $postData = json_decode($decodedString, true);
+                    $postData = json_decode($decodedJson, true);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $debugLog .= "JSON 파싱 오류: " . json_last_error_msg() . "\n";
+                        $postData = null;
+                    }
                 }
             } catch (Exception $e) {
-                // 디코딩 실패 시 일반 JSON으로 처리
-                $postData = $postJson;
+                $debugLog .= "Base64 디코딩 예외: " . $e->getMessage() . "\n";
+                $postData = null;
             }
         } else {
+            // 일반 JSON 형식 (action이 직접 포함된 경우)
             $postData = $postJson;
         }
     }
@@ -375,6 +413,26 @@ if ($action === 'saveFromPayment' && $method === 'POST') {
         $debugLog .= "orderId from POST body: " . $paymentOrderId . "\n";
     } else {
         $debugLog .= "❌ orderId를 찾을 수 없습니다. postData keys: " . ($postData ? implode(', ', array_keys($postData)) : 'null') . "\n";
+        $debugLog .= "requestData keys: " . ($requestData ? implode(', ', array_keys($requestData)) : 'null') . "\n";
+        $debugLog .= "rawInput (first 200): " . substr($rawInput, 0, 200) . "\n";
+        
+        // 디버그 로그 저장
+        @file_put_contents(__DIR__ . '/saveFromPayment_debug.log', $debugLog, FILE_APPEND);
+        
+        ob_clean();
+        http_response_code(400);
+        echo json_encode([
+            'ok' => false,
+            'message' => '주문번호가 필요합니다.',
+            'debug' => defined('APP_DEBUG') && APP_DEBUG ? [
+                'postData' => $postData,
+                'requestData' => $requestData,
+                'rawInputLength' => strlen($rawInput),
+                'rawInputPreview' => substr($rawInput, 0, 200)
+            ] : null
+        ], JSON_UNESCAPED_UNICODE);
+        ob_end_flush();
+        exit;
     }
     
     // 디버그 로그 파일에 기록
