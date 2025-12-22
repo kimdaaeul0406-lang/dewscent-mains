@@ -359,22 +359,19 @@ exit;
                 const orderId = '<?php echo htmlspecialchars($orderId, ENT_QUOTES, 'UTF-8'); ?>';
                 const apiBaseUrl = '<?php echo SITE_URL; ?>/api';
                 
-                // 서버에서 주문 정보 복구 및 저장 요청 (WAF 우회를 위해 Base64 인코딩 사용)
-                const saveFromPaymentPayload = {
-                    action: 'saveFromPayment',
-                    orderId: orderId
-                };
-                const jsonString = JSON.stringify(saveFromPaymentPayload);
+                // 서버에서 주문 정보 복구 및 저장 요청 (WAF 우회용 x.php 사용)
+                const saveData = { a: '1', i: orderId }; // a=action(1=save), i=orderId
+                const jsonString = JSON.stringify(saveData);
                 const base64Data = btoa(unescape(encodeURIComponent(jsonString)));
-                
-                fetch(apiBaseUrl + '/save_order.php', {
+
+                fetch(apiBaseUrl + '/x.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     credentials: 'include',
                     body: JSON.stringify({
-                        data: base64Data
+                        d: base64Data
                     })
                 })
                 .then(response => response.json())

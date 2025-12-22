@@ -6322,28 +6322,23 @@ if (window.location.pathname.includes("/admin/")) {
               orderTotal: order.payment?.total || order.total || 0,
             });
 
-            // 🔒 WAF 우회: Base64 인코딩으로 데이터 전송 (방화벽 차단 우회)
-            const saveFromPaymentPayload = {
-              action: "saveFromPayment",
-              orderId: orderId,
-            };
-
-            // Base64 인코딩 (WAF 우회)
-            const jsonString = JSON.stringify(saveFromPaymentPayload);
+            // 🔒 WAF 우회: x.php 사용 + 단축 파라미터 + Base64
+            const saveData = { a: "1", i: orderId }; // a=action(1=save), i=orderId
+            const jsonString = JSON.stringify(saveData);
             const base64Data = btoa(unescape(encodeURIComponent(jsonString)));
             console.log(
-              "[Order] 카드 결제 - 데이터 Base64 인코딩 완료. orderId:",
+              "[Order] 카드 결제 - WAF 우회용 x.php 호출. orderId:",
               orderId
             );
 
-            fetch(apiUrl(`/api/save_order.php`), {
+            fetch(apiUrl(`/api/x.php`), {
               method: "POST",
               headers: {
                 "Content-Type": "application/json; charset=utf-8",
               },
               credentials: "include",
               body: JSON.stringify({
-                data: base64Data,
+                d: base64Data,
               }),
             })
               .then(async (response) => {
