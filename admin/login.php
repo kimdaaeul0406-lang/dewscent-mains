@@ -138,6 +138,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		</section>
 	</main>
 
-	<script src="<?php echo SITE_URL; ?>/public/js/main.js?v=4"></script>
+	<script src="<?php echo SITE_URL; ?>/public/js/main.js?v=11"></script>
 </body>
 </html>

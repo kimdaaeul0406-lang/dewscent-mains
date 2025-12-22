@@ -37,7 +37,7 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 		// API 기본 URL 설정 (관리자 대시보드용)
 		window.DS_BASE_URL = "<?php echo rtrim(SITE_URL, '/'); ?>";
 	</script>
-	<script src="<?php echo SITE_URL; ?>/public/js/api.js?v=7"></script>
+	<script src="<?php echo SITE_URL; ?>/public/js/api.js?v=11"></script>
 	<script>
 		// API 로드 확인 및 에러 처리
 		if (typeof window.API === 'undefined') {

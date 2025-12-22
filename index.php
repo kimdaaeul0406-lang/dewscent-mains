@@ -49,7 +49,7 @@ $pageTitle = "DewScent | 당신의 향기를 찾아서";
     <!-- 토스페이먼츠 스크립트는 결제 페이지에서만 로드 (index.php에서는 제거) -->
     
     <!-- API 클라이언트 + 메인 스크립트 (defer로 최적화) -->
-    <script src="public/js/api.js?v=7" defer onerror="console.error('api.js 로드 실패')"></script>
-    <script src="public/js/main.js?v=10" defer onerror="console.error('main.js 로드 실패')"></script>
+    <script src="public/js/api.js?v=11" defer onerror="console.error('api.js 로드 실패')"></script>
+    <script src="public/js/main.js?v=11" defer onerror="console.error('main.js 로드 실패')"></script>
 </body>
 </html>
