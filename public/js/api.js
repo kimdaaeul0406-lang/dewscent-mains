@@ -511,10 +511,7 @@
       };
       return { ok: true, inquiry: newInquiry };
     }
-    return await getJSON("/inquiries.php", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    return await postJSON("/inquiries.php", data);
   }
 
   async function updateInquiryAnswer(id, answer) {
@@ -552,10 +549,7 @@
       };
       return { ok: true, review: newReview };
     }
-    return await getJSON(`/reviews.php?product_id=${productId}`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    return await postJSON(`/reviews.php?product_id=${productId}`, data);
   }
 
   async function deleteReview(productId, reviewId = null) {
@@ -956,9 +950,21 @@
   
   async function setPopups(popups) {
     try {
-      await postJSON("/popups.php", popups);
+      // 개별 팝업을 POST/PUT으로 저장
+      for (const popup of popups) {
+        if (popup.id) {
+          await putJSON("/popups.php", popup);
+        } else {
+          await postJSON("/popups.php", popup);
+        }
+      }
+      // 캐시 무효화 (저장 후 즉시 반영되도록)
+      popupsCache = null;
+      popupsCacheTime = 0;
+      // 새로 저장한 팝업으로 캐시 업데이트
       popupsCache = popups;
       popupsCacheTime = Date.now();
+      console.log('[setPopups] 팝업 저장 완료, 캐시 클리어:', popups.length, '개');
     } catch (e) {
       console.error("팝업 저장 오류:", e);
       throw e;
@@ -1182,9 +1188,21 @@
   
   async function setNotices(notices) {
     try {
-      await postJSON("/notices.php", notices);
+      // 개별 공지사항을 POST/PUT으로 저장
+      for (const notice of notices) {
+        if (notice.id) {
+          await putJSON("/notices.php", notice);
+        } else {
+          await postJSON("/notices.php", notice);
+        }
+      }
+      // 캐시 무효화 (저장 후 즉시 반영되도록)
+      noticesCache = null;
+      noticesCacheTime = 0;
+      // 새로 저장한 공지사항으로 캐시 업데이트
       noticesCache = notices;
       noticesCacheTime = Date.now();
+      console.log('[setNotices] 공지사항 저장 완료, 캐시 클리어:', notices.length, '개');
     } catch (e) {
       console.error("공지사항 저장 오류:", e);
       throw e;

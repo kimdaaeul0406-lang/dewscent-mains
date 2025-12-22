@@ -2028,8 +2028,64 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				preview.src = '';
 			}
 		}
-		function savePopup() { const editId = document.getElementById('popupEditId').value; const title = document.getElementById('popupTitle').value.trim(); if (!title) { alert('제목을 입력해주세요.'); return; } const data = { title, link: document.getElementById('popupLink').value.trim(), startDate: document.getElementById('popupStartDate').value, endDate: document.getElementById('popupEndDate').value, order: parseInt(document.getElementById('popupOrder').value) || 1, content: document.getElementById('popupContent').value.trim(), imageUrl: document.getElementById('popupImageUrl').value.trim(), active: document.getElementById('popupActive').checked }; let popups = API.getPopups(); if (editId) { const idx = popups.findIndex(p => p.id === parseInt(editId)); if (idx !== -1) popups[idx] = { ...popups[idx], ...data }; } else { data.id = Date.now(); popups.push(data); } API.setPopups(popups); closePopupForm(); renderPopups(); alert('저장되었습니다.'); }
-		function deletePopup(id) { if (!confirm('정말 삭제하시겠습니까?')) return; let popups = API.getPopups().filter(p => p.id !== id); API.setPopups(popups); renderPopups(); }
+		async function savePopup() {
+			const editId = document.getElementById('popupEditId').value;
+			const title = document.getElementById('popupTitle').value.trim();
+			if (!title) {
+				alert('제목을 입력해주세요.');
+				return;
+			}
+
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+				return;
+			}
+
+			try {
+				const data = {
+					title,
+					link: document.getElementById('popupLink').value.trim(),
+					startDate: document.getElementById('popupStartDate').value,
+					endDate: document.getElementById('popupEndDate').value,
+					order: parseInt(document.getElementById('popupOrder').value) || 1,
+					content: document.getElementById('popupContent').value.trim(),
+					imageUrl: document.getElementById('popupImageUrl').value.trim(),
+					active: document.getElementById('popupActive').checked
+				};
+
+				const popups = await API.getPopups();
+				if (editId) {
+					const idx = popups.findIndex(p => p.id === parseInt(editId));
+					if (idx !== -1) {
+						popups[idx] = { ...popups[idx], ...data };
+					}
+				} else {
+					data.id = Date.now();
+					popups.push(data);
+				}
+
+				await API.setPopups(popups);
+				closePopupForm();
+				await renderPopups();
+				alert('저장되었습니다.');
+			} catch (err) {
+				console.error('팝업 저장 오류:', err);
+				alert('팝업 저장 중 오류가 발생했습니다.');
+			}
+		}
+		async function deletePopup(id) {
+			if (!confirm('정말 삭제하시겠습니까?')) return;
+
+			try {
+				const popups = await API.getPopups();
+				const filtered = popups.filter(p => p.id !== id);
+				await API.setPopups(filtered);
+				await renderPopups();
+			} catch (err) {
+				console.error('팝업 삭제 오류:', err);
+				alert('팝업 삭제 중 오류가 발생했습니다.');
+			}
+		}
 
 		// ========== 감정 카드 관리 ==========
 		async function renderEmotions() {
