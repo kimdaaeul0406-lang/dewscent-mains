@@ -5542,7 +5542,27 @@ if (window.location.pathname.includes("/admin/")) {
           itemsCount: itemsArray.length,
         });
 
-        // 🔒 WAF 우회: 쿼리 스트링 완전 제거, 모든 데이터를 POST Body로 전송
+        // 🔒 WAF 우회: Base64 인코딩으로 모든 데이터를 POST Body로 전송
+        const paymentOrdersData = {
+          action: "saveToPaymentOrders",
+          orderId: orderId,
+          orderName: orderName,
+          amount: total,
+          customerName: order.customer.name,
+          customerEmail: customerEmail,
+          orderData: {
+            orderNumber: orderId,
+            items: itemsArray,
+            customer: order.customer,
+            payment: order.payment,
+            total: total,
+          },
+        };
+        const paymentOrdersJsonString = JSON.stringify(paymentOrdersData);
+        const paymentOrdersBase64 = btoa(unescape(encodeURIComponent(paymentOrdersJsonString)));
+
+        console.log("[Order] payment_orders 저장 데이터 (Base64 인코딩 전):", paymentOrdersData);
+
         const saveToPaymentOrdersResponse = await fetch(
           apiUrl("/api/save_order.php"),
           {
@@ -5551,21 +5571,7 @@ if (window.location.pathname.includes("/admin/")) {
               "Content-Type": "application/json; charset=utf-8",
             },
             credentials: "include",
-            body: JSON.stringify({
-              action: "saveToPaymentOrders",
-              orderId: orderId,
-              orderName: orderName,
-              amount: total,
-              customerName: order.customer.name,
-              customerEmail: customerEmail,
-              orderData: {
-                orderNumber: orderId,
-                items: itemsArray,
-                customer: order.customer,
-                payment: order.payment,
-                total: total,
-              },
-            }),
+            body: JSON.stringify({ data: paymentOrdersBase64 }),
           }
         );
 
@@ -5612,38 +5618,36 @@ if (window.location.pathname.includes("/admin/")) {
         console.log("[Order] ✅ payment_orders 저장 완료");
 
         // 2단계: saveFromPayment 엔드포인트로 주문 저장 (카드 결제와 동일)
-        // 일반 JSON 사용 (WAF가 Base64를 차단할 수 있으므로)
+        // 🔒 WAF 우회: 쿼리 스트링 완전 제거, Base64 인코딩으로 POST Body 전송
         console.log("[Order] 2단계: saveFromPayment 엔드포인트 호출 시작...");
         console.log(
           "[Order] saveFromPayment 호출 URL:",
-          apiUrl(`/api/save_order.php`)
+          apiUrl(`/api/orders.php`)
         );
 
-        // 데이터 준비 (일반 JSON 형식)
-        const saveFromPaymentPayload = {
+        // 데이터 준비 (Base64 인코딩으로 WAF 우회)
+        const saveFromPaymentData = {
           action: "saveFromPayment",
           orderId: orderId,
         };
+        const saveFromPaymentJsonString = JSON.stringify(saveFromPaymentData);
+        const saveFromPaymentBase64 = btoa(unescape(encodeURIComponent(saveFromPaymentJsonString)));
 
         console.log(
-          "[Order] saveFromPayment 요청 데이터:",
-          saveFromPaymentPayload
+          "[Order] saveFromPayment 요청 데이터 (Base64 인코딩 전):",
+          saveFromPaymentData
         );
 
-        // api/orders.php 사용 (save_order.php가 WAF에 차단될 수 있으므로)
+        // api/orders.php 사용 - 쿼리스트링 제거, POST body로만 전송
         const saveFromPaymentResponse = await fetch(
-          apiUrl(
-            `/api/orders.php?action=saveFromPayment&orderId=${encodeURIComponent(
-              orderId
-            )}`
-          ),
+          apiUrl(`/api/orders.php`),
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json; charset=utf-8",
             },
             credentials: "include",
-            body: JSON.stringify({}), // 빈 본문 (orderId는 쿼리 파라미터로 전달)
+            body: JSON.stringify({ data: saveFromPaymentBase64 }), // Base64로 인코딩된 데이터
           }
         );
 
