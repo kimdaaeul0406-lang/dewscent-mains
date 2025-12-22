@@ -592,13 +592,18 @@ switch ($method) {
 
     case 'POST':
         // 주문 생성 (회원/비회원 모두 허용)
-        // Content-Type이 application/json일 때만 JSON 처리
+        // POST 진입 직후 상세 로그
+        $raw = file_get_contents('php://input');
         $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        error_log('[Orders API] POST start: action='.$action.' ct='.$contentType.' raw_len='.strlen($raw));
+        
+        // Content-Type이 application/json일 때만 JSON 처리
         if (strpos($contentType, 'application/json') !== false) {
-            $data = json_decode(file_get_contents('php://input'), true);
+            $data = json_decode($raw, true);
             if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
+                error_log('[Orders API] JSON decode failed: '.json_last_error_msg());
                 http_response_code(400);
-                echo json_encode(['ok' => false, 'message' => '요청 데이터 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+                echo json_encode(['ok' => false, 'which_check' => 'json_decode_failed', 'message' => '요청 데이터 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
                 exit;
             }
         } else {
@@ -606,9 +611,13 @@ switch ($method) {
             $data = $_POST;
         }
         
+        // decoded data 요약 로그
+        error_log('[Orders API] decoded keys='.implode(',', array_keys($data ?? [])));
+        
         if (empty($data)) {
+            error_log('[Orders API] data is empty');
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '요청 데이터가 없습니다.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'data_empty', 'message' => '요청 데이터가 없습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
@@ -618,22 +627,29 @@ switch ($method) {
         $payment = $data['payment'] ?? [];
         $total = (int)($payment['total'] ?? $data['total'] ?? 0);
 
+        // items 타입 및 필수값 누락 여부 로그
+        error_log('[Orders API] items_is_array='.(is_array($items) ? 'yes' : 'no').' items_type='.gettype($items).' items_count='.(is_array($items) ? count($items) : 'N/A'));
+        error_log('[Orders API] orderNumber='.$orderNumber.' total='.$total.' customer_keys='.implode(',', array_keys($customer ?? [])).' payment_keys='.implode(',', array_keys($payment ?? [])));
+
         // 입력값 검증
         if (!$orderNumber || strlen($orderNumber) > 100) {
+            error_log('[Orders API] validation failed: orderNumber invalid');
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '주문번호가 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'orderNumber_invalid', 'message' => '주문번호가 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
         
         if (empty($items) || !is_array($items)) {
+            error_log('[Orders API] validation failed: items_not_array or empty. items_type='.gettype($items).' items_empty='.(empty($items) ? 'yes' : 'no'));
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '주문 상품이 없습니다.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'items_not_array', 'message' => '주문 상품이 없습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
         
         if ($total <= 0 || $total > 100000000) { // 최대 1억원
+            error_log('[Orders API] validation failed: total invalid. total='.$total);
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '주문 금액이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'total_invalid', 'message' => '주문 금액이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
         
@@ -643,8 +659,9 @@ switch ($method) {
         $customerAddress = trim($customer['address'] ?? '');
         
         if (empty($customerName) || strlen($customerName) > 50) {
+            error_log('[Orders API] validation failed: customerName invalid');
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '이름을 올바르게 입력해주세요.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'customerName_invalid', 'message' => '이름을 올바르게 입력해주세요.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
         
@@ -652,15 +669,17 @@ switch ($method) {
             // 전화번호 형식 검증 (숫자, 하이픈, 공백, 괄호만 허용)
             $phoneDigits = preg_replace('/[^0-9]/', '', $customerPhone);
             if (strlen($phoneDigits) < 10 || strlen($phoneDigits) > 11) {
+                error_log('[Orders API] validation failed: customerPhone invalid');
                 http_response_code(400);
-                echo json_encode(['ok' => false, 'message' => '전화번호 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+                echo json_encode(['ok' => false, 'which_check' => 'customerPhone_invalid', 'message' => '전화번호 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
                 exit;
             }
         }
         
         if (empty($customerAddress) || strlen($customerAddress) > 500) {
+            error_log('[Orders API] validation failed: customerAddress invalid');
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '주소를 올바르게 입력해주세요.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'which_check' => 'customerAddress_invalid', 'message' => '주소를 올바르게 입력해주세요.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
@@ -672,15 +691,17 @@ switch ($method) {
 
         if ($isGuest) {
             if (empty($guestEmail)) {
+                error_log('[Orders API] validation failed: guestEmail required');
                 http_response_code(400);
-                echo json_encode(['ok' => false, 'message' => '비회원 주문은 이메일이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+                echo json_encode(['ok' => false, 'which_check' => 'guestEmail_required', 'message' => '비회원 주문은 이메일이 필요합니다.'], JSON_UNESCAPED_UNICODE);
                 exit;
             }
             
             // 이메일 형식 검증
             if (!filter_var($guestEmail, FILTER_VALIDATE_EMAIL) || strlen($guestEmail) > 255) {
+                error_log('[Orders API] validation failed: guestEmail invalid');
                 http_response_code(400);
-                echo json_encode(['ok' => false, 'message' => '올바른 이메일 주소를 입력해주세요.'], JSON_UNESCAPED_UNICODE);
+                echo json_encode(['ok' => false, 'which_check' => 'guestEmail_invalid', 'message' => '올바른 이메일 주소를 입력해주세요.'], JSON_UNESCAPED_UNICODE);
                 exit;
             }
         }

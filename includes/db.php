@@ -48,32 +48,88 @@ class Database
     // SELECT 쿼리 실행 (여러 행)
     public function fetchAll($sql, $params = [])
     {
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll();
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            $errorInfo = $this->pdo->errorInfo();
+            error_log('[DB] fetchAll 실패: ' . $e->getMessage() . ' | SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            throw $e;
+        }
     }
 
     // SELECT 쿼리 실행 (한 행)
     public function fetchOne($sql, $params = [])
     {
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetch();
+        } catch (PDOException $e) {
+            $errorInfo = $this->pdo->errorInfo();
+            error_log('[DB] fetchOne 실패: ' . $e->getMessage() . ' | SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            throw $e;
+        }
     }
 
     // INSERT, UPDATE, DELETE 쿼리 실행
     public function execute($sql, $params = [])
     {
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute($params);
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $result = $stmt->execute($params);
+            if (!$result) {
+                $errorInfo = $stmt->errorInfo();
+                error_log('[DB] execute 실패: SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            }
+            return $result;
+        } catch (PDOException $e) {
+            $errorInfo = $this->pdo->errorInfo();
+            error_log('[DB] execute 예외: ' . $e->getMessage() . ' | SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            throw $e;
+        }
     }
 
     // INSERT 후 마지막 ID 반환
     public function insert($sql, $params = [])
     {
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        return $this->pdo->lastInsertId();
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $result = $stmt->execute($params);
+            if (!$result) {
+                $errorInfo = $stmt->errorInfo();
+                error_log('[DB] insert execute 실패: SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+                throw new PDOException('INSERT 실행 실패: ' . json_encode($errorInfo));
+            }
+            $lastId = $this->pdo->lastInsertId();
+            if (!$lastId || $lastId <= 0) {
+                $errorInfo = $this->pdo->errorInfo();
+                error_log('[DB] insert lastInsertId 실패: SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            }
+            return $lastId;
+        } catch (PDOException $e) {
+            $errorInfo = $this->pdo->errorInfo();
+            error_log('[DB] insert 예외: ' . $e->getMessage() . ' | SQL: ' . $sql . ' | PDO Error: ' . json_encode($errorInfo));
+            throw $e;
+        }
+    }
+    
+    // PDO 에러 정보 반환 (디버깅용)
+    public function getErrorInfo()
+    {
+        return $this->pdo->errorInfo();
+    }
+    
+    // 연결 상태 확인
+    public function isConnected()
+    {
+        try {
+            $this->pdo->query("SELECT 1");
+            return true;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }
 
