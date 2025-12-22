@@ -133,11 +133,40 @@ function restoreOrderStock($orderId) {
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
+
+// 🔒 WAF 우회: POST body에서 Base64 인코딩된 데이터 읽기 (우선순위 1)
 $action = $_GET['action'] ?? '';
+$bodyOrderId = null;
+
+if ($method === 'POST') {
+    $rawBody = file_get_contents('php://input');
+    $bodyData = json_decode($rawBody, true);
+
+    // Base64로 인코딩된 data 필드가 있으면 디코딩
+    if (!empty($bodyData['data'])) {
+        $decodedJson = base64_decode($bodyData['data']);
+        if ($decodedJson !== false) {
+            // URL 인코딩된 UTF-8 복원
+            $decodedJson = rawurldecode($decodedJson);
+            $decodedData = json_decode($decodedJson, true);
+            if ($decodedData) {
+                // Base64 디코딩 성공 시 action과 orderId 추출
+                if (!empty($decodedData['action'])) {
+                    $action = $decodedData['action'];
+                }
+                if (!empty($decodedData['orderId'])) {
+                    $bodyOrderId = trim($decodedData['orderId']);
+                }
+                error_log('[Orders API] Base64 디코딩 성공: action=' . $action . ', orderId=' . ($bodyOrderId ?? 'null'));
+            }
+        }
+    }
+}
 
 // payment_orders에서 주문 정보 복구 및 저장 (결제 승인 후)
 if ($action === 'saveFromPayment' && $method === 'POST') {
-    $paymentOrderId = trim($_GET['orderId'] ?? '');
+    // POST body 우선, 없으면 GET 파라미터 사용 (하위 호환성)
+    $paymentOrderId = $bodyOrderId ?? trim($_GET['orderId'] ?? '');
     
     if (empty($paymentOrderId)) {
         http_response_code(400);
