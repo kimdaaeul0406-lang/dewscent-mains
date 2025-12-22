@@ -1,57 +1,10 @@
 <?php
-// 출력 버퍼링 시작 (HTML 오류 페이지 방지) - 가장 먼저 실행
-if (!ob_get_level()) {
-    ob_start();
-}
-
-// 오류 발생 시 JSON 형식으로 응답하기 위한 최상위 에러 핸들러
-register_shutdown_function(function() {
-    $error = error_get_last();
-    if ($error !== NULL && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
-        if (ob_get_level() > 0) {
-            ob_clean(); // 버퍼 비우기
-        }
-        // 헤더가 아직 전송되지 않았는지 확인
-        if (!headers_sent()) {
-            header('Content-Type: application/json; charset=utf-8');
-            http_response_code(500);
-        }
-        echo json_encode(['ok' => false, 'message' => '서버 오류가 발생했습니다: ' . $error['message']], JSON_UNESCAPED_UNICODE);
-        if (ob_get_level() > 0) {
-            ob_end_flush();
-        }
-        exit;
-    }
-});
-
-// 에러 리포팅 (배포 서버 디버깅용)
-error_reporting(E_ALL);
-ini_set('display_errors', 0);
-ini_set('log_errors', 1);
-
-// Content-Type 헤더를 가장 먼저 설정 (include 전에)
-if (!headers_sent()) {
-    header('Content-Type: application/json; charset=utf-8');
-}
-
-error_log('[Orders API] ========== 요청 시작 ==========');
-error_log('[Orders API] Request URI: ' . ($_SERVER['REQUEST_URI'] ?? 'N/A'));
-error_log('[Orders API] Request Method: ' . ($_SERVER['REQUEST_METHOD'] ?? 'N/A'));
-error_log('[Orders API] Content-Type: ' . ($_SERVER['CONTENT_TYPE'] ?? 'N/A'));
-error_log('[Orders API] Content-Length: ' . ($_SERVER['CONTENT_LENGTH'] ?? 'N/A'));
-
+// api/inquiries.php처럼 단순한 구조로 변경
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/db_setup.php';
 
-// 출력 버퍼 비우기 (include 파일에서 출력된 내용 제거)
-if (ob_get_level() > 0) {
-    ob_clean();
-}
-
-// 세션 ID 로깅 (세션이 시작된 후)
-error_log('[Orders API] Session ID: ' . (session_id() ?: 'N/A'));
-error_log('[Orders API] Session Status: ' . (session_status() === PHP_SESSION_ACTIVE ? 'ACTIVE' : 'INACTIVE'));
+header('Content-Type: application/json; charset=utf-8');
 
 // 테이블 자동 생성
 try {
@@ -623,107 +576,22 @@ switch ($method) {
         });
         $orders = array_values($orders); // 인덱스 재정렬
 
-        error_log('[Orders API] 응답 전송: ' . count($orders) . '개 주문');
         echo json_encode($orders, JSON_UNESCAPED_UNICODE);
-        ob_end_flush(); // 출력 버퍼 플러시
         break;
 
     case 'POST':
-        error_log('[Orders API] ========== POST 요청 수신 ==========');
-        error_log('[Orders API] PHP 버전: ' . PHP_VERSION);
-        error_log('[Orders API] post_max_size: ' . ini_get('post_max_size'));
-        error_log('[Orders API] upload_max_filesize: ' . ini_get('upload_max_filesize'));
-        error_log('[Orders API] max_input_vars: ' . ini_get('max_input_vars'));
-        error_log('[Orders API] memory_limit: ' . ini_get('memory_limit'));
-        
-        // 입력 크기 체크 (post_max_size 확인)
-        $contentLength = isset($_SERVER['CONTENT_LENGTH']) ? (int)$_SERVER['CONTENT_LENGTH'] : 0;
-        error_log('[Orders API] Content-Length 헤더: ' . $contentLength);
-        
-        $postMaxSize = ini_get('post_max_size');
-        $postMaxBytes = (int)$postMaxSize;
-        if (strpos($postMaxSize, 'M') !== false) {
-            $postMaxBytes *= 1024 * 1024;
-        } elseif (strpos($postMaxSize, 'K') !== false) {
-            $postMaxBytes *= 1024;
-        } elseif (strpos($postMaxSize, 'G') !== false) {
-            $postMaxBytes *= 1024 * 1024 * 1024;
-        }
-        
-        error_log('[Orders API] post_max_size (bytes): ' . $postMaxBytes);
-        
-        if ($contentLength > 0 && $contentLength > $postMaxBytes) {
-            error_log('[Orders API] 요청 본문이 너무 큼: ' . $contentLength . ' bytes (최대: ' . $postMaxBytes . ' bytes)');
-            http_response_code(413);
-            echo json_encode(['ok' => false, 'message' => '요청 데이터가 너무 큽니다.'], JSON_UNESCAPED_UNICODE);
-            if (ob_get_level() > 0) {
-                ob_end_flush();
-            }
-            exit;
-        }
-        
-        // Content-Length가 0이면 경고
-        if ($contentLength === 0) {
-            error_log('[Orders API] 경고: Content-Length가 0입니다. 요청 본문이 비어있을 수 있습니다.');
-        }
-        
         // 주문 생성 (회원/비회원 모두 허용)
-        try {
-            $rawInput = @file_get_contents('php://input');
-            if ($rawInput === false) {
-                error_log('[Orders API] php://input 읽기 실패');
-                http_response_code(400);
-                echo json_encode(['ok' => false, 'message' => '요청 데이터를 읽을 수 없습니다.'], JSON_UNESCAPED_UNICODE);
-                if (ob_get_level() > 0) {
-                    ob_end_flush();
-                }
-                exit;
-            }
-            error_log('[Orders API] POST 요청 본문 길이: ' . strlen($rawInput));
-            
-            if (empty($rawInput)) {
-                // POST 본문이 비어있으면 $_POST 사용
-                $data = $_POST;
-                error_log('[Orders API] POST 본문이 비어있음, $_POST 사용');
-            } else {
-                // JSON 파싱 시도
-                $data = json_decode($rawInput, true);
-                $jsonError = json_last_error();
-                
-                if ($jsonError !== JSON_ERROR_NONE) {
-                    error_log('[Orders API] JSON 파싱 오류: ' . json_last_error_msg() . ' (코드: ' . $jsonError . ')');
-                    error_log('[Orders API] 요청 본문 (처음 500자): ' . substr($rawInput, 0, 500));
-                    http_response_code(400);
-                    echo json_encode([
-                        'ok' => false, 
-                        'message' => '요청 데이터 형식이 올바르지 않습니다. JSON 파싱 오류: ' . json_last_error_msg()
-                    ], JSON_UNESCAPED_UNICODE);
-                    if (ob_get_level() > 0) {
-                        ob_end_flush();
-                    }
-                    exit;
-                }
-                
-                if (empty($data)) {
-                    error_log('[Orders API] JSON 파싱 결과가 비어있음');
-                    http_response_code(400);
-                    echo json_encode(['ok' => false, 'message' => '요청 데이터가 비어있습니다.'], JSON_UNESCAPED_UNICODE);
-                    if (ob_get_level() > 0) {
-                        ob_end_flush();
-                    }
-                    exit;
-                }
-            }
-            
-            error_log('[Orders API] 파싱된 데이터 키: ' . implode(', ', array_keys($data ?? [])));
-        } catch (Exception $e) {
-            error_log('[Orders API] 요청 데이터 읽기 오류: ' . $e->getMessage());
-            error_log('[Orders API] 스택 트레이스: ' . $e->getTraceAsString());
+        // api/inquiries.php처럼 단순한 구조로 변경
+        $rawInput = file_get_contents('php://input');
+        $data = json_decode($rawInput, true);
+        if (empty($data)) {
+            $data = $_POST;
+        }
+        
+        // JSON 파싱 오류 확인 (rawInput이 있고 JSON 파싱이 실패한 경우)
+        if (!empty($rawInput) && json_last_error() !== JSON_ERROR_NONE) {
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '요청 데이터를 읽는 중 오류가 발생했습니다.'], JSON_UNESCAPED_UNICODE);
-            if (ob_get_level() > 0) {
-                ob_end_flush();
-            }
+            echo json_encode(['ok' => false, 'message' => '요청 데이터 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
@@ -735,32 +603,20 @@ switch ($method) {
 
         // 입력값 검증
         if (!$orderNumber || strlen($orderNumber) > 100) {
-            error_log('[Orders API] 검증 실패: 주문번호가 올바르지 않음');
             http_response_code(400);
             echo json_encode(['ok' => false, 'message' => '주문번호가 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
-            if (ob_get_level() > 0) {
-                ob_end_flush();
-            }
             exit;
         }
         
         if (empty($items) || !is_array($items)) {
-            error_log('[Orders API] 검증 실패: 주문 상품이 없음');
             http_response_code(400);
             echo json_encode(['ok' => false, 'message' => '주문 상품이 없습니다.'], JSON_UNESCAPED_UNICODE);
-            if (ob_get_level() > 0) {
-                ob_end_flush();
-            }
             exit;
         }
         
         if ($total <= 0 || $total > 100000000) { // 최대 1억원
-            error_log('[Orders API] 검증 실패: 주문 금액이 올바르지 않음 (total=' . $total . ')');
             http_response_code(400);
             echo json_encode(['ok' => false, 'message' => '주문 금액이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
-            if (ob_get_level() > 0) {
-                ob_end_flush();
-            }
             exit;
         }
         
@@ -1042,21 +898,16 @@ switch ($method) {
 
             error_log('[Orders API] 주문 저장 성공: orderId=' . $orderId . ', orderNumber=' . $orderNumber);
             echo json_encode(['ok' => true, 'orderId' => $orderId, 'orderNumber' => $orderNumber], JSON_UNESCAPED_UNICODE);
-            ob_end_flush(); // 출력 버퍼 플러시
         } catch (Exception $e) {
             if (isset($conn)) {
                 $conn->rollBack();
             }
-            error_log('[Orders API] 주문 저장 예외 발생: ' . $e->getMessage());
-            error_log('[Orders API] 스택 트레이스: ' . $e->getTraceAsString());
             http_response_code(500);
             $errorMsg = '주문 저장 중 오류가 발생했습니다.';
             if (defined('APP_DEBUG') && APP_DEBUG) {
                 $errorMsg .= ' ' . $e->getMessage();
-                error_log('Order creation error: ' . $e->getMessage());
             }
             echo json_encode(['ok' => false, 'message' => $errorMsg], JSON_UNESCAPED_UNICODE);
-            ob_end_flush(); // 출력 버퍼 플러시
         }
         break;
 

@@ -5215,10 +5215,18 @@ if (window.location.pathname.includes("/admin/")) {
         return;
       }
 
+      // 서버 전송용 데이터 (불필요한 필드 제거로 크기 최소화)
       const orderData = {
         id: orderId,
         orderNumber: orderId,
-        items: order.items,
+        items: order.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+          variantId: item.variantId || null,
+          // size, type, imageUrl 제거 (서버에서 사용하지 않음)
+        })),
         customer: order.customer,
         payment: order.payment, // 쿠폰 정보 포함 (coupon, discount)
         total: total,
@@ -5841,7 +5849,14 @@ if (window.location.pathname.includes("/admin/")) {
               credentials: "include",
               body: JSON.stringify({
                 orderNumber: order.id,
-                items: order.items,
+                items: order.items.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  price: item.price,
+                  qty: item.qty,
+                  variantId: item.variantId || null,
+                  // size, type, imageUrl 제거 (서버에서 사용하지 않음)
+                })),
                 customer: order.customer,
                 payment: {
                   ...order.payment,
