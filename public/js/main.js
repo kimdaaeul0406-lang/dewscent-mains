@@ -3830,12 +3830,17 @@ if (window.location.pathname.includes("/admin/")) {
               r.user_email === user.email);
           return `
           <div class="review-item" style="position:relative;">
-            <div class="review-header">
-              <span class="review-user">${r.user}</span>
-              <span class="review-date">${r.date}</span>
+            <div class="review-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span class="review-user">${r.user}</span>
+                <span class="review-date">${r.date}</span>
+              </div>
               ${
                 isMyReview
-                  ? `<span style="font-size:.7rem;color:var(--sage);margin-left:.5rem;">내 리뷰</span>`
+                  ? `<div style="display:flex;align-items:center;gap:.5rem;">
+                      <button style="background:var(--rose);color:#fff;border:none;padding:.3rem .6rem;border-radius:4px;font-size:.75rem;cursor:pointer;" onclick="deleteMyReview(${r.id}, ${currentProduct.id})">삭제</button>
+                      <span style="font-size:.7rem;color:var(--sage);">내 리뷰</span>
+                    </div>`
                   : ""
               }
             </div>
@@ -3843,13 +3848,6 @@ if (window.location.pathname.includes("/admin/")) {
               ${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}
             </div>
             <p class="review-content">${r.content}</p>
-            ${
-              isMyReview
-                ? `
-              <button style="position:absolute;top:.5rem;right:.5rem;background:var(--rose);color:#fff;border:none;padding:.3rem .6rem;border-radius:4px;font-size:.75rem;cursor:pointer;" onclick="deleteMyReview(${r.id}, ${currentProduct.id})">삭제</button>
-            `
-                : ""
-            }
           </div>
         `;
         })
@@ -9017,5 +9015,12 @@ function registerUser(name, email, password) {
   window.loadMyCouponsForCheckout = loadMyCouponsForCheckout;
   window.applyMyCoupon = applyMyCoupon;
   window.applyCoupon = applyCoupon;
+  // 추가 함수들
+  window.submitInquiry = submitInquiry;
+  window.openInquiryList = openInquiryList;
+  window.deleteMyReview = deleteMyReview;
+  window.closePopup = closePopup;
+  window.submitReview = submitReview;
+  window.receiveCoupon = receiveCoupon;
 
 } // 관리자 페이지 체크 종료
