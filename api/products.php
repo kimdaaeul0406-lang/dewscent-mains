@@ -299,9 +299,10 @@ try {
                     exit;
                 }
                 
-                // 목록 조회일 때는 variants 생략 (성능 최적화)
-                // 상세 조회나 검색일 때만 variants 포함
-                $includeVariants = ($search !== null || $limit === null);
+                // 목록 조회 시에도 variants 포함 (용량 정보 표시를 위해)
+                // variants는 상품 카드에 용량 정보를 표시하기 위해 필요
+                // 항상 variants 포함 (성능은 N+1 문제 해결로 최적화됨)
+                $includeVariants = true;
                 
                 if ($includeVariants) {
                     // N+1 문제 해결: 모든 variants를 한 번에 조회

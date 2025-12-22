@@ -1876,6 +1876,11 @@ if (window.location.pathname.includes("/admin/")) {
               <p class="product-name" style="font-size:.85rem;margin-bottom:.3rem;font-weight:500;line-height:1.3;">${
                 product.name
               }</p>
+              ${
+                product.variants && product.variants.length > 0
+                  ? `<p class="product-volume" style="font-size:0.75rem;color:var(--light);margin-bottom:.3rem;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                  : ""
+              }
               <div class="product-rating" style="margin-bottom:.3rem;">
                 <span class="stars" style="font-size:.75rem;">${"★".repeat(
                   Math.round(product.rating || 0)
@@ -2397,6 +2402,11 @@ if (window.location.pathname.includes("/admin/")) {
                 : ""
             }
             <p class="product-name">${product.name}</p>
+            ${
+              product.variants && product.variants.length > 0
+                ? `<p class="product-volume" style="font-size:0.8rem;color:var(--light);margin:0.25rem 0;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                : ""
+            }
             <div class="product-rating">
               <span class="stars">${"★".repeat(
                 Math.round(product.rating || 0)
@@ -3334,6 +3344,11 @@ if (window.location.pathname.includes("/admin/")) {
                         <p class="recommended-item-name">${
                           product.name || ""
                         }</p>
+                        ${
+                          product.variants && product.variants.length > 0
+                            ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                            : ""
+                        }
                         <p class="recommended-item-type">${
                           product.type || product.category || ""
                         }</p>
