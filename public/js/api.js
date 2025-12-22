@@ -236,21 +236,26 @@
         ...opts,
       });
       clearTimeout(timeoutId);
-      
+
       // HTTP 에러 상태 코드 처리
       if (!res.ok) {
         let errorData;
         try {
           errorData = await res.json();
         } catch (e) {
-          errorData = { error: `HTTP ${res.status}: ${res.statusText}`, message: res.statusText };
+          errorData = {
+            error: `HTTP ${res.status}: ${res.statusText}`,
+            message: res.statusText,
+          };
         }
-        const error = new Error(errorData.message || errorData.error || `HTTP ${res.status}`);
+        const error = new Error(
+          errorData.message || errorData.error || `HTTP ${res.status}`
+        );
         error.status = res.status;
         error.data = errorData;
         throw error;
       }
-      
+
       if (!res.ok) {
         let errorMessage = `API Error: ${res.status}`;
         try {
@@ -268,8 +273,8 @@
       return await res.json();
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
-        throw new Error('요청 시간 초과 (10초)');
+      if (err.name === "AbortError") {
+        throw new Error("요청 시간 초과 (10초)");
       }
       throw err;
     }
@@ -303,26 +308,57 @@
         ...opts,
       });
       clearTimeout(timeoutId);
-      
+
       if (!res.ok) {
         let errorMessage = `API Error: ${res.status}`;
+        let errorData = null;
+
         try {
-          const errorData = await res.json();
-          if (errorData.message) {
-            errorMessage = errorData.message;
+          // 응답 본문을 텍스트로 먼저 읽어서 확인
+          const responseText = await res.text();
+
+          // JSON 파싱 시도
+          try {
+            errorData = JSON.parse(responseText);
+            if (errorData.message) {
+              errorMessage = errorData.message;
+            } else if (errorData.error) {
+              errorMessage = errorData.error;
+            }
+          } catch (parseError) {
+            // JSON 파싱 실패 시 - HTML 응답이거나 잘못된 형식
+            console.error("[postJSON] 에러 응답 JSON 파싱 실패:", parseError);
+            console.error(
+              "[postJSON] 응답 본문 (처음 200자):",
+              responseText.substring(0, 200)
+            );
+
+            // HTML 오류 페이지인 경우 더 명확한 메시지 제공
+            if (
+              responseText.trim().startsWith("<!DOCTYPE") ||
+              responseText.trim().startsWith("<html")
+            ) {
+              errorMessage = `서버 오류가 발생했습니다 (HTTP ${res.status}). 서버가 HTML 오류 페이지를 반환했습니다.`;
+            } else {
+              errorMessage = `서버 오류가 발생했습니다 (HTTP ${res.status}): ${res.statusText}`;
+            }
           }
         } catch (e) {
-          // JSON 파싱 실패 시 기본 메시지 사용
+          // 응답 읽기 자체가 실패한 경우
+          console.error("[postJSON] 응답 읽기 실패:", e);
+          errorMessage = `서버 오류가 발생했습니다 (HTTP ${res.status}): ${res.statusText}`;
         }
+
         const error = new Error(errorMessage);
         error.status = res.status;
+        error.data = errorData; // 파싱된 에러 데이터가 있으면 포함
         throw error;
       }
       return await res.json();
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
-        throw new Error('요청 시간 초과 (10초)');
+      if (err.name === "AbortError") {
+        throw new Error("요청 시간 초과 (10초)");
       }
       throw err;
     }
@@ -370,10 +406,13 @@
             if (text && text.trim()) {
               errorMessage = text.substring(0, 200); // 최대 200자까지만
             }
-            console.error('[putJSON] JSON 파싱 실패, 원본 응답:', text.substring(0, 500));
+            console.error(
+              "[putJSON] JSON 파싱 실패, 원본 응답:",
+              text.substring(0, 500)
+            );
           }
         } catch (e) {
-          console.error('[putJSON] 응답 읽기 실패:', e);
+          console.error("[putJSON] 응답 읽기 실패:", e);
         }
         const error = new Error(errorMessage);
         error.status = res.status;
@@ -382,8 +421,8 @@
       return await res.json();
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
-        throw new Error('요청 시간 초과 (10초)');
+      if (err.name === "AbortError") {
+        throw new Error("요청 시간 초과 (10초)");
       }
       throw err;
     }
@@ -443,8 +482,8 @@
       return jsonData;
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
-        throw new Error('요청 시간 초과 (10초)');
+      if (err.name === "AbortError") {
+        throw new Error("요청 시간 초과 (10초)");
       }
       throw err;
     }
@@ -491,7 +530,7 @@
             }
           }
         } catch (e) {
-          console.error('[deleteJSON] 응답 읽기 실패:', e);
+          console.error("[deleteJSON] 응답 읽기 실패:", e);
         }
         const error = new Error(errorMessage);
         error.status = res.status;
@@ -500,8 +539,8 @@
       return await res.json();
     } catch (err) {
       clearTimeout(timeoutId);
-      if (err.name === 'AbortError') {
-        throw new Error('요청 시간 초과 (10초)');
+      if (err.name === "AbortError") {
+        throw new Error("요청 시간 초과 (10초)");
       }
       throw err;
     }
@@ -706,9 +745,9 @@
     }
     // 관리자 페이지에서는 모든 상품 조회 (admin=true 파라미터 전달)
     const result = await getJSON("/products.php?admin=true");
-    
+
     // 응답 형식 처리: { items, total, page, limit } 또는 배열 (하위 호환)
-    if (result && typeof result === 'object' && !Array.isArray(result)) {
+    if (result && typeof result === "object" && !Array.isArray(result)) {
       // 새로운 형식: { items, total, page, limit }
       return result.items || [];
     }
@@ -792,7 +831,7 @@
   let productsCache = null;
   let productsCacheTime = 0;
   const PRODUCTS_CACHE_DURATION = 180000; // 3분 캐시 (로딩 속도 개선)
-  
+
   async function getPublicProducts(options = {}) {
     if (USE_MOCK_API) {
       await delay(50);
@@ -804,33 +843,40 @@
       }
       return products;
     }
-    
+
     // 캐싱 로직 (페이징 옵션이 없을 때만 캐시 사용)
     const now = Date.now();
-    if (!options.limit && productsCache && now - productsCacheTime < PRODUCTS_CACHE_DURATION) {
-      console.log('[getPublicProducts] 캐시된 상품 데이터 사용');
+    if (
+      !options.limit &&
+      productsCache &&
+      now - productsCacheTime < PRODUCTS_CACHE_DURATION
+    ) {
+      console.log("[getPublicProducts] 캐시된 상품 데이터 사용");
       return productsCache;
     }
-    
+
     // 페이징 및 필터링 파라미터 추가
     const params = new URLSearchParams();
-    if (options.limit) params.append('limit', options.limit);
-    if (options.offset) params.append('offset', options.offset);
-    if (options.page) params.append('page', options.page);
-    if (options.category) params.append('category', options.category);
-    if (options.fragrance) params.append('fragrance', options.fragrance);
-    if (options.filter) params.append('filter', options.filter);
-    if (options.search) params.append('search', options.search);
-    if (options.sort) params.append('sort', options.sort);
-    if (options.featured !== undefined) params.append('featured', options.featured ? '1' : '0');
+    if (options.limit) params.append("limit", options.limit);
+    if (options.offset) params.append("offset", options.offset);
+    if (options.page) params.append("page", options.page);
+    if (options.category) params.append("category", options.category);
+    if (options.fragrance) params.append("fragrance", options.fragrance);
+    if (options.filter) params.append("filter", options.filter);
+    if (options.search) params.append("search", options.search);
+    if (options.sort) params.append("sort", options.sort);
+    if (options.featured !== undefined)
+      params.append("featured", options.featured ? "1" : "0");
     const queryString = params.toString();
-    const result = await getJSON(`/products.php${queryString ? '?' + queryString : ''}`);
-    
+    const result = await getJSON(
+      `/products.php${queryString ? "?" + queryString : ""}`
+    );
+
     // API 응답 형식: { items, total, page, limit } 또는 기존 배열 형식 (호환성)
     let productsArray = [];
     let totalCount = 0;
-    
-    if (result && typeof result === 'object' && !Array.isArray(result)) {
+
+    if (result && typeof result === "object" && !Array.isArray(result)) {
       // 새로운 형식: { items, total, page, limit }
       productsArray = result.items || [];
       totalCount = result.total || 0;
@@ -839,24 +885,36 @@
       productsArray = result;
       totalCount = result.length;
     }
-    
+
     // 캐시 저장 (페이징 옵션이 없을 때만, 전체 목록일 때)
-    if (!options.limit && !options.page && !options.category && !options.fragrance && !options.filter && !options.search && !options.featured) {
+    if (
+      !options.limit &&
+      !options.page &&
+      !options.category &&
+      !options.fragrance &&
+      !options.filter &&
+      !options.search &&
+      !options.featured
+    ) {
       if (Array.isArray(productsArray) && productsArray.length > 0) {
         productsCache = productsArray;
         productsCacheTime = now;
-        console.log('[getPublicProducts] 상품 데이터 캐시 저장:', productsArray.length, '개');
+        console.log(
+          "[getPublicProducts] 상품 데이터 캐시 저장:",
+          productsArray.length,
+          "개"
+        );
       }
     }
-    
+
     // 새로운 형식으로 반환하거나, 기존 형식 유지 (호환성)
-    if (result && typeof result === 'object' && !Array.isArray(result)) {
+    if (result && typeof result === "object" && !Array.isArray(result)) {
       return result; // { items, total, page, limit } 형식 그대로 반환
     }
-    
+
     return productsArray; // 기존 배열 형식
   }
-  
+
   // 상품 캐시 초기화 함수
   function clearProductsCache() {
     productsCache = null;
@@ -867,7 +925,7 @@
   let bannersCache = null;
   let bannersCacheTime = 0;
   const BANNERS_CACHE_DURATION = 60000; // 1분 캐시
-  
+
   const defaultBanners = [
     {
       id: 1,
@@ -922,25 +980,25 @@
       if (bannersCache && now - bannersCacheTime < BANNERS_CACHE_DURATION) {
         return bannersCache;
       }
-      
+
       const response = await getJSON("/banners.php");
       // 에러 응답 체크
       if (response && response.ok === false) {
-        console.warn('[getBanners] API 에러:', response.message);
+        console.warn("[getBanners] API 에러:", response.message);
         return [];
       }
       // 배열인지 확인
       const banners = Array.isArray(response) ? response : [];
       bannersCache = banners;
       bannersCacheTime = now;
-      console.log('[getBanners] 배너 로드:', banners.length, '개');
+      console.log("[getBanners] 배너 로드:", banners.length, "개");
       return bannersCache;
     } catch (e) {
       console.error("[getBanners] 배너 조회 오류:", e);
       return [];
     }
   }
-  
+
   async function setBanners(banners) {
     try {
       // 개별 배너를 POST/PUT으로 저장
@@ -957,27 +1015,33 @@
       // 새로 저장한 배너로 캐시 업데이트
       bannersCache = banners;
       bannersCacheTime = Date.now();
-      console.log('[setBanners] 배너 저장 완료, 캐시 클리어:', banners.length, '개');
+      console.log(
+        "[setBanners] 배너 저장 완료, 캐시 클리어:",
+        banners.length,
+        "개"
+      );
     } catch (e) {
       console.error("[setBanners] 배너 저장 오류:", e);
       throw e;
     }
   }
-  
+
   async function getActiveBanners() {
     try {
       const banners = await getBanners();
       if (!banners || !Array.isArray(banners)) {
         return [];
       }
-      const activeBanners = banners.filter((b) => b.active !== false && b.active !== 0);
+      const activeBanners = banners.filter(
+        (b) => b.active !== false && b.active !== 0
+      );
       return activeBanners.sort((a, b) => (a.order || 0) - (b.order || 0));
     } catch (e) {
       console.error("활성 배너 조회 오류:", e);
       return [];
     }
   }
-  
+
   function clearBannersCache() {
     bannersCache = null;
     bannersCacheTime = 0;
@@ -994,7 +1058,7 @@
       if (popupsCache && now - popupsCacheTime < POPUPS_CACHE_DURATION) {
         return popupsCache;
       }
-      
+
       const popups = await getJSON("/popups.php");
       popupsCache = popups || [];
       popupsCacheTime = now;
@@ -1004,7 +1068,7 @@
       return [];
     }
   }
-  
+
   async function setPopups(popups) {
     try {
       // 개별 팝업을 POST/PUT으로 저장
@@ -1021,7 +1085,11 @@
       // 새로 저장한 팝업으로 캐시 업데이트
       popupsCache = popups;
       popupsCacheTime = Date.now();
-      console.log('[setPopups] 팝업 저장 완료, 캐시 클리어:', popups.length, '개');
+      console.log(
+        "[setPopups] 팝업 저장 완료, 캐시 클리어:",
+        popups.length,
+        "개"
+      );
     } catch (e) {
       console.error("팝업 저장 오류:", e);
       throw e;
@@ -1034,7 +1102,7 @@
       // 캐시 무효화
       popupsCache = null;
       popupsCacheTime = 0;
-      console.log('[deletePopup] 팝업 삭제 완료, ID:', id);
+      console.log("[deletePopup] 팝업 삭제 완료, ID:", id);
       return { ok: true };
     } catch (e) {
       console.error("팝업 삭제 오류:", e);
@@ -1068,32 +1136,35 @@
   async function getMainProductIds() {
     try {
       const now = Date.now();
-      if (mainProductsCache && now - mainProductsCacheTime < MAIN_PRODUCTS_CACHE_DURATION) {
+      if (
+        mainProductsCache &&
+        now - mainProductsCacheTime < MAIN_PRODUCTS_CACHE_DURATION
+      ) {
         return mainProductsCache;
       }
-      
+
       const ids = await getJSON("/main-products.php");
       // 배열이 아니거나 에러 응답인 경우 처리
       if (!Array.isArray(ids)) {
         if (ids && ids.ok === false) {
-          console.warn('[getMainProductIds] API 에러:', ids.message);
+          console.warn("[getMainProductIds] API 에러:", ids.message);
           return [];
         }
         return [];
       }
-      
+
       // 숫자 배열로 변환
-      const numericIds = ids.map(id => Number(id)).filter(id => !isNaN(id));
+      const numericIds = ids.map((id) => Number(id)).filter((id) => !isNaN(id));
       mainProductsCache = numericIds;
       mainProductsCacheTime = now;
-      console.log('[getMainProductIds] 메인 상품 ID 로드:', numericIds);
+      console.log("[getMainProductIds] 메인 상품 ID 로드:", numericIds);
       return mainProductsCache;
     } catch (e) {
       console.error("[getMainProductIds] 메인 상품 조회 오류:", e);
       return [];
     }
   }
-  
+
   async function setMainProductIds(ids) {
     try {
       await putJSON("/main-products.php", { productIds: ids });
@@ -1238,25 +1309,25 @@
       if (noticesCache && now - noticesCacheTime < NOTICES_CACHE_DURATION) {
         return noticesCache;
       }
-      
+
       const response = await getJSON("/notices.php");
       // 에러 응답 체크
       if (response && response.ok === false) {
-        console.warn('[getNotices] API 에러:', response.message);
+        console.warn("[getNotices] API 에러:", response.message);
         return [];
       }
       // 배열인지 확인
       const notices = Array.isArray(response) ? response : [];
       noticesCache = notices;
       noticesCacheTime = now;
-      console.log('[getNotices] 공지사항 로드:', notices.length, '개');
+      console.log("[getNotices] 공지사항 로드:", notices.length, "개");
       return noticesCache;
     } catch (e) {
       console.error("공지사항 조회 오류:", e);
       return [];
     }
   }
-  
+
   async function setNotices(notices) {
     try {
       // 개별 공지사항을 POST/PUT으로 저장
@@ -1273,7 +1344,11 @@
       // 새로 저장한 공지사항으로 캐시 업데이트
       noticesCache = notices;
       noticesCacheTime = Date.now();
-      console.log('[setNotices] 공지사항 저장 완료, 캐시 클리어:', notices.length, '개');
+      console.log(
+        "[setNotices] 공지사항 저장 완료, 캐시 클리어:",
+        notices.length,
+        "개"
+      );
     } catch (e) {
       console.error("공지사항 저장 오류:", e);
       throw e;
@@ -1286,7 +1361,7 @@
       // 캐시 무효화
       noticesCache = null;
       noticesCacheTime = 0;
-      console.log('[deleteNotice] 공지사항 삭제 완료, ID:', id);
+      console.log("[deleteNotice] 공지사항 삭제 완료, ID:", id);
       return { ok: true };
     } catch (e) {
       console.error("공지사항 삭제 오류:", e);
@@ -1299,7 +1374,7 @@
       const notices = await getNotices();
       // 배열인지 확인
       if (!Array.isArray(notices)) {
-        console.warn('[getActiveNotices] notices가 배열이 아닙니다:', notices);
+        console.warn("[getActiveNotices] notices가 배열이 아닙니다:", notices);
         return [];
       }
       const now = new Date().toISOString().split("T")[0];
@@ -1315,7 +1390,11 @@
           if (a.type !== b.type) return a.type === "event" ? -1 : 1;
           return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
         });
-      console.log('[getActiveNotices] 활성 공지사항:', activeNotices.length, '개');
+      console.log(
+        "[getActiveNotices] 활성 공지사항:",
+        activeNotices.length,
+        "개"
+      );
       return activeNotices;
     } catch (e) {
       console.error("[getActiveNotices] 활성 공지사항 조회 오류:", e);
@@ -1331,10 +1410,13 @@
   async function getSiteSettings() {
     try {
       const now = Date.now();
-      if (siteSettingsCache && now - siteSettingsCacheTime < SITE_SETTINGS_CACHE_DURATION) {
+      if (
+        siteSettingsCache &&
+        now - siteSettingsCacheTime < SITE_SETTINGS_CACHE_DURATION
+      ) {
         return siteSettingsCache;
       }
-      
+
       const settings = await getJSON("/settings.php");
       siteSettingsCache = settings || {};
       siteSettingsCacheTime = now;
@@ -1344,7 +1426,7 @@
       return {};
     }
   }
-  
+
   async function setSiteSettings(settings) {
     try {
       await putJSON("/settings.php", settings);
@@ -1365,14 +1447,18 @@
     try {
       const now = Date.now();
       // 캐시된 값이 있고 유효한지 확인 (배열인지도 확인)
-      if (emotionsCache && Array.isArray(emotionsCache) && now - emotionsCacheTime < EMOTIONS_CACHE_DURATION) {
+      if (
+        emotionsCache &&
+        Array.isArray(emotionsCache) &&
+        now - emotionsCacheTime < EMOTIONS_CACHE_DURATION
+      ) {
         return emotionsCache;
       }
-      
+
       const response = await getJSON("/emotions.php");
       // 에러 응답 체크
       if (response && response.ok === false) {
-        console.warn('[getEmotions] API 에러:', response.message);
+        console.warn("[getEmotions] API 에러:", response.message);
         emotionsCache = [];
         emotionsCacheTime = now;
         return [];
@@ -1383,12 +1469,12 @@
       if (Array.isArray(emotions)) {
         emotionsCache = emotions;
         emotionsCacheTime = now;
-        console.log('[getEmotions] 감정 로드:', emotions.length, '개');
+        console.log("[getEmotions] 감정 로드:", emotions.length, "개");
       } else {
         // 배열이 아니면 빈 배열로 캐시
         emotionsCache = [];
         emotionsCacheTime = now;
-        console.warn('[getEmotions] 응답이 배열이 아닙니다:', response);
+        console.warn("[getEmotions] 응답이 배열이 아닙니다:", response);
       }
       return emotionsCache;
     } catch (e) {
@@ -1399,7 +1485,7 @@
       return [];
     }
   }
-  
+
   async function setEmotions(emotions) {
     try {
       await postJSON("/emotions.php", emotions);
@@ -1409,19 +1495,26 @@
       // 새로 저장한 감정으로 캐시 업데이트
       emotionsCache = emotions;
       emotionsCacheTime = Date.now();
-      console.log('[setEmotions] 감정 저장 완료, 캐시 클리어:', emotions.length, '개');
+      console.log(
+        "[setEmotions] 감정 저장 완료, 캐시 클리어:",
+        emotions.length,
+        "개"
+      );
     } catch (e) {
       console.error("[setEmotions] 감정 저장 오류:", e);
       throw e;
     }
   }
-  
+
   async function getActiveEmotions() {
     try {
       const emotions = await getEmotions();
       // 배열인지 확인 (이중 체크로 안전성 강화)
       if (!emotions || !Array.isArray(emotions)) {
-        console.warn('[getActiveEmotions] emotions가 배열이 아닙니다:', emotions);
+        console.warn(
+          "[getActiveEmotions] emotions가 배열이 아닙니다:",
+          emotions
+        );
         return [];
       }
       // 빈 배열 체크
@@ -1430,9 +1523,13 @@
       }
       // filter와 sort 안전하게 실행
       const activeEmotions = emotions
-        .filter((e) => e && (e.active && e.active !== 0))
+        .filter((e) => e && e.active && e.active !== 0)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
-      console.log('[getActiveEmotions] 활성 감정:', activeEmotions.length, '개');
+      console.log(
+        "[getActiveEmotions] 활성 감정:",
+        activeEmotions.length,
+        "개"
+      );
       return activeEmotions;
     } catch (e) {
       console.error("[getActiveEmotions] 활성 감정 조회 오류:", e);
@@ -1451,25 +1548,32 @@
       if (sectionsCache && now - sectionsCacheTime < SECTIONS_CACHE_DURATION) {
         return sectionsCache;
       }
-      
+
       const response = await getJSON("/sections.php");
       // 에러 응답 체크
       if (response && response.ok === false) {
-        console.warn('[getSections] API 에러:', response.message);
+        console.warn("[getSections] API 에러:", response.message);
         return {};
       }
       // 객체인지 확인
-      const sections = (response && typeof response === 'object' && !Array.isArray(response)) ? response : {};
+      const sections =
+        response && typeof response === "object" && !Array.isArray(response)
+          ? response
+          : {};
       sectionsCache = sections;
       sectionsCacheTime = now;
-      console.log('[getSections] 섹션 설정 로드:', Object.keys(sections).length, '개');
+      console.log(
+        "[getSections] 섹션 설정 로드:",
+        Object.keys(sections).length,
+        "개"
+      );
       return sectionsCache;
     } catch (e) {
       console.error("[getSections] 섹션 조회 오류:", e);
       return {};
     }
   }
-  
+
   async function setSections(sections) {
     try {
       await putJSON("/sections.php", sections);
@@ -1479,7 +1583,7 @@
       // 새로 저장한 섹션으로 캐시 업데이트
       sectionsCache = sections;
       sectionsCacheTime = Date.now();
-      console.log('[setSections] 섹션 저장 완료, 캐시 클리어');
+      console.log("[setSections] 섹션 저장 완료, 캐시 클리어");
     } catch (e) {
       console.error("[setSections] 섹션 저장 오류:", e);
       throw e;
@@ -1538,20 +1642,35 @@
   let emotionRecommendationsCache = {};
   let emotionRecommendationsCacheTime = {};
   const EMOTION_RECOMMENDATIONS_CACHE_DURATION = 300000; // 5분 캐시 (7일 주기이므로)
-  
-  async function getEmotionRecommendations(emotionKey, limit = 4, onUpdate = null) {
+
+  async function getEmotionRecommendations(
+    emotionKey,
+    limit = 4,
+    onUpdate = null
+  ) {
     // 캐싱 확인
     const now = Date.now();
     const cacheKey = `${emotionKey}_${limit}`;
-    if (emotionRecommendationsCache[cacheKey] && emotionRecommendationsCacheTime[cacheKey] && 
-        now - emotionRecommendationsCacheTime[cacheKey] < EMOTION_RECOMMENDATIONS_CACHE_DURATION) {
-      console.log(`[getEmotionRecommendations] 캐시된 추천 상품 사용 (${emotionKey})`);
+    if (
+      emotionRecommendationsCache[cacheKey] &&
+      emotionRecommendationsCacheTime[cacheKey] &&
+      now - emotionRecommendationsCacheTime[cacheKey] <
+        EMOTION_RECOMMENDATIONS_CACHE_DURATION
+    ) {
+      console.log(
+        `[getEmotionRecommendations] 캐시된 추천 상품 사용 (${emotionKey})`
+      );
       return emotionRecommendationsCache[cacheKey];
     }
-    
+
     // 1) 즉시 반환: window.products 기반 필터 추천
     let immediateProducts = [];
-    if (typeof window !== "undefined" && window.products && Array.isArray(window.products) && window.products.length > 0) {
+    if (
+      typeof window !== "undefined" &&
+      window.products &&
+      Array.isArray(window.products) &&
+      window.products.length > 0
+    ) {
       // window.products를 사용하여 즉시 필터링
       immediateProducts = window.products
         .filter((p) => {
@@ -1561,37 +1680,45 @@
             emotionKeys = p.emotionKeys;
           } else if (p.emotion_keys) {
             try {
-              emotionKeys = typeof p.emotion_keys === "string" ? JSON.parse(p.emotion_keys) : p.emotion_keys;
+              emotionKeys =
+                typeof p.emotion_keys === "string"
+                  ? JSON.parse(p.emotion_keys)
+                  : p.emotion_keys;
               if (!Array.isArray(emotionKeys)) emotionKeys = [];
             } catch (e) {
               emotionKeys = [];
             }
           }
-          
+
           // 해당 감정이 포함되어 있고 판매중인 상품만
-          return emotionKeys.includes(emotionKey) && (p.status === "판매중" || !p.status);
+          return (
+            emotionKeys.includes(emotionKey) &&
+            (p.status === "판매중" || !p.status)
+          );
         })
         .slice(0, limit);
-      
+
       // 7일 주기 랜덤 적용 (즉시 반환용)
       if (immediateProducts.length > 0) {
         const weeklySeed = getWeeklySeed();
-        const emotionSeed = emotionKey.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+        const emotionSeed = emotionKey
+          .split("")
+          .reduce((acc, c) => acc + c.charCodeAt(0), 0);
         const combinedSeed = weeklySeed * 1000 + emotionSeed;
-        
+
         const shuffled = [...immediateProducts].sort((a, b) => {
           const hashA = (a.id * combinedSeed) % 10000;
           const hashB = (b.id * combinedSeed) % 10000;
           return hashA - hashB;
         });
-        
+
         immediateProducts = shuffled.slice(0, limit);
       }
     }
-    
+
     // 즉시 반환할 결과 (window.products 기반)
     let immediateResult = immediateProducts.length > 0 ? immediateProducts : [];
-    
+
     // 2) 백그라운드에서 서버 추천 조회 (비동기)
     (async () => {
       try {
@@ -1662,7 +1789,9 @@
         } catch (e) {
           console.error("상품 목록 로드 실패:", e);
           // 실패하면 localStorage에서 가져오기
-          allProducts = getStoredProducts().filter((p) => p.status === "판매중");
+          allProducts = getStoredProducts().filter(
+            (p) => p.status === "판매중"
+          );
         }
 
         if (allProducts.length === 0) {
@@ -1671,13 +1800,15 @@
 
         // 관리자가 설정한 추천 상품이 있으면 사용 (DB에서 가져오기)
         try {
-          const recommendations = await getJSON(`/emotion-recommendations.php?emotion_key=${emotionKey}`);
+          const recommendations = await getJSON(
+            `/emotion-recommendations.php?emotion_key=${emotionKey}`
+          );
           if (Array.isArray(recommendations) && recommendations.length > 0) {
             // product_id 목록 추출
             const productIds = recommendations
               .sort((a, b) => (a.order || 0) - (b.order || 0))
-              .map(item => item.productId);
-            
+              .map((item) => item.productId);
+
             const uniqueIds = [...new Set(productIds)];
             const recommendedProducts = uniqueIds
               .map((id) =>
@@ -1695,12 +1826,12 @@
               // 캐시 저장
               emotionRecommendationsCache[cacheKey] = result;
               emotionRecommendationsCacheTime[cacheKey] = Date.now();
-              
+
               // 콜백으로 업데이트 (있으면)
               if (typeof onUpdate === "function") {
                 onUpdate(result);
               }
-              
+
               return;
             }
           }
@@ -1861,7 +1992,7 @@
       const uniqueIds = [...new Set(productIds)];
       await postJSON("/emotion-recommendations.php", {
         emotionKey: emotionKey,
-        productIds: uniqueIds
+        productIds: uniqueIds,
       });
     } catch (e) {
       console.error("Error setting recommendations:", e);
@@ -1876,7 +2007,7 @@
       // DB 형식을 JavaScript 형식으로 변환
       const result = {};
       if (Array.isArray(recommendations)) {
-        recommendations.forEach(item => {
+        recommendations.forEach((item) => {
           if (!result[item.emotionKey]) {
             result[item.emotionKey] = { productIds: [], updatedAt: null };
           }
