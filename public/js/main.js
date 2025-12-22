@@ -5215,24 +5215,48 @@ if (window.location.pathname.includes("/admin/")) {
         return;
       }
 
-      // 서버 전송용 데이터 (불필요한 필드 제거로 크기 최소화)
+      // 서버 전송용 데이터 (최소 필드만 포함 - 이미지/base64/desc 등 제거)
+      // items를 반드시 배열로 보장
+      const itemsArray = Array.isArray(order.items)
+        ? order.items
+        : order.items
+        ? Object.values(order.items)
+        : [];
+
       const orderData = {
-        id: orderId,
         orderNumber: orderId,
-        items: order.items.map((item) => ({
-          id: item.id,
-          name: item.name,
+        items: itemsArray.map((item) => ({
+          id: item.id || item.product_id,
+          qty: item.qty || item.quantity,
           price: item.price,
-          qty: item.qty,
-          variantId: item.variantId || null,
-          // size, type, imageUrl 제거 (서버에서 사용하지 않음)
+          variantId: item.variantId || item.variant_id || null,
         })),
-        customer: order.customer,
-        payment: order.payment, // 쿠폰 정보 포함 (coupon, discount)
-        total: total,
+        customer: {
+          name: order.customer.name,
+          phone: order.customer.phone,
+          address: order.customer.address,
+          email: order.customer.email || "",
+        },
+        payment: {
+          method: order.payment.method,
+          total: total,
+          coupon: order.payment.coupon || null,
+          discount: order.payment.discount || 0,
+        },
       };
 
-      console.log("[Order] 주문 저장 시작:", {
+      // 무통장 입금인 경우에만 일반 주문 생성 API 사용
+      // 카드 결제인 경우는 결제 성공 후 saveFromPayment 엔드포인트 사용
+      if (paymentMethod === "card") {
+        // 카드 결제는 결제 성공 후 saveFromPayment로 처리되므로 여기서는 저장하지 않음
+        console.log(
+          "[Order] 카드 결제는 결제 성공 후 saveFromPayment로 처리됩니다."
+        );
+        return;
+      }
+
+      // 무통장 입금인 경우 일반 주문 생성
+      console.log("[Order] 무통장 입금 주문 저장 시작:", {
         orderId: orderId,
         orderNumber: orderData.orderNumber,
         itemsCount: orderData.items.length,
@@ -5840,31 +5864,24 @@ if (window.location.pathname.includes("/admin/")) {
           const order = data.order;
 
           if (order) {
-            // 주문 정보를 서버에 저장
-            fetch(apiUrl("/api/orders.php"), {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-              body: JSON.stringify({
-                orderNumber: order.id,
-                items: order.items.map((item) => ({
-                  id: item.id,
-                  name: item.name,
-                  price: item.price,
-                  qty: item.qty,
-                  variantId: item.variantId || null,
-                  // size, type, imageUrl 제거 (서버에서 사용하지 않음)
-                })),
-                customer: order.customer,
-                payment: {
-                  ...order.payment,
-                  method: "card", // 카드 결제
+            // 결제 성공 후 주문 저장: saveFromPayment 엔드포인트 사용
+            // payment_orders.order_data를 사용하므로 body는 보내지 않음
+            console.log("[Order] 결제 성공 후 주문 저장 시작:", orderId);
+
+            fetch(
+              apiUrl(
+                `/api/orders.php?action=saveFromPayment&orderId=${encodeURIComponent(
+                  orderId
+                )}`
+              ),
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
                 },
-                total: order.payment.total,
-              }),
-            })
+                credentials: "include",
+              }
+            )
               .then((response) => response.json())
               .then((result) => {
                 if (result.ok) {

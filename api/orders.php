@@ -1,4 +1,15 @@
 <?php
+// 디버그 로그: 요청이 PHP까지 도달하는지 확인
+$raw = file_get_contents("php://input");
+@file_put_contents(__DIR__."/orders_debug.log",
+  "\n==== ".date("Y-m-d H:i:s")." ====\n".
+  "METHOD=".($_SERVER['REQUEST_METHOD']??'')."\n".
+  "CONTENT_TYPE=".($_SERVER['CONTENT_TYPE']??'')."\n".
+  "RAW_LEN=".strlen($raw)."\n".
+  "RAW_HEAD=".substr($raw,0,300)."\n",
+  FILE_APPEND
+);
+
 // api/inquiries.php처럼 단순한 구조로 변경
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
@@ -581,17 +592,23 @@ switch ($method) {
 
     case 'POST':
         // 주문 생성 (회원/비회원 모두 허용)
-        // api/inquiries.php처럼 단순한 구조로 변경
-        $rawInput = file_get_contents('php://input');
-        $data = json_decode($rawInput, true);
-        if (empty($data)) {
+        // Content-Type이 application/json일 때만 JSON 처리
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        if (strpos($contentType, 'application/json') !== false) {
+            $data = json_decode(file_get_contents('php://input'), true);
+            if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'message' => '요청 데이터 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+        } else {
+            // form-data 또는 x-www-form-urlencoded
             $data = $_POST;
         }
         
-        // JSON 파싱 오류 확인 (rawInput이 있고 JSON 파싱이 실패한 경우)
-        if (!empty($rawInput) && json_last_error() !== JSON_ERROR_NONE) {
+        if (empty($data)) {
             http_response_code(400);
-            echo json_encode(['ok' => false, 'message' => '요청 데이터 형식이 올바르지 않습니다.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'message' => '요청 데이터가 없습니다.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
