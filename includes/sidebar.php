@@ -15,6 +15,9 @@ $sbPrefix = $sbInPages ? '' : 'pages/';
     </div>
 
     <div class="menu-body">
+        <!-- 사용자 이름 표시 (상단으로 이동) -->
+        <div id="sbUserNameDisplay" style="display:none;margin-bottom:1.5rem;font-size:1.1rem;color:var(--dark);font-weight:600;"></div>
+
         <div class="menu-section">
             <h3 class="menu-title">
                 마이페이지 <span class="menu-badge">장바구니</span>
@@ -54,7 +57,6 @@ $sbPrefix = $sbInPages ? '' : 'pages/';
         </div>
 
         <div style="margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border)">
-            <div id="sbUserNameDisplay" style="display:none;margin-bottom:1rem;font-size:.9rem;color:var(--sage);font-weight:500;"></div>
             <div style="display:flex;gap:1rem;font-size:.85rem;align-items:center;flex-wrap:wrap">
                 <a href="#" id="sbLoginLink" onclick="toggleMenu();openModal('loginModal')" style="color:var(--mid);text-decoration:none">로그인</a>
                 <span id="sbDivider" style="color:var(--muted)">|</span>

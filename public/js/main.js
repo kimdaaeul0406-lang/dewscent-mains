@@ -3148,6 +3148,7 @@ if (window.location.pathname.includes("/admin/")) {
 
     sideMenu.classList.toggle("active");
     menuOverlay.classList.toggle("active");
+    document.body.classList.toggle("menu-open"); // Add this class for CSS targeting
 
     // 메뉴 열리면 메인 스크롤 잠금, 닫히면 해제
     if (sideMenu.classList.contains("active")) {
