@@ -4207,23 +4207,26 @@ body.cart-page .best-section {
 
   .logo {
     display: inline-block !important;
-    font-size: 1.5rem !important;
-    /* Reduced to 1.5rem for petite look */
+    font-size: 1.4rem !important;
     font-weight: 500 !important;
+    font-style: italic !important;
     margin: 0 !important;
     line-height: 1 !important;
-    padding: 0 !important;
+    padding: 6px 0 !important;
   }
 
   /* Header Container - Compact */
   header {
     justify-content: center !important;
-    padding: 0.5rem 0.5rem !important;
-    /* Tighter padding */
-    min-height: 45px !important;
-    /* Reduced minimum height */
+    padding: 6px 12px !important;
+    min-height: 44px !important;
     position: relative !important;
     border: none !important;
+  }
+
+  /* Main content spacing */
+  main {
+    padding-top: 50px !important;
   }
 
   .header-left {
@@ -4290,8 +4293,8 @@ body.cart-page .best-section {
   /* Hamburger: Petite & Clean */
   .hamburger {
     position: fixed !important;
-    top: 12px !important;
-    right: 12px !important;
+    top: 6px !important;
+    right: 10px !important;
     z-index: 2005 !important;
     width: 32px !important;
     height: 32px !important;
