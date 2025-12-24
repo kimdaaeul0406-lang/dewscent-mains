@@ -4164,6 +4164,10 @@ body.cart-page .best-section {
 /* ============================================================
    ✅ ULTRA-FINAL MOBILE HEADER FIX (Overrides everything above)
    ============================================================ */
+
+/* ============================================================
+   ✅ ULTRA-FINAL MOBILE HEADER FIX (Overrides everything above)
+   ============================================================ */
 @media (max-width: 768px) {
 
   /* 1. Remove Cream Background on Mobile Only */
@@ -4173,11 +4177,11 @@ body.cart-page .best-section {
 
   /* 2. Side Menu: STRICTLY 50% Width */
   .side-menu {
-    width: 50% !important;
-    max-width: 50% !important;
-    right: -50% !important;
+    width: 60% !important;
+    /* Kept at 60 per recent context, can change to 50 if desired */
+    max-width: 60% !important;
+    right: -60% !important;
     border-left: 1px solid var(--border) !important;
-    /* Add border for clean edge */
     box-shadow: -5px 0 15px rgba(0, 0, 0, 0.05) !important;
   }
 
@@ -4190,7 +4194,7 @@ body.cart-page .best-section {
     display: none !important;
   }
 
-  /* Center Logo & Increase Size */
+  /* Center Logo */
   .header-center {
     flex: 1 !important;
     text-align: center !important;
@@ -4201,19 +4205,23 @@ body.cart-page .best-section {
 
   .logo {
     display: inline-block !important;
-    font-size: 1.9rem !important;
-    /* Liked by user */
+    font-size: 1.5rem !important;
+    /* Reduced to 1.5rem for petite look */
     font-weight: 500 !important;
     margin: 0 !important;
+    line-height: 1 !important;
+    padding: 0 !important;
   }
 
   /* Header Container - Compact */
   header {
     justify-content: center !important;
-    padding: 0.8rem 1rem !important;
-    /* Reduced vertical padding */
-    min-height: 60px !important;
+    padding: 0.5rem 0.5rem !important;
+    /* Tighter padding */
+    min-height: 45px !important;
+    /* Reduced minimum height */
     position: relative !important;
+    border: none !important;
   }
 
   .header-left {
@@ -4226,55 +4234,63 @@ body.cart-page .best-section {
 
   /* Search Section Center */
   .search-section {
-    padding-top: 0.2rem !important;
-    /* Minimal gap */
+    padding-top: 0 !important;
+    /* No top padding to pull it up */
     display: flex !important;
     justify-content: center !important;
     position: relative !important;
+    margin-bottom: 0.5rem !important;
+    /* Little space below */
   }
 
   /* Wrapper handles width & positioning */
   .search-wrapper {
-    width: 90% !important;
-    max-width: 90% !important;
+    width: 95% !important;
+    /* Almost full width */
+    max-width: 95% !important;
     margin: 0 auto !important;
     position: relative !important;
+    box-sizing: border-box !important;
   }
 
-  /* Search Input: Slimmer */
+  /* Search Input: Compact */
   .search-input {
     width: 100% !important;
-    height: 42px !important;
-    /* Reduced from 48px to 42px */
-    padding: 0 1.2rem !important;
-    padding-right: 70px !important;
-    font-size: 0.95rem !important;
+    height: 36px !important;
+    /* Ultra Compact */
+    padding: 0 1rem !important;
+    padding-right: 60px !important;
+    font-size: 0.85rem !important;
     border-radius: 50px !important;
     background: #f9f9f9 !important;
     border: 1px solid var(--border) !important;
+    box-sizing: border-box !important;
   }
 
   /* Search Button: Inside Input */
   .search-btn {
     position: absolute !important;
-    right: 6px !important;
+    right: 4px !important;
     top: 50% !important;
     transform: translateY(-50%) !important;
-    height: 32px !important;
-    /* Smaller button */
-    padding: 0 12px !important;
+    height: 28px !important;
+    padding: 0 10px !important;
     border-radius: 20px !important;
-    font-size: 0.8rem !important;
+    font-size: 0.7rem !important;
     background: var(--sage) !important;
     color: #fff !important;
     border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  /* Hamburger: Liked by user */
+  /* Hamburger: Petite & Clean */
   .hamburger {
     position: fixed !important;
-    top: 24px !important;
-    right: 20px !important;
+    top: 15px !important;
+    /* Moved up to match new header height */
+    right: 15px !important;
     z-index: 2005 !important;
     width: auto !important;
     height: auto !important;
@@ -4287,10 +4303,10 @@ body.cart-page .best-section {
   .hamburger span {
     display: block !important;
     background: var(--sage) !important;
-    width: 20px !important;
-    height: 2px !important;
-    margin: 3.5px 0 !important;
-    border-radius: 2px !important;
+    width: 18px !important;
+    height: 1.5px !important;
+    margin: 3px 0 !important;
+    border-radius: 10px !important;
   }
 
   /* Hide Hamburger when Menu is Open */
