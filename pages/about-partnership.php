@@ -53,7 +53,7 @@ $pageTitle = "제휴 문의 | DewScent";
 <?php include __DIR__ . '/../includes/modals.php'; ?>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 <script src="../public/js/api.js?v=11"></script>
-<script src="../public/js/main.js?v=11"></script>
+<script src="../public/js/main.js?v=12"></script>
 </body>
 </html>
 

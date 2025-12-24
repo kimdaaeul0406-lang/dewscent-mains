@@ -71,7 +71,7 @@ $pageTitle = "전체 상품 | DewScent";
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 <?php include __DIR__ . '/../includes/modals.php'; ?>
 <script src="../public/js/api.js?v=11"></script>
-<script src="../public/js/main.js?v=11"></script>
+<script src="../public/js/main.js?v=12"></script>
 <script>
 // 전체 상품 페이지 전용 스크립트
 let currentView = 'grid';
