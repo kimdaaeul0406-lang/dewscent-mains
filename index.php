@@ -50,6 +50,6 @@ $pageTitle = "DewScent | 당신의 향기를 찾아서";
     
     <!-- API 클라이언트 + 메인 스크립트 (defer로 최적화) -->
     <script src="public/js/api.js?v=11" defer onerror="console.error('api.js 로드 실패')"></script>
-    <script src="public/js/main.js?v=11" defer onerror="console.error('main.js 로드 실패')"></script>
+    <script src="public/js/main.js?v=12" defer onerror="console.error('main.js 로드 실패')"></script>
 </body>
 </html>

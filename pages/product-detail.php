@@ -28,7 +28,7 @@ $pageTitle = "상품 상세 | DewScent";
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 <?php include __DIR__ . '/../includes/modals.php'; ?>
 <script src="../public/js/api.js?v=11"></script>
-<script src="../public/js/main.js?v=11"></script>
+<script src="../public/js/main.js?v=12"></script>
 <script>
 // URL에서 상품 ID 가져오기
 function getProductIdFromUrl() {

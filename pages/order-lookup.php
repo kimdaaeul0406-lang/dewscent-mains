@@ -17,7 +17,7 @@ $basePrefix = '../';
         window.DS_BASE_URL = "<?php echo rtrim(SITE_URL, '/'); ?>";
     </script>
     <script src="../public/js/api.js?v=11"></script>
-    <script src="../public/js/main.js?v=11"></script>
+    <script src="../public/js/main.js?v=12"></script>
 <style>
 .order-lookup-container {
     max-width: 600px;
