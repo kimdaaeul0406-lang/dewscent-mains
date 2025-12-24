@@ -1113,15 +1113,35 @@
   async function getActivePopups() {
     try {
       const popups = await getPopups();
+      if (!popups || !Array.isArray(popups)) {
+        console.warn('[getActivePopups] popups가 배열이 아닙니다:', popups);
+        return [];
+      }
       const now = new Date().toISOString().split("T")[0];
-      return popups
+      const activePopups = popups
         .filter((p) => {
-          if (!p.active && p.active !== 0) return false;
-          if (p.startDate && p.startDate > now) return false;
-          if (p.endDate && p.endDate < now) return false;
+          // active 필드 확인 (1, true, '1', 또는 숫자로 변환했을 때 1)
+          const activeValue = p.active;
+          if (activeValue !== 1 && activeValue !== true && activeValue !== '1' && parseInt(activeValue) !== 1) {
+            console.log('[getActivePopups] 비활성 팝업 필터링:', p.id, 'active=', activeValue);
+            return false;
+          }
+          // 시작일 확인
+          if (p.startDate && p.startDate > now) {
+            console.log('[getActivePopups] 시작일 미래 팝업 필터링:', p.id, 'startDate=', p.startDate, 'now=', now);
+            return false;
+          }
+          // 종료일 확인
+          if (p.endDate && p.endDate < now) {
+            console.log('[getActivePopups] 종료일 과거 팝업 필터링:', p.id, 'endDate=', p.endDate, 'now=', now);
+            return false;
+          }
           return true;
         })
         .sort((a, b) => (a.order || 0) - (b.order || 0));
+      
+      console.log('[getActivePopups] 활성 팝업:', activePopups.length, '개 / 전체:', popups.length, '개', activePopups);
+      return activePopups;
     } catch (e) {
       console.error("활성 팝업 조회 오류:", e);
       return [];

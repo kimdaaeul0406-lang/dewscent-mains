@@ -103,36 +103,68 @@ switch ($method) {
         }
         
         try {
+            // 날짜 형식 변환 (빈 문자열을 null로)
+            $startDate = !empty($data['startDate']) ? $data['startDate'] : null;
+            $endDate = !empty($data['endDate']) ? $data['endDate'] : null;
+            
             if ($method === 'POST') {
-                db()->insert(
+                // INSERT 실행
+                $insertId = db()->insert(
                     "INSERT INTO popups (title, content, link, image_url, `order`, active, start_date, end_date) 
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                     [
                         $data['title'] ?? '',
-                        $data['content'] ?? null,
-                        $data['link'] ?? null,
-                        $data['imageUrl'] ?? null,
-                        $data['order'] ?? 0,
-                        $data['active'] ?? 1,
-                        $data['startDate'] ?? null,
-                        $data['endDate'] ?? null
+                        !empty($data['content']) ? $data['content'] : null,
+                        !empty($data['link']) ? $data['link'] : null,
+                        !empty($data['imageUrl']) ? $data['imageUrl'] : null,
+                        isset($data['order']) ? (int)$data['order'] : 0,
+                        isset($data['active']) ? (int)$data['active'] : 1,
+                        $startDate,
+                        $endDate
                     ]
                 );
+                
+                // 실제로 저장되었는지 확인
+                if (empty($insertId)) {
+                    throw new Exception('팝업 저장에 실패했습니다. INSERT ID를 받지 못했습니다.');
+                }
+                
+                // DB에서 실제로 저장된 데이터 확인
+                $saved = db()->fetchOne("SELECT id, title FROM popups WHERE id = ?", [$insertId]);
+                if (!$saved) {
+                    throw new Exception('팝업이 저장되었지만 조회할 수 없습니다.');
+                }
+                
+                error_log('팝업 저장 성공: id=' . $insertId . ', title=' . $saved['title']);
             } else {
-                db()->execute(
+                // UPDATE 실행
+                $affectedRows = db()->execute(
                     "UPDATE popups SET title = ?, content = ?, link = ?, image_url = ?, `order` = ?, active = ?, start_date = ?, end_date = ? WHERE id = ?",
                     [
                         $data['title'] ?? '',
-                        $data['content'] ?? null,
-                        $data['link'] ?? null,
-                        $data['imageUrl'] ?? null,
-                        $data['order'] ?? 0,
-                        $data['active'] ?? 1,
-                        $data['startDate'] ?? null,
-                        $data['endDate'] ?? null,
-                        $data['id']
+                        !empty($data['content']) ? $data['content'] : null,
+                        !empty($data['link']) ? $data['link'] : null,
+                        !empty($data['imageUrl']) ? $data['imageUrl'] : null,
+                        isset($data['order']) ? (int)$data['order'] : 0,
+                        isset($data['active']) ? (int)$data['active'] : 1,
+                        $startDate,
+                        $endDate,
+                        (int)$data['id']
                     ]
                 );
+                
+                // 실제로 업데이트되었는지 확인
+                if ($affectedRows === false) {
+                    throw new Exception('팝업 수정에 실패했습니다.');
+                }
+                
+                // DB에서 실제로 업데이트된 데이터 확인
+                $updated = db()->fetchOne("SELECT id, title FROM popups WHERE id = ?", [(int)$data['id']]);
+                if (!$updated) {
+                    throw new Exception('팝업 ID ' . $data['id'] . '를 찾을 수 없습니다.');
+                }
+                
+                error_log('팝업 수정 성공: id=' . $data['id'] . ', title=' . $updated['title'] . ', affectedRows=' . $affectedRows);
             }
             echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {

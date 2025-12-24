@@ -674,7 +674,17 @@ if (window.location.pathname.includes("/admin/")) {
       }
     }
 
-    // 웰컴 팝업 표시 (일주일간 안보기 확인)
+    // 사이트 팝업 표시 (인트로가 끝나면 즉시 표시 - 향기 테스트보다 먼저)
+    // requestAnimationFrame을 사용하여 인트로 애니메이션이 완전히 끝난 후 표시
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (typeof showSitePopups === "function") {
+          showSitePopups();
+        }
+      });
+    });
+
+    // 웰컴 팝업 표시 (일주일간 안보기 확인) - 팝업 이후에 표시
     setTimeout(() => {
       if (!isWelcomePopupHidden()) {
         const welcome = document.getElementById("welcomePopup");
@@ -8359,11 +8369,14 @@ function registerUser(name, email, password) {
     localStorage.setItem(POPUP_HIDE_KEY, JSON.stringify(hidden));
   }
 
-  function showSitePopups() {
-    if (typeof API === "undefined" || !API.getActivePopups) return;
+  async function showSitePopups() {
+    if (typeof API === "undefined" || !API.getActivePopups) {
+      console.warn("[showSitePopups] API가 준비되지 않았습니다.");
+      return;
+    }
 
     try {
-      const popups = API.getActivePopups();
+      const popups = await API.getActivePopups();
       if (!popups || !Array.isArray(popups)) return;
 
       const hiddenPopups = getHiddenPopups();
@@ -8465,9 +8478,20 @@ function registerUser(name, email, password) {
     }
   }
 
-  // 페이지 로드 시 팝업 표시 (메인 페이지에서만, 인트로 후에)
+  // 인트로가 없는 경우를 위한 백업 (hideIntro가 호출되지 않을 경우)
+  // hideIntro 함수 내에서 팝업을 표시하므로 여기서는 제거
+  // 인트로가 없는 경우에만 실행
   if (document.querySelector(".slider-section")) {
-    setTimeout(showSitePopups, 4000); // 인트로(2.5초) + 여유시간 후 팝업 표시
+    // 인트로 요소가 없거나 이미 숨겨진 경우에만 직접 실행
+    const introEl = document.getElementById("intro");
+    if (!introEl || introEl.classList.contains("hidden")) {
+      // 인트로가 없으면 약간의 지연 후 팝업 표시
+      setTimeout(() => {
+        if (typeof showSitePopups === "function") {
+          showSitePopups();
+        }
+      }, 1000);
+    }
   }
 
   // ============================================================

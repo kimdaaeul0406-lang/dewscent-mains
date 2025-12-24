@@ -2003,29 +2003,42 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			document.getElementById('popupImagePreview').src = '';
 		}
 		function closePopupForm() { document.getElementById('popupFormWrap').style.display = 'none'; }
-		function editPopup(id) {
-			const popups = API.getPopups();
-			const p = popups.find(x => x.id === id);
-			if (!p) return;
-			document.getElementById('popupFormWrap').style.display = 'block';
-			document.getElementById('popupFormTitle').textContent = '팝업 수정';
-			document.getElementById('popupEditId').value = id;
-			document.getElementById('popupTitle').value = p.title || '';
-			document.getElementById('popupLink').value = p.link || '';
-			document.getElementById('popupStartDate').value = p.startDate || '';
-			document.getElementById('popupEndDate').value = p.endDate || '';
-			document.getElementById('popupOrder').value = p.order || 1;
-			document.getElementById('popupContent').value = p.content || '';
-			document.getElementById('popupImageUrl').value = p.imageUrl || '';
-			document.getElementById('popupActive').checked = !!p.active;
-			// 이미지 미리보기
-			const preview = document.getElementById('popupImagePreview');
-			if (p.imageUrl) {
-				preview.src = p.imageUrl;
-				preview.style.display = 'block';
-			} else {
-				preview.style.display = 'none';
-				preview.src = '';
+		async function editPopup(id) {
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+				return;
+			}
+			
+			try {
+				const popups = await API.getPopups();
+				const p = popups.find(x => x.id === id);
+				if (!p) {
+					alert('팝업을 찾을 수 없습니다.');
+					return;
+				}
+				document.getElementById('popupFormWrap').style.display = 'block';
+				document.getElementById('popupFormTitle').textContent = '팝업 수정';
+				document.getElementById('popupEditId').value = id;
+				document.getElementById('popupTitle').value = p.title || '';
+				document.getElementById('popupLink').value = p.link || '';
+				document.getElementById('popupStartDate').value = p.startDate || '';
+				document.getElementById('popupEndDate').value = p.endDate || '';
+				document.getElementById('popupOrder').value = p.order || 1;
+				document.getElementById('popupContent').value = p.content || '';
+				document.getElementById('popupImageUrl').value = p.imageUrl || '';
+				document.getElementById('popupActive').checked = p.active == 1 || p.active === true;
+				// 이미지 미리보기
+				const preview = document.getElementById('popupImagePreview');
+				if (p.imageUrl) {
+					preview.src = p.imageUrl;
+					preview.style.display = 'block';
+				} else {
+					preview.style.display = 'none';
+					preview.src = '';
+				}
+			} catch (err) {
+				console.error('팝업 수정 폼 로드 오류:', err);
+				alert('팝업 정보를 불러오는 중 오류가 발생했습니다.');
 			}
 		}
 		async function savePopup() {
@@ -2279,112 +2292,148 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 		}
 
 		// ========== 미리보기 함수들 ==========
-		function previewBannerSlider() {
-			let banners = API.getActiveBanners();
-			if (banners.length === 0) {
-				alert('활성화된 배너가 없습니다.');
+		async function previewBannerSlider() {
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
 				return;
 			}
 			
-			// 최대 5개까지만 표시 (메인 페이지와 동일하게)
-			if (banners.length > 5) {
-				banners = banners.slice(0, 5);
-			}
-			
-			// 5개 미만이면 반복해서 채움 (메인 페이지와 동일한 로직)
-			const displayBanners = [];
-			while (displayBanners.length < 5) {
-				banners.forEach((b) => {
-					if (displayBanners.length < 5) displayBanners.push(b);
-				});
-			}
-			
-			const positions = ['pos-far-left', 'pos-left', 'pos-center', 'pos-right', 'pos-far-right'];
-			const previewHtml = `
-				<div style="background:#f5f5f5;padding:2rem;border-radius:16px;max-width:900px;margin:auto;">
-					<h3 style="color:var(--sage);text-align:center;margin-bottom:1.5rem;font-size:1.2rem;">배너 슬라이더 미리보기</h3>
-					<div style="position:relative;height:400px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
-						<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-							${displayBanners.map((b, i) => {
-								const pos = positions[i];
-								let style = '';
-								if (pos === 'pos-center') {
-									style = 'position:absolute;left:50%;transform:translateX(-50%);z-index:10;width:280px;height:320px;';
-								} else if (pos === 'pos-left') {
-									style = 'position:absolute;left:20%;transform:translateX(-50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
-								} else if (pos === 'pos-right') {
-									style = 'position:absolute;right:20%;transform:translateX(50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
-								} else if (pos === 'pos-far-left') {
-									style = 'position:absolute;left:5%;transform:translateX(-50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
-								} else if (pos === 'pos-far-right') {
-									style = 'position:absolute;right:5%;transform:translateX(50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
-								}
-								return `
-									<div style="${style}background:${b.imageUrl ? `url(${b.imageUrl});background-size:cover;background-position:center;` : 'linear-gradient(135deg,#d6e2cf,#5f7161)'};border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;cursor:pointer;transition:all 0.3s;">
-										${!b.imageUrl ? `<div style="color:#fff;font-size:2rem;text-align:center;margin-bottom:auto;opacity:0.3;">이벤트 ${b.order || i+1}</div>` : ''}
-										<div style="background:rgba(0,0,0,0.4);padding:1rem;border-radius:8px;backdrop-filter:blur(4px);">
-											<div style="color:#fff;font-weight:600;font-size:1.1rem;margin-bottom:.25rem;">${b.title}</div>
-											<div style="color:#fff;font-size:.9rem;opacity:0.95;">${b.subtitle || ''}</div>
+			try {
+				const banners = await API.getActiveBanners();
+				if (!banners || banners.length === 0) {
+					alert('활성화된 배너가 없습니다.');
+					return;
+				}
+				
+				// 최대 5개까지만 표시 (메인 페이지와 동일하게)
+				let displayBannersList = banners;
+				if (banners.length > 5) {
+					displayBannersList = banners.slice(0, 5);
+				}
+				
+				// 5개 미만이면 반복해서 채움 (메인 페이지와 동일한 로직)
+				const displayBanners = [];
+				while (displayBanners.length < 5) {
+					displayBannersList.forEach((b) => {
+						if (displayBanners.length < 5) displayBanners.push(b);
+					});
+				}
+				
+				const positions = ['pos-far-left', 'pos-left', 'pos-center', 'pos-right', 'pos-far-right'];
+				const previewHtml = `
+					<div style="background:#f5f5f5;padding:2rem;border-radius:16px;max-width:900px;margin:auto;">
+						<h3 style="color:var(--sage);text-align:center;margin-bottom:1.5rem;font-size:1.2rem;">배너 슬라이더 미리보기</h3>
+						<div style="position:relative;height:400px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
+							<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+								${displayBanners.map((b, i) => {
+									const pos = positions[i];
+									let style = '';
+									if (pos === 'pos-center') {
+										style = 'position:absolute;left:50%;transform:translateX(-50%);z-index:10;width:280px;height:320px;';
+									} else if (pos === 'pos-left') {
+										style = 'position:absolute;left:20%;transform:translateX(-50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
+									} else if (pos === 'pos-right') {
+										style = 'position:absolute;right:20%;transform:translateX(50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
+									} else if (pos === 'pos-far-left') {
+										style = 'position:absolute;left:5%;transform:translateX(-50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
+									} else if (pos === 'pos-far-right') {
+										style = 'position:absolute;right:5%;transform:translateX(50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
+									}
+									return `
+										<div style="${style}background:${b.imageUrl ? `url(${b.imageUrl});background-size:cover;background-position:center;` : 'linear-gradient(135deg,#d6e2cf,#5f7161)'};border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;cursor:pointer;transition:all 0.3s;">
+											${!b.imageUrl ? `<div style="color:#fff;font-size:2rem;text-align:center;margin-bottom:auto;opacity:0.3;">이벤트 ${b.order || i+1}</div>` : ''}
+											<div style="background:rgba(0,0,0,0.4);padding:1rem;border-radius:8px;backdrop-filter:blur(4px);">
+												<div style="color:#fff;font-weight:600;font-size:1.1rem;margin-bottom:.25rem;">${b.title}</div>
+												<div style="color:#fff;font-size:.9rem;opacity:0.95;">${b.subtitle || ''}</div>
+											</div>
 										</div>
-									</div>
-								`;
-							}).join('')}
+									`;
+								}).join('')}
+							</div>
 						</div>
+						<div style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;">
+							${displayBanners.map((b, i) => `
+								<div style="width:8px;height:8px;border-radius:50%;background:${i === 2 ? 'var(--sage)' : '#ddd'};cursor:pointer;"></div>
+							`).join('')}
+						</div>
+						<p style="color:var(--light);text-align:center;font-size:.85rem;margin-top:1rem;">
+							총 ${banners.length}개의 활성 배너가 있습니다. (최대 5개 표시)
+						</p>
 					</div>
-					<div style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;">
-						${displayBanners.map((b, i) => `
-							<div style="width:8px;height:8px;border-radius:50%;background:${i === 2 ? 'var(--sage)' : '#ddd'};cursor:pointer;"></div>
-						`).join('')}
-					</div>
-					<p style="color:var(--light);text-align:center;font-size:.85rem;margin-top:1rem;">
-						총 ${banners.length}개의 활성 배너가 있습니다. (최대 5개 표시)
-					</p>
-				</div>
-			`;
-			showPreviewModal(previewHtml);
+				`;
+				showPreviewModal(previewHtml);
+			} catch (err) {
+				console.error('배너 미리보기 오류:', err);
+				alert('배너 미리보기를 불러오는 중 오류가 발생했습니다.');
+			}
 		}
 		
-		function previewPopup() {
-			const popups = API.getActivePopups();
-			if (popups.length === 0) {
-				alert('활성화된 팝업이 없습니다.');
+		async function previewPopup() {
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
 				return;
 			}
-			const p = popups[0];
-			const previewHtml = `
-				<div style="background:#fff;border-radius:16px;max-width:400px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
-					${p.imageUrl ? `<div style="height:150px;background:var(--sage-lighter);"><img src="${p.imageUrl}" style="width:100%;height:100%;object-fit:cover;"></div>` : ''}
-					<div style="padding:1.5rem;">
-						<h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.5rem;">${p.title}</h3>
-						${p.content ? `<p style="color:var(--mid);font-size:.9rem;line-height:1.6;">${p.content}</p>` : ''}
-						<div style="display:flex;gap:.5rem;margin-top:1rem;">
-							<button class="form-btn secondary" style="flex:1;">닫기</button>
-							<button class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
+			
+			try {
+				const popups = await API.getActivePopups();
+				if (!popups || popups.length === 0) {
+					alert('활성화된 팝업이 없습니다.\n팝업이 활성화되어 있고, 시작일/종료일이 현재 날짜 범위 내에 있어야 합니다.');
+					return;
+				}
+				const p = popups[0];
+				const previewHtml = `
+					<div style="background:#fff;border-radius:16px;max-width:400px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+						${p.imageUrl ? `<div style="height:150px;background:var(--sage-lighter);"><img src="${p.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'"></div>` : ''}
+						<div style="padding:1.5rem;">
+							<h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.5rem;">${p.title || '제목 없음'}</h3>
+							${p.content ? `<p style="color:var(--mid);font-size:.9rem;line-height:1.6;">${p.content}</p>` : ''}
+							${p.link ? `<a href="${p.link}" style="display:block;text-align:center;margin-top:1rem;color:var(--sage);text-decoration:underline;">링크: ${p.link}</a>` : ''}
+							<div style="display:flex;gap:.5rem;margin-top:1rem;">
+								<button class="form-btn secondary" style="flex:1;" onclick="document.getElementById('adminPreviewModal')?.remove()">닫기</button>
+								<button class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
+							</div>
 						</div>
 					</div>
-				</div>
-			`;
-			showPreviewModal(previewHtml);
+				`;
+				showPreviewModal(previewHtml);
+			} catch (err) {
+				console.error('팝업 미리보기 오류:', err);
+				alert('팝업 미리보기를 불러오는 중 오류가 발생했습니다.');
+			}
 		}
 		
-		function previewEmotions() {
-			const emotions = API.getActiveEmotions();
-			const colors = { calm: '#5f7161', warm: '#c96473', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
-			const previewHtml = `
-				<div style="background:var(--cream);padding:2rem;border-radius:16px;max-width:700px;margin:auto;">
-					<h3 style="text-align:center;margin-bottom:1.5rem;">감정 카드 미리보기</h3>
-					<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
-						${emotions.map(e => `
-							<div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;">
-								<div style="width:40px;height:40px;border-radius:50%;background:${colors[e.key] || '#888'};margin:0 auto .75rem;"></div>
-								<div style="font-weight:500;font-size:.95rem;">${e.title}</div>
-								<div style="color:var(--light);font-size:.8rem;margin-top:.25rem;">${e.desc}</div>
-							</div>
-						`).join('')}
+		async function previewEmotions() {
+			if (typeof API === 'undefined') {
+				alert('API를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+				return;
+			}
+			
+			try {
+				const emotions = await API.getActiveEmotions();
+				if (!emotions || emotions.length === 0) {
+					alert('활성화된 감정 카드가 없습니다.');
+					return;
+				}
+				const colors = { calm: '#5f7161', warm: '#c96473', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
+				const previewHtml = `
+					<div style="background:var(--cream);padding:2rem;border-radius:16px;max-width:700px;margin:auto;">
+						<h3 style="text-align:center;margin-bottom:1.5rem;">감정 카드 미리보기</h3>
+						<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+							${emotions.map(e => `
+								<div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;">
+									<div style="width:40px;height:40px;border-radius:50%;background:${colors[e.key] || '#888'};margin:0 auto .75rem;"></div>
+									<div style="font-weight:500;font-size:.95rem;">${e.title}</div>
+									<div style="color:var(--light);font-size:.8rem;margin-top:.25rem;">${e.desc}</div>
+								</div>
+							`).join('')}
+						</div>
 					</div>
-				</div>
-			`;
-			showPreviewModal(previewHtml);
+				`;
+				showPreviewModal(previewHtml);
+			} catch (err) {
+				console.error('감정 카드 미리보기 오류:', err);
+				alert('감정 카드 미리보기를 불러오는 중 오류가 발생했습니다.');
+			}
 		}
 		
 		function showPreviewModal(content) {
