@@ -203,6 +203,7 @@ $naverLoginUrl = 'https://nid.naver.com/oauth2.0/authorize?client_id=' . NAVER_C
                 <span id="productModalRating"></span>
             </div>
             <p class="product-modal-price" id="productModalPrice"></p>
+            <p id="productStockWarning" style="display:none;"></p>
             <p class="product-modal-desc" id="productModalDesc"></p>
 
             <div class="product-options" id="productVolumeOptionsContainer" style="display:none;">

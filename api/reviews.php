@@ -43,19 +43,9 @@ switch ($method) {
                 [$productId]
             );
         } else {
-            // 모든 리뷰 (관리자용)
-            // 두 가지 방식 모두 지원: admin_logged_in 또는 role = 'admin'
-            $isAdmin = (!empty($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
-                       !empty($_SESSION['admin_logged_in']);
-            
-            error_log('[Reviews API] 관리자 모드 체크: isAdmin=' . ($isAdmin ? 'true' : 'false'));
-            error_log('[Reviews API] role: ' . ($_SESSION['role'] ?? 'not set'));
-            error_log('[Reviews API] admin_logged_in: ' . (isset($_SESSION['admin_logged_in']) ? ($_SESSION['admin_logged_in'] ? 'true' : 'false') : 'not set'));
-            
-            if (!$isAdmin) {
-                http_response_code(401);
-                error_log('[Reviews API] Access denied - not admin');
-                echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+            // 모든 리뷰 (관리자용) - 레벨 1 이상 필요
+            require_once __DIR__ . '/../admin/guard.php';
+            if (!ensure_admin_level_api(1)) {
                 exit;
             }
             
@@ -191,10 +181,9 @@ switch ($method) {
         break;
 
     case 'DELETE':
-        // 리뷰 삭제
-        if (empty($_SESSION['user_id'])) {
-            http_response_code(401);
-            echo json_encode(['ok' => false, 'message' => '로그인이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+        // 리뷰 삭제 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
             exit;
         }
 

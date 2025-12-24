@@ -43,7 +43,11 @@ switch ($method) {
         
     case 'POST':
     case 'PUT':
-        // 관리자 권한 체크 (필요시 추가)
+        // 관리자 권한 체크 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
+            exit;
+        }
         
         // 입력 크기 체크 (post_max_size 확인)
         $contentLength = isset($_SERVER['CONTENT_LENGTH']) ? (int)$_SERVER['CONTENT_LENGTH'] : 0;
@@ -142,6 +146,12 @@ switch ($method) {
         break;
         
     case 'DELETE':
+        // 관리자 권한 체크 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
+            exit;
+        }
+        
         $id = $_GET['id'] ?? 0;
         try {
             db()->execute("DELETE FROM banners WHERE id = ?", [$id]);

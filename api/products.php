@@ -99,6 +99,10 @@ function addVariantsToProduct($product) {
 // 관리자 API 체크 (GET 요청은 public, 나머지는 관리자만)
 if ($method !== 'GET') {
     require_once __DIR__ . '/../admin/guard.php';
+    // POST/PUT/DELETE는 레벨 2 이상 필요
+    if (!ensure_admin_level_api(2)) {
+        exit;
+    }
 }
 
 try {

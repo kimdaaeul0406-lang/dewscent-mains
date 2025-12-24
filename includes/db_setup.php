@@ -60,12 +60,29 @@ function ensure_tables_exist() {
                 // address 컬럼이 있으면 AFTER address, 없으면 마지막에 추가
                 $hasAddress = !empty(db()->fetchAll("SHOW COLUMNS FROM users LIKE 'address'"));
                 if ($hasAddress) {
-                    $conn->exec("ALTER TABLE users ADD COLUMN is_admin TINYINT(1) DEFAULT 0 COMMENT '관리자 여부 (1=관리자)' AFTER address");
+                    $conn->exec("ALTER TABLE users ADD COLUMN is_admin TINYINT(2) DEFAULT 0 COMMENT '관리자 레벨 (0=일반, 1=조회전용, 2=일반관리자, 3=슈퍼관리자)' AFTER address");
                 } else {
-                    $conn->exec("ALTER TABLE users ADD COLUMN is_admin TINYINT(1) DEFAULT 0 COMMENT '관리자 여부 (1=관리자)'");
+                    $conn->exec("ALTER TABLE users ADD COLUMN is_admin TINYINT(2) DEFAULT 0 COMMENT '관리자 레벨 (0=일반, 1=조회전용, 2=일반관리자, 3=슈퍼관리자)'");
                 }
             } catch (PDOException $e) {
                 // 컬럼이 이미 존재하거나 다른 오류 (무시)
+            }
+        } else {
+            // is_admin 컬럼이 이미 있으면 레벨 시스템으로 마이그레이션
+            try {
+                // 컬럼 타입 확인 및 변경 (TINYINT(1) -> TINYINT(2))
+                $columnInfo = db()->fetchOne("SHOW COLUMNS FROM users WHERE Field = 'is_admin'");
+                if ($columnInfo && strpos($columnInfo['Type'], 'tinyint(1)') !== false) {
+                    // TINYINT(1)을 TINYINT(2)로 변경
+                    $conn->exec("ALTER TABLE users MODIFY COLUMN is_admin TINYINT(2) DEFAULT 0 COMMENT '관리자 레벨 (0=일반, 1=조회전용, 2=일반관리자, 3=슈퍼관리자)'");
+                    
+                    // 기존 is_admin = 1인 관리자를 레벨 3(슈퍼 관리자)로 업그레이드
+                    $conn->exec("UPDATE users SET is_admin = 3 WHERE is_admin = 1");
+                    error_log('[DB Migration] 기존 관리자를 레벨 3(슈퍼 관리자)로 업그레이드 완료');
+                }
+            } catch (PDOException $e) {
+                // 마이그레이션 실패 시 로그만 기록 (이미 변경되었을 수 있음)
+                error_log('[DB Migration] is_admin 컬럼 마이그레이션 오류: ' . $e->getMessage());
             }
         }
 
@@ -714,19 +731,19 @@ function ensure_tables_exist() {
             );
         }
         
-        // 기본 관리자 계정 생성 (없는 경우만)
+        // 기본 관리자 계정 생성 (없는 경우만) - 레벨 3(슈퍼 관리자)
         try {
-            $admin = db()->fetchOne("SELECT id FROM users WHERE is_admin = 1 LIMIT 1");
+            $admin = db()->fetchOne("SELECT id FROM users WHERE is_admin >= 3 LIMIT 1");
             if (!$admin) {
-                // 관리자 계정이 없으면 생성
+                // 슈퍼 관리자 계정이 없으면 생성
                 $adminEmail = 'admin@dewscent.com';
                 $adminPassword = password_hash('admin123', PASSWORD_DEFAULT);
                 db()->insert(
                     "INSERT INTO users (email, password, name, is_admin, created_at)
-                     VALUES (?, ?, '관리자', 1, NOW())",
+                     VALUES (?, ?, '관리자', 3, NOW())",
                     [$adminEmail, $adminPassword]
                 );
-                error_log('기본 관리자 계정이 자동 생성되었습니다. 이메일: ' . $adminEmail . ', 비밀번호: admin123');
+                error_log('기본 슈퍼 관리자 계정이 자동 생성되었습니다. 이메일: ' . $adminEmail . ', 비밀번호: admin123');
             }
         } catch (PDOException $e) {
             // 중복된 이메일이거나 다른 오류 (무시)

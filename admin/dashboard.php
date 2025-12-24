@@ -18,6 +18,8 @@ ensure_admin();
 
 $pageTitle = "관리자 대시보드 | DewScent";
 $adminEmail = $_SESSION['admin_email'] ?? 'admin';
+$adminLevel = isset($_SESSION['is_admin']) ? (int)$_SESSION['is_admin'] : 0;
+$adminLevelName = get_admin_level_name($adminLevel);
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -58,8 +60,8 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 	<style>
 		/* 관리 영역 간단 레이아웃 */
 		.admin-wrap { max-width: 1100px; margin: 0 auto; }
-		.admin-top { display:flex; justify-content: space-between; align-items:center; margin-bottom: 1rem; }
-		.admin-tabs { display:flex; gap:.5rem; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+		.admin-top { display:flex; justify-content: flex-start; align-items:center; margin-bottom: 1rem; }
+		.admin-tabs { display:flex; gap:.5rem; flex-wrap: wrap; justify-content: flex-start; align-items: center; width:100%; }
 		.admin-tab { padding:.5rem 1rem; border:1px solid var(--border); border-radius:999px; background:#fff; cursor:pointer; font-size:.85rem; white-space: nowrap; }
 		.admin-tab.active { border-color: var(--sage); color: var(--sage); background: var(--sage-bg); }
 		.admin-card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:1rem; }
@@ -108,7 +110,8 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			<a href="dashboard.php" class="logo">DewScent Admin</a>
 		</div>
 		<div class="header-right">
-			<span style="font-size:.8rem;color:var(--light)"><?= htmlspecialchars($adminEmail) ?></span>
+			<span style="font-size:.8rem;color:var(--light);margin-right:.5rem;"><?= htmlspecialchars($adminEmail) ?></span>
+			<span style="font-size:.75rem;color:var(--sage);background:var(--sage-bg);padding:.2rem .5rem;border-radius:4px;margin-right:.5rem;"><?= htmlspecialchars($adminLevelName) ?></span>
 			<a href="logout.php" class="cart-link">로그아웃</a>
 		</div>
 	</header>
@@ -116,23 +119,26 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 	<main id="main" class="visible">
 		<section class="best-section">
 			<div class="admin-wrap">
+				<h2 class="section-title" style="margin-bottom:1rem;">대시보드</h2>
 				<div class="admin-top">
-					<h2 class="section-title">대시보드</h2>
 					<div class="admin-tabs" id="adminTabs">
 						<button class="admin-tab active" data-tab="overview">개요</button>
-						<button class="admin-tab" data-tab="banners">배너</button>
-						<button class="admin-tab" data-tab="popups">팝업</button>
-						<button class="admin-tab" data-tab="emotions">감정</button>
-						<button class="admin-tab" data-tab="sections">타이틀</button>
-						<button class="admin-tab" data-tab="mainproducts">메인상품</button>
-						<button class="admin-tab" data-tab="products">상품</button>
-						<button class="admin-tab" data-tab="reviews">리뷰</button>
-						<button class="admin-tab" data-tab="inquiries">문의</button>
-						<button class="admin-tab" data-tab="users">회원</button>
+						<button class="admin-tab" data-tab="banners" data-level="2">배너</button>
+						<button class="admin-tab" data-tab="popups" data-level="2">팝업</button>
+						<button class="admin-tab" data-tab="emotions" data-level="2">감정</button>
+						<button class="admin-tab" data-tab="sections" data-level="2">타이틀</button>
+						<button class="admin-tab" data-tab="mainproducts" data-level="2">메인상품</button>
+						<button class="admin-tab" data-tab="products" data-level="2">상품</button>
+						<button class="admin-tab" data-tab="reviews" data-level="2">리뷰</button>
+						<button class="admin-tab" data-tab="inquiries" data-level="2">문의</button>
+						<button class="admin-tab" data-tab="users" data-level="3">회원</button>
 					<button class="admin-tab" data-tab="orders">주문</button>
-					<button class="admin-tab" data-tab="coupons">쿠폰</button>
-					<button class="admin-tab" data-tab="notices">공지/이벤트</button>
-					<button class="admin-tab" data-tab="settings">설정</button>
+					<button class="admin-tab" data-tab="coupons" data-level="2">쿠폰</button>
+					<button class="admin-tab" data-tab="notices" data-level="2">공지/이벤트</button>
+					<button class="admin-tab" data-tab="settings" data-level="3">설정</button>
+					<?php if ($adminLevel >= 3): ?>
+					<button class="admin-tab" data-tab="admins" data-level="3">관리자</button>
+					<?php endif; ?>
 					</div>
 				</div>
 
@@ -212,21 +218,29 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				</div>
 
 				<div class="admin-card" id="tab-users" style="display:none">
-					<h3 style="margin-bottom:1rem;font-size:1rem;">회원 목록</h3>
+					<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+						<h3 style="margin:0;font-size:1rem;">회원 목록</h3>
+						<button class="badge" style="cursor:pointer;font-size:.7rem;background:var(--sage);color:#fff;" onclick="renderUsers()">새로고침</button>
+					</div>
+					<div style="overflow-x:auto;">
 					<table class="table">
 						<thead>
 							<tr>
 								<th>ID</th>
 								<th>이름</th>
 								<th>이메일</th>
+									<th>전화번호</th>
+									<th>주소</th>
 								<th>가입일</th>
 								<th>상태</th>
+									<th>관리</th>
 							</tr>
 						</thead>
 						<tbody id="usersTableBody">
-							<tr><td colspan="5" style="text-align:center;color:var(--light)">데이터 없음 (연동 예정)</td></tr>
+								<tr><td colspan="7" style="text-align:center;color:var(--light)">불러오는 중...</td></tr>
 						</tbody>
 					</table>
+					</div>
 				</div>
 
 				<div class="admin-card" id="tab-orders" style="display:none">
@@ -791,13 +805,46 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					</div>
 				</div>
 
+				<!-- 관리자 관리 (레벨 3 전용) -->
+				<?php if ($adminLevel >= 3): ?>
+				<div class="admin-card" id="tab-admins" style="display:none">
+					<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
+						<h3 style="margin:0;font-size:1rem;">관리자 관리</h3>
+						<div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+							<button class="badge" style="cursor:pointer;font-size:.7rem;background:var(--sage);color:#fff;white-space:nowrap;" onclick="renderAdmins()">새로고침</button>
+							<button class="badge" style="cursor:pointer;font-size:.7rem;background:var(--sage);color:#fff;white-space:nowrap;" onclick="openAdminForm()">+ 새 관리자</button>
+						</div>
+					</div>
+					<div style="overflow-x:auto;">
+						<table class="table" style="min-width:100%;">
+							<thead>
+								<tr>
+									<th style="white-space:nowrap;">ID</th>
+									<th style="white-space:nowrap;">이름</th>
+									<th style="white-space:nowrap;">이메일</th>
+									<th style="white-space:nowrap;">레벨</th>
+									<th style="white-space:nowrap;">가입일</th>
+									<th style="white-space:nowrap;">관리</th>
+								</tr>
+							</thead>
+							<tbody id="adminsTableBody">
+								<tr><td colspan="6" style="text-align:center;color:var(--light)">불러오는 중...</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<?php endif; ?>
+
 			</div>
 		</section>
 	</main>
 
 	<script>
+		// 현재 관리자 레벨 (PHP에서 전달)
+		const CURRENT_ADMIN_LEVEL = <?= $adminLevel ?>;
+		
 		// 간단한 탭 전환 + 데이터 로딩
-		const loaded = { overview: true, users: false, orders: false, products: false, inquiries: false, settings: true, coupons: false, notices: false };
+		const loaded = { overview: true, users: false, orders: false, products: false, inquiries: false, settings: true, coupons: false, notices: false, admins: false };
 
 		// 문의 관리 관련
 		const INQUIRY_KEY = "dewscent_inquiries";
@@ -918,34 +965,329 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			if (!tbody) return;
 			
 			if (typeof API === 'undefined') {
-				tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--rose)">API를 불러오는 중입니다...</td></tr>`;
+				tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--rose)">API를 불러오는 중입니다...</td></tr>`;
 				setTimeout(() => renderUsers(), 500);
 				return;
 			}
 			
-			tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--light)">불러오는 중...</td></tr>`;
+				tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--light)">불러오는 중...</td></tr>`;
 			
 			try {
+				console.log('[renderUsers] API.getUsers 호출 시작');
 				const rows = await API.getUsers();
-				if (!rows || !rows.length) {
-					tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--light)">데이터 없음</td></tr>`;
+				console.log('[renderUsers] API 응답:', rows);
+				
+				// 응답이 배열이 아닌 경우 처리
+				if (!Array.isArray(rows)) {
+					console.error('[renderUsers] 응답이 배열이 아닙니다:', rows);
+					if (rows && rows.ok === false) {
+						tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--rose);">${rows.message || '회원 목록을 불러올 수 없습니다.'}</td></tr>`;
+					} else {
+						tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--rose);">서버 응답 형식 오류</td></tr>`;
+					}
 					return;
 				}
+				
+				if (!rows || !rows.length) {
+					tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--light)">등록된 회원이 없습니다.</td></tr>`;
+					return;
+				}
+				
+				console.log('[renderUsers] 회원 수:', rows.length);
 				tbody.innerHTML = rows.map((u) => `
 					<tr>
-						<td>${u.id}</td>
-						<td>${u.name}</td>
-						<td>${u.email}</td>
-						<td>${u.joinedAt || u.created_at?.substring(0, 10) || ""}</td>
-						<td>${u.status || (u.is_admin ? '관리자' : '일반')}</td>
+						<td>${u.id || ''}</td>
+						<td>${u.name || '-'}</td>
+						<td>${u.email || '-'}</td>
+						<td>${u.phone || '-'}</td>
+						<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${u.address || ''}">${u.address || '-'}</td>
+						<td>${u.joinedAt || (u.created_at ? u.created_at.substring(0, 10) : '')}</td>
+						<td><span class="badge" style="${u.is_admin ? 'background:var(--sage);color:#fff;' : ''}">${u.status || (u.is_admin ? (u.is_admin >= 3 ? '슈퍼관리자' : u.is_admin >= 2 ? '일반관리자' : '조회전용') : '일반')}</span></td>
+						<td>
+							${CURRENT_ADMIN_LEVEL >= 3 ? `<button class="badge" style="cursor:pointer;background:var(--sage);color:#fff;font-size:.7rem;padding:.3rem .6rem;margin-right:.3rem;" onclick="viewUserDetail(${u.id})">상세보기</button>` : ''}
+							${CURRENT_ADMIN_LEVEL >= 3 && !u.is_admin ? `<button class="badge" style="cursor:pointer;background:var(--rose);color:#fff;font-size:.7rem;padding:.3rem .6rem;" onclick="deleteUser(${u.id}, '${u.name || u.email}')">삭제</button>` : ''}
+						</td>
 					</tr>
 				`).join('');
 			} catch (err) {
-				console.error('회원 목록 로드 오류:', err);
+				console.error('[renderUsers] 회원 목록 로드 오류:', err);
 				const errorMsg = err.message || '알 수 없는 오류';
-				tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--rose);">회원 목록을 불러오는 중 오류가 발생했습니다.<br><small style="font-size:0.75rem;color:var(--light);">${errorMsg}</small></td></tr>`;
+				tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--rose);">회원 목록을 불러오는 중 오류가 발생했습니다.<br><small style="font-size:0.75rem;color:var(--light);">${errorMsg}</small><br><small style="font-size:0.7rem;color:var(--light);">브라우저 콘솔을 확인해주세요.</small></td></tr>`;
 			}
 		}
+
+		// 회원 상세 정보 보기
+		async function viewUserDetail(userId) {
+			try {
+				const users = await API.getUsers();
+				const user = users.find(u => u.id === userId);
+				
+				if (!user) {
+					alert('회원을 찾을 수 없습니다.');
+					return;
+				}
+
+				// 주문 내역 가져오기
+				let orders = [];
+				try {
+					const allOrders = await API.getAdminOrders();
+					console.log('[viewUserDetail] 전체 주문 수:', allOrders?.length || 0);
+					console.log('[viewUserDetail] 필터링할 userId:', userId, 'user.email:', user.email);
+					console.log('[viewUserDetail] 첫 번째 주문 샘플:', allOrders?.[0]);
+					
+					// user_id로 필터링 (숫자 비교)
+					orders = allOrders.filter(o => {
+						const orderUserId = o.user_id || o.userId;
+						// user_id가 숫자일 경우 정확히 일치하는지 확인
+						const userIdMatch = orderUserId != null && parseInt(orderUserId) === parseInt(userId);
+						// 이메일로도 매칭 시도 (비회원 주문의 경우)
+						const emailMatch = o.email && user.email && o.email.toLowerCase() === user.email.toLowerCase();
+						
+						const matches = userIdMatch || emailMatch;
+						
+						if (matches) {
+							console.log('[viewUserDetail] 매칭된 주문:', o.id || o.orderNumber, 'user_id:', orderUserId, 'email:', o.email);
+						}
+						return matches;
+					});
+					
+					console.log('[viewUserDetail] 필터링된 주문 수:', orders.length);
+				} catch (e) {
+					console.error('주문 내역 로드 오류:', e);
+				}
+
+				// 리뷰 내역 가져오기
+				let reviews = [];
+				try {
+					const allReviews = await API.getReviews();
+					reviews = allReviews.filter(r => r.user_id === userId);
+				} catch (e) {
+					console.error('리뷰 내역 로드 오류:', e);
+				}
+
+				// 문의 내역 가져오기
+				let inquiries = [];
+				try {
+					const allInquiries = await API.getInquiries();
+					inquiries = allInquiries.filter(i => i.user_id === userId);
+				} catch (e) {
+					console.error('문의 내역 로드 오류:', e);
+				}
+
+				// 모달 생성
+				const modal = document.createElement('div');
+				modal.className = 'modal-overlay active';
+				modal.id = 'userDetailModal';
+				modal.style.zIndex = '10000';
+				modal.style.position = 'fixed';
+				modal.style.top = '0';
+				modal.style.left = '0';
+				modal.style.right = '0';
+				modal.style.bottom = '0';
+				modal.style.background = 'rgba(0,0,0,0.5)';
+				modal.style.display = 'flex';
+				modal.style.alignItems = 'center';
+				modal.style.justifyContent = 'center';
+
+				const safeName = (user.name || user.email || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+				modal.innerHTML = `
+					<div class="modal" style="max-width:800px;width:90%;max-height:90vh;overflow-y:auto;position:relative;background:#fff;border-radius:16px;padding:2rem;">
+						<button onclick="closeUserDetailModal()" style="position:absolute;top:15px;right:15px;background:#fff;border:1px solid var(--border);width:32px;height:32px;border-radius:50%;font-size:1.2rem;cursor:pointer;color:var(--mid);">×</button>
+						<h3 style="margin-bottom:1.5rem;font-size:1.3rem;color:var(--sage);">회원 상세 정보</h3>
+						
+						<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">회원 ID</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;font-weight:500;">${user.id}</div>
+							</div>
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">상태</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;">
+									<span class="badge" style="${user.is_admin ? 'background:var(--sage);color:#fff;' : ''}">${user.status || (user.is_admin ? (user.is_admin >= 3 ? '슈퍼관리자' : user.is_admin >= 2 ? '일반관리자' : '조회전용') : '일반')}</span>
+								</div>
+							</div>
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">이름</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;">${user.name || '-'}</div>
+							</div>
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">이메일</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;word-break:break-all;">${user.email || '-'}</div>
+							</div>
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">전화번호</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;">${user.phone || '-'}</div>
+							</div>
+							<div>
+								<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">가입일</label>
+								<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;">${user.joinedAt || (user.created_at ? user.created_at.substring(0, 10) : '-')}</div>
+							</div>
+						</div>
+						
+						<div style="margin-bottom:1.5rem;">
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">주소</label>
+							<div style="padding:.5rem;background:var(--sage-bg);border-radius:8px;min-height:50px;word-break:break-all;">${user.address || '-'}</div>
+						</div>
+
+						<div style="margin-bottom:1.5rem;">
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">주문 내역 (${orders.length}건)</label>
+							<div style="max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+								${orders.length > 0 ? `
+									<table class="table" style="margin:0;">
+										<thead>
+											<tr>
+												<th style="padding:.5rem;font-size:.75rem;">주문번호</th>
+												<th style="padding:.5rem;font-size:.75rem;">금액</th>
+												<th style="padding:.5rem;font-size:.75rem;">상태</th>
+												<th style="padding:.5rem;font-size:.75rem;">주문일</th>
+												<th style="padding:.5rem;font-size:.75rem;">관리</th>
+											</tr>
+										</thead>
+										<tbody>
+											${orders.map(o => `
+												<tr>
+													<td style="padding:.5rem;font-size:.8rem;">${o.id || o.orderNumber || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">${o.totalAmount ? o.totalAmount.toLocaleString() + '원' : '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">${o.status || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">${o.created_at ? o.created_at.substring(0, 10) : '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">
+														<button class="badge" style="cursor:pointer;background:var(--sage);color:#fff;font-size:.7rem;padding:.2rem .4rem;" onclick="viewOrderDetailFromUser('${o.id || o.orderNumber || ''}')">상세보기</button>
+													</td>
+												</tr>
+											`).join('')}
+										</tbody>
+									</table>
+								` : '<div style="padding:1rem;text-align:center;color:var(--light);">주문 내역이 없습니다.</div>'}
+							</div>
+						</div>
+
+						<div style="margin-bottom:1.5rem;">
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">리뷰 내역 (${reviews.length}건)</label>
+							<div style="max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+								${reviews.length > 0 ? `
+									<table class="table" style="margin:0;">
+										<thead>
+											<tr>
+												<th style="padding:.5rem;font-size:.75rem;">상품명</th>
+												<th style="padding:.5rem;font-size:.75rem;">평점</th>
+												<th style="padding:.5rem;font-size:.75rem;">내용</th>
+												<th style="padding:.5rem;font-size:.75rem;">작성일</th>
+											</tr>
+										</thead>
+										<tbody>
+											${reviews.map(r => `
+												<tr>
+													<td style="padding:.5rem;font-size:.8rem;">${r.product_name || r.productName || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">${'★'.repeat(r.rating || 0)}${'☆'.repeat(5 - (r.rating || 0))}</td>
+													<td style="padding:.5rem;font-size:.8rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.content || ''}">${r.content || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">${r.date || (r.created_at ? r.created_at.substring(0, 10) : '-')}</td>
+												</tr>
+											`).join('')}
+										</tbody>
+									</table>
+								` : '<div style="padding:1rem;text-align:center;color:var(--light);">리뷰 내역이 없습니다.</div>'}
+							</div>
+						</div>
+
+						<div style="margin-bottom:1.5rem;">
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">문의 내역 (${inquiries.length}건)</label>
+							<div style="max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+								${inquiries.length > 0 ? `
+									<table class="table" style="margin:0;">
+										<thead>
+											<tr>
+												<th style="padding:.5rem;font-size:.75rem;">유형</th>
+												<th style="padding:.5rem;font-size:.75rem;">제목</th>
+												<th style="padding:.5rem;font-size:.75rem;">상태</th>
+												<th style="padding:.5rem;font-size:.75rem;">작성일</th>
+											</tr>
+										</thead>
+										<tbody>
+											${inquiries.map(i => `
+												<tr>
+													<td style="padding:.5rem;font-size:.8rem;">${i.type || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${i.title || ''}">${i.title || '-'}</td>
+													<td style="padding:.5rem;font-size:.8rem;">
+														<span class="status-badge ${i.status === 'waiting' ? 'waiting' : 'answered'}" style="font-size:.7rem;padding:.2rem .4rem;">
+															${i.status === 'waiting' ? '대기중' : '답변완료'}
+														</span>
+													</td>
+													<td style="padding:.5rem;font-size:.8rem;">${i.createdAt || (i.created_at ? i.created_at.substring(0, 10) : '-')}</td>
+												</tr>
+											`).join('')}
+										</tbody>
+									</table>
+								` : '<div style="padding:1rem;text-align:center;color:var(--light);">문의 내역이 없습니다.</div>'}
+							</div>
+						</div>
+
+						<div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+							${user.is_admin ? '' : `<button class="badge" style="cursor:pointer;background:var(--rose);color:#fff;border:none;padding:.5rem 1rem;" onclick="deleteUser(${user.id}, '${safeName}')">강제 삭제</button>`}
+							<button class="badge" style="cursor:pointer;border:none;padding:.5rem 1rem;" onclick="closeUserDetailModal()">닫기</button>
+						</div>
+					</div>
+				`;
+
+				document.body.appendChild(modal);
+			} catch (err) {
+				console.error('회원 상세 정보 로드 오류:', err);
+				alert('회원 상세 정보를 불러오는 중 오류가 발생했습니다: ' + err.message);
+			}
+		}
+
+		function closeUserDetailModal() {
+			const modal = document.getElementById('userDetailModal');
+			if (modal) {
+				modal.remove();
+			}
+		}
+
+		// 회원 강제 삭제
+		async function deleteUser(userId, userName) {
+			if (!confirm(`정말로 "${userName}" 회원을 강제로 삭제하시겠습니까?\n\n⚠️ 경고: 이 작업은 되돌릴 수 없습니다.\n• 모든 주문 내역이 삭제됩니다.\n• 리뷰가 삭제됩니다.\n• 문의 내역이 삭제됩니다.`)) {
+				return;
+			}
+
+			const confirmText = prompt('삭제를 확인하려면 "삭제합니다"를 입력해주세요.');
+			if (confirmText !== '삭제합니다') {
+				alert('입력이 일치하지 않아 삭제가 취소되었습니다.');
+				return;
+			}
+
+			try {
+				const response = await fetch(`${window.DS_BASE_URL || ''}/api/admin/users.php?id=${userId}`, {
+					method: 'DELETE',
+					credentials: 'include',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+				});
+
+				const result = await response.json();
+
+				if (result.ok) {
+					alert('회원이 삭제되었습니다.');
+					closeUserDetailModal();
+					renderUsers();
+				} else {
+					alert('회원 삭제 실패: ' + (result.message || '알 수 없는 오류'));
+				}
+			} catch (err) {
+				console.error('회원 삭제 오류:', err);
+				alert('회원 삭제 중 오류가 발생했습니다: ' + err.message);
+			}
+		}
+
+		// 회원 상세보기에서 주문 상세보기 호출
+		async function viewOrderDetailFromUser(orderNumber) {
+			console.log('[viewOrderDetailFromUser] 호출됨, orderNumber:', orderNumber);
+			// 기존 viewOrderDetail 함수 사용
+			await viewOrderDetail(orderNumber);
+		}
+
+		// 전역 스코프에 등록
+		window.viewOrderDetail = viewOrderDetail;
+		window.viewOrderDetailFromUser = viewOrderDetailFromUser;
 
 		async function renderAdminOrders() {
 			const tbody = document.getElementById('ordersTableBody');
@@ -1092,12 +1434,27 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 
 		async function viewOrderDetail(orderNumber) {
 			try {
+				console.log('[viewOrderDetail] 주문번호:', orderNumber);
 				// 주문 상세 정보 가져오기
 				const orders = await API.getAdminOrders();
-				const order = orders.find(o => o.id === orderNumber);
+				console.log('[viewOrderDetail] 전체 주문 수:', orders?.length || 0);
+				
+				// id 또는 orderNumber로 찾기
+				const order = orders.find(o => {
+					const matches = o.id === orderNumber || 
+					               o.orderNumber === orderNumber || 
+					               String(o.id) === String(orderNumber) ||
+					               String(o.orderNumber) === String(orderNumber);
+					if (matches) {
+						console.log('[viewOrderDetail] 매칭된 주문:', o);
+					}
+					return matches;
+				});
 				
 				if (!order) {
-					alert('주문을 찾을 수 없습니다.');
+					console.error('[viewOrderDetail] 주문을 찾을 수 없음. orderNumber:', orderNumber);
+					console.log('[viewOrderDetail] 사용 가능한 주문 ID들:', orders.map(o => ({ id: o.id, orderNumber: o.orderNumber })));
+					alert('주문을 찾을 수 없습니다. 주문번호: ' + orderNumber);
 					return;
 				}
 
@@ -2011,30 +2368,30 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			
 			try {
 				const popups = await API.getPopups();
-				const p = popups.find(x => x.id === id);
+			const p = popups.find(x => x.id === id);
 				if (!p) {
 					alert('팝업을 찾을 수 없습니다.');
 					return;
 				}
-				document.getElementById('popupFormWrap').style.display = 'block';
-				document.getElementById('popupFormTitle').textContent = '팝업 수정';
-				document.getElementById('popupEditId').value = id;
-				document.getElementById('popupTitle').value = p.title || '';
-				document.getElementById('popupLink').value = p.link || '';
-				document.getElementById('popupStartDate').value = p.startDate || '';
-				document.getElementById('popupEndDate').value = p.endDate || '';
-				document.getElementById('popupOrder').value = p.order || 1;
-				document.getElementById('popupContent').value = p.content || '';
-				document.getElementById('popupImageUrl').value = p.imageUrl || '';
+			document.getElementById('popupFormWrap').style.display = 'block';
+			document.getElementById('popupFormTitle').textContent = '팝업 수정';
+			document.getElementById('popupEditId').value = id;
+			document.getElementById('popupTitle').value = p.title || '';
+			document.getElementById('popupLink').value = p.link || '';
+			document.getElementById('popupStartDate').value = p.startDate || '';
+			document.getElementById('popupEndDate').value = p.endDate || '';
+			document.getElementById('popupOrder').value = p.order || 1;
+			document.getElementById('popupContent').value = p.content || '';
+			document.getElementById('popupImageUrl').value = p.imageUrl || '';
 				document.getElementById('popupActive').checked = p.active == 1 || p.active === true;
-				// 이미지 미리보기
-				const preview = document.getElementById('popupImagePreview');
-				if (p.imageUrl) {
-					preview.src = p.imageUrl;
-					preview.style.display = 'block';
-				} else {
-					preview.style.display = 'none';
-					preview.src = '';
+			// 이미지 미리보기
+			const preview = document.getElementById('popupImagePreview');
+			if (p.imageUrl) {
+				preview.src = p.imageUrl;
+				preview.style.display = 'block';
+			} else {
+				preview.style.display = 'none';
+				preview.src = '';
 				}
 			} catch (err) {
 				console.error('팝업 수정 폼 로드 오류:', err);
@@ -2301,67 +2658,67 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			try {
 				const banners = await API.getActiveBanners();
 				if (!banners || banners.length === 0) {
-					alert('활성화된 배너가 없습니다.');
-					return;
-				}
-				
-				// 최대 5개까지만 표시 (메인 페이지와 동일하게)
+				alert('활성화된 배너가 없습니다.');
+				return;
+			}
+			
+			// 최대 5개까지만 표시 (메인 페이지와 동일하게)
 				let displayBannersList = banners;
-				if (banners.length > 5) {
+			if (banners.length > 5) {
 					displayBannersList = banners.slice(0, 5);
-				}
-				
-				// 5개 미만이면 반복해서 채움 (메인 페이지와 동일한 로직)
-				const displayBanners = [];
-				while (displayBanners.length < 5) {
+			}
+			
+			// 5개 미만이면 반복해서 채움 (메인 페이지와 동일한 로직)
+			const displayBanners = [];
+			while (displayBanners.length < 5) {
 					displayBannersList.forEach((b) => {
-						if (displayBanners.length < 5) displayBanners.push(b);
-					});
-				}
-				
-				const positions = ['pos-far-left', 'pos-left', 'pos-center', 'pos-right', 'pos-far-right'];
-				const previewHtml = `
-					<div style="background:#f5f5f5;padding:2rem;border-radius:16px;max-width:900px;margin:auto;">
-						<h3 style="color:var(--sage);text-align:center;margin-bottom:1.5rem;font-size:1.2rem;">배너 슬라이더 미리보기</h3>
-						<div style="position:relative;height:400px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
-							<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-								${displayBanners.map((b, i) => {
-									const pos = positions[i];
-									let style = '';
-									if (pos === 'pos-center') {
-										style = 'position:absolute;left:50%;transform:translateX(-50%);z-index:10;width:280px;height:320px;';
-									} else if (pos === 'pos-left') {
-										style = 'position:absolute;left:20%;transform:translateX(-50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
-									} else if (pos === 'pos-right') {
-										style = 'position:absolute;right:20%;transform:translateX(50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
-									} else if (pos === 'pos-far-left') {
-										style = 'position:absolute;left:5%;transform:translateX(-50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
-									} else if (pos === 'pos-far-right') {
-										style = 'position:absolute;right:5%;transform:translateX(50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
-									}
-									return `
-										<div style="${style}background:${b.imageUrl ? `url(${b.imageUrl});background-size:cover;background-position:center;` : 'linear-gradient(135deg,#d6e2cf,#5f7161)'};border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;cursor:pointer;transition:all 0.3s;">
-											${!b.imageUrl ? `<div style="color:#fff;font-size:2rem;text-align:center;margin-bottom:auto;opacity:0.3;">이벤트 ${b.order || i+1}</div>` : ''}
-											<div style="background:rgba(0,0,0,0.4);padding:1rem;border-radius:8px;backdrop-filter:blur(4px);">
-												<div style="color:#fff;font-weight:600;font-size:1.1rem;margin-bottom:.25rem;">${b.title}</div>
-												<div style="color:#fff;font-size:.9rem;opacity:0.95;">${b.subtitle || ''}</div>
-											</div>
+					if (displayBanners.length < 5) displayBanners.push(b);
+				});
+			}
+			
+			const positions = ['pos-far-left', 'pos-left', 'pos-center', 'pos-right', 'pos-far-right'];
+			const previewHtml = `
+				<div style="background:#f5f5f5;padding:2rem;border-radius:16px;max-width:900px;margin:auto;">
+					<h3 style="color:var(--sage);text-align:center;margin-bottom:1.5rem;font-size:1.2rem;">배너 슬라이더 미리보기</h3>
+					<div style="position:relative;height:400px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
+						<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+							${displayBanners.map((b, i) => {
+								const pos = positions[i];
+								let style = '';
+								if (pos === 'pos-center') {
+									style = 'position:absolute;left:50%;transform:translateX(-50%);z-index:10;width:280px;height:320px;';
+								} else if (pos === 'pos-left') {
+									style = 'position:absolute;left:20%;transform:translateX(-50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
+								} else if (pos === 'pos-right') {
+									style = 'position:absolute;right:20%;transform:translateX(50%) scale(0.85);z-index:5;width:240px;height:280px;opacity:0.8;';
+								} else if (pos === 'pos-far-left') {
+									style = 'position:absolute;left:5%;transform:translateX(-50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
+								} else if (pos === 'pos-far-right') {
+									style = 'position:absolute;right:5%;transform:translateX(50%) scale(0.7);z-index:1;width:200px;height:240px;opacity:0.6;';
+								}
+								return `
+									<div style="${style}background:${b.imageUrl ? `url(${b.imageUrl});background-size:cover;background-position:center;` : 'linear-gradient(135deg,#d6e2cf,#5f7161)'};border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;cursor:pointer;transition:all 0.3s;">
+										${!b.imageUrl ? `<div style="color:#fff;font-size:2rem;text-align:center;margin-bottom:auto;opacity:0.3;">이벤트 ${b.order || i+1}</div>` : ''}
+										<div style="background:rgba(0,0,0,0.4);padding:1rem;border-radius:8px;backdrop-filter:blur(4px);">
+											<div style="color:#fff;font-weight:600;font-size:1.1rem;margin-bottom:.25rem;">${b.title}</div>
+											<div style="color:#fff;font-size:.9rem;opacity:0.95;">${b.subtitle || ''}</div>
 										</div>
-									`;
-								}).join('')}
-							</div>
+									</div>
+								`;
+							}).join('')}
 						</div>
-						<div style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;">
-							${displayBanners.map((b, i) => `
-								<div style="width:8px;height:8px;border-radius:50%;background:${i === 2 ? 'var(--sage)' : '#ddd'};cursor:pointer;"></div>
-							`).join('')}
-						</div>
-						<p style="color:var(--light);text-align:center;font-size:.85rem;margin-top:1rem;">
-							총 ${banners.length}개의 활성 배너가 있습니다. (최대 5개 표시)
-						</p>
 					</div>
-				`;
-				showPreviewModal(previewHtml);
+					<div style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;">
+						${displayBanners.map((b, i) => `
+							<div style="width:8px;height:8px;border-radius:50%;background:${i === 2 ? 'var(--sage)' : '#ddd'};cursor:pointer;"></div>
+						`).join('')}
+					</div>
+					<p style="color:var(--light);text-align:center;font-size:.85rem;margin-top:1rem;">
+						총 ${banners.length}개의 활성 배너가 있습니다. (최대 5개 표시)
+					</p>
+				</div>
+			`;
+			showPreviewModal(previewHtml);
 			} catch (err) {
 				console.error('배너 미리보기 오류:', err);
 				alert('배너 미리보기를 불러오는 중 오류가 발생했습니다.');
@@ -2378,24 +2735,24 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				const popups = await API.getActivePopups();
 				if (!popups || popups.length === 0) {
 					alert('활성화된 팝업이 없습니다.\n팝업이 활성화되어 있고, 시작일/종료일이 현재 날짜 범위 내에 있어야 합니다.');
-					return;
-				}
-				const p = popups[0];
-				const previewHtml = `
-					<div style="background:#fff;border-radius:16px;max-width:400px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+				return;
+			}
+			const p = popups[0];
+			const previewHtml = `
+				<div style="background:#fff;border-radius:16px;max-width:400px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
 						${p.imageUrl ? `<div style="height:150px;background:var(--sage-lighter);"><img src="${p.imageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'"></div>` : ''}
-						<div style="padding:1.5rem;">
+					<div style="padding:1.5rem;">
 							<h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.5rem;">${p.title || '제목 없음'}</h3>
-							${p.content ? `<p style="color:var(--mid);font-size:.9rem;line-height:1.6;">${p.content}</p>` : ''}
+						${p.content ? `<p style="color:var(--mid);font-size:.9rem;line-height:1.6;">${p.content}</p>` : ''}
 							${p.link ? `<a href="${p.link}" style="display:block;text-align:center;margin-top:1rem;color:var(--sage);text-decoration:underline;">링크: ${p.link}</a>` : ''}
-							<div style="display:flex;gap:.5rem;margin-top:1rem;">
+						<div style="display:flex;gap:.5rem;margin-top:1rem;">
 								<button class="form-btn secondary" style="flex:1;" onclick="document.getElementById('adminPreviewModal')?.remove()">닫기</button>
-								<button class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
-							</div>
+							<button class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
 						</div>
 					</div>
-				`;
-				showPreviewModal(previewHtml);
+				</div>
+			`;
+			showPreviewModal(previewHtml);
 			} catch (err) {
 				console.error('팝업 미리보기 오류:', err);
 				alert('팝업 미리보기를 불러오는 중 오류가 발생했습니다.');
@@ -2414,22 +2771,22 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					alert('활성화된 감정 카드가 없습니다.');
 					return;
 				}
-				const colors = { calm: '#5f7161', warm: '#FFB74D', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
-				const previewHtml = `
-					<div style="background:var(--cream);padding:2rem;border-radius:16px;max-width:700px;margin:auto;">
-						<h3 style="text-align:center;margin-bottom:1.5rem;">감정 카드 미리보기</h3>
-						<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
-							${emotions.map(e => `
-								<div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;">
-									<div style="width:40px;height:40px;border-radius:50%;background:${colors[e.key] || '#888'};margin:0 auto .75rem;"></div>
-									<div style="font-weight:500;font-size:.95rem;">${e.title}</div>
-									<div style="color:var(--light);font-size:.8rem;margin-top:.25rem;">${e.desc}</div>
-								</div>
-							`).join('')}
-						</div>
+				const colors = { calm: '#5f7161', warm: '#FF9800', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
+			const previewHtml = `
+				<div style="background:var(--cream);padding:2rem;border-radius:16px;max-width:700px;margin:auto;">
+					<h3 style="text-align:center;margin-bottom:1.5rem;">감정 카드 미리보기</h3>
+					<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+						${emotions.map(e => `
+							<div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;">
+								<div style="width:40px;height:40px;border-radius:50%;background:${colors[e.key] || '#888'};margin:0 auto .75rem;"></div>
+								<div style="font-weight:500;font-size:.95rem;">${e.title}</div>
+								<div style="color:var(--light);font-size:.8rem;margin-top:.25rem;">${e.desc}</div>
+							</div>
+						`).join('')}
 					</div>
-				`;
-				showPreviewModal(previewHtml);
+				</div>
+			`;
+			showPreviewModal(previewHtml);
 			} catch (err) {
 				console.error('감정 카드 미리보기 오류:', err);
 				alert('감정 카드 미리보기를 불러오는 중 오류가 발생했습니다.');
@@ -2933,6 +3290,244 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 			document.getElementById('prodImagePreview').src = '';
 		};
 
+		// ========== 관리자 관리 ==========
+		async function renderAdmins() {
+			const tbody = document.getElementById('adminsTableBody');
+			if (!tbody) return;
+			
+			if (typeof API === 'undefined') {
+				tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--rose)">API를 불러오는 중입니다...</td></tr>`;
+				setTimeout(() => renderAdmins(), 500);
+				return;
+			}
+			
+			tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--light)">불러오는 중...</td></tr>`;
+			
+			try {
+				const users = await API.getUsers();
+				// 관리자만 필터링 (is_admin >= 1)
+				const admins = users.filter(u => (u.is_admin || 0) >= 1);
+				
+				if (!admins || !admins.length) {
+					tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--light)">등록된 관리자가 없습니다.</td></tr>`;
+					return;
+				}
+				
+				const levelNames = { 1: '조회 전용', 2: '일반 관리자', 3: '슈퍼 관리자' };
+				tbody.innerHTML = admins.map((a) => {
+					const level = parseInt(a.is_admin || 0);
+					const levelName = levelNames[level] || '알 수 없음';
+					const isCurrentUser = a.id === <?= $_SESSION['user_id'] ?? 0 ?>;
+					const canEdit = CURRENT_ADMIN_LEVEL >= 3 && !isCurrentUser;
+					const canDelete = CURRENT_ADMIN_LEVEL >= 3 && !isCurrentUser && level < 3;
+					
+					return `
+					<tr>
+						<td style="white-space:nowrap;">${a.id || ''}</td>
+						<td style="white-space:nowrap;">${a.name || '-'}</td>
+						<td style="white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="${a.email || ''}">${a.email || '-'}</td>
+						<td style="white-space:nowrap;"><span class="badge" style="background:var(--sage);color:#fff;">${levelName} (레벨 ${level})</span></td>
+						<td style="white-space:nowrap;">${a.joinedAt || (a.created_at ? a.created_at.substring(0, 10) : '')}</td>
+						<td style="white-space:nowrap;">
+							${canEdit ? `<button class="badge" style="cursor:pointer;background:var(--sage);color:#fff;font-size:.7rem;padding:.3rem .6rem;margin-right:.3rem;white-space:nowrap;" onclick="editAdminLevel(${a.id}, '${(a.name || a.email || '').replace(/'/g, "\\'")}', ${level})">레벨 변경</button>` : ''}
+							${canDelete ? `<button class="badge" style="cursor:pointer;background:var(--rose);color:#fff;font-size:.7rem;padding:.3rem .6rem;white-space:nowrap;" onclick="deleteAdmin(${a.id}, '${(a.name || a.email || '').replace(/'/g, "\\'")}')">삭제</button>` : ''}
+							${!canEdit && !canDelete ? '<span style="color:var(--light);font-size:.7rem;">-</span>' : ''}
+						</td>
+					</tr>
+				`;
+				}).join('');
+			} catch (err) {
+				console.error('[renderAdmins] 관리자 목록 로드 오류:', err);
+				tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--rose);">관리자 목록을 불러오는 중 오류가 발생했습니다.</td></tr>`;
+			}
+		}
+
+		function openAdminForm() {
+			const modal = document.createElement('div');
+			modal.className = 'modal-overlay active';
+			modal.id = 'adminFormModal';
+			modal.style.zIndex = '10000';
+			modal.style.position = 'fixed';
+			modal.style.top = '0';
+			modal.style.left = '0';
+			modal.style.right = '0';
+			modal.style.bottom = '0';
+			modal.style.background = 'rgba(0,0,0,0.5)';
+			modal.style.display = 'flex';
+			modal.style.alignItems = 'center';
+			modal.style.justifyContent = 'center';
+			
+			modal.innerHTML = `
+				<div class="modal" style="max-width:500px;width:90%;background:#fff;border-radius:16px;padding:2rem;">
+					<h3 style="margin-bottom:1.5rem;font-size:1.3rem;color:var(--sage);">새 관리자 추가</h3>
+					<div style="display:flex;flex-direction:column;gap:1rem;">
+						<div>
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">이름</label>
+							<input type="text" id="newAdminName" class="form-input" placeholder="관리자 이름">
+						</div>
+						<div>
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">이메일</label>
+							<input type="email" id="newAdminEmail" class="form-input" placeholder="admin@example.com">
+						</div>
+						<div>
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">비밀번호</label>
+							<input type="password" id="newAdminPassword" class="form-input" placeholder="비밀번호">
+						</div>
+						<div>
+							<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">레벨</label>
+							<select id="newAdminLevel" class="form-input">
+								<option value="1">레벨 1: 조회 전용</option>
+								<option value="2">레벨 2: 일반 관리자</option>
+								<option value="3">레벨 3: 슈퍼 관리자</option>
+							</select>
+						</div>
+					</div>
+					<div style="display:flex;gap:.5rem;margin-top:1.5rem;">
+						<button class="badge" style="cursor:pointer;background:var(--sage);color:#fff;border:none;padding:.5rem 1rem;flex:1;" onclick="createAdmin()">생성</button>
+						<button class="badge" style="cursor:pointer;background:var(--light);color:#fff;border:none;padding:.5rem 1rem;flex:1;" onclick="closeAdminForm()">취소</button>
+					</div>
+				</div>
+			`;
+			
+			document.body.appendChild(modal);
+		}
+
+		function closeAdminForm() {
+			const modal = document.getElementById('adminFormModal');
+			if (modal) modal.remove();
+		}
+
+		async function createAdmin() {
+			const name = document.getElementById('newAdminName').value.trim();
+			const email = document.getElementById('newAdminEmail').value.trim();
+			const password = document.getElementById('newAdminPassword').value;
+			const level = parseInt(document.getElementById('newAdminLevel').value);
+			
+			if (!name || !email || !password) {
+				alert('모든 필드를 입력해주세요.');
+				return;
+			}
+			
+			if (password.length < 6) {
+				alert('비밀번호는 6자 이상이어야 합니다.');
+				return;
+			}
+			
+			try {
+				const response = await fetch('/api/admin/create-admin.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					credentials: 'include',
+					body: JSON.stringify({ name, email, password, level })
+				});
+				
+				const result = await response.json();
+				if (result.ok) {
+					alert('관리자가 생성되었습니다.');
+					closeAdminForm();
+					renderAdmins();
+				} else {
+					alert(result.message || '관리자 생성 중 오류가 발생했습니다.');
+				}
+			} catch (err) {
+				console.error('관리자 생성 오류:', err);
+				alert('관리자 생성 중 오류가 발생했습니다.');
+			}
+		}
+
+		function editAdminLevel(adminId, adminName, currentLevel) {
+			const modal = document.createElement('div');
+			modal.className = 'modal-overlay active';
+			modal.id = 'editAdminLevelModal';
+			modal.style.zIndex = '10000';
+			modal.style.position = 'fixed';
+			modal.style.top = '0';
+			modal.style.left = '0';
+			modal.style.right = '0';
+			modal.style.bottom = '0';
+			modal.style.background = 'rgba(0,0,0,0.5)';
+			modal.style.display = 'flex';
+			modal.style.alignItems = 'center';
+			modal.style.justifyContent = 'center';
+			
+			modal.innerHTML = `
+				<div class="modal" style="max-width:500px;width:90%;background:#fff;border-radius:16px;padding:2rem;">
+					<h3 style="margin-bottom:1.5rem;font-size:1.3rem;color:var(--sage);">관리자 레벨 변경</h3>
+					<p style="margin-bottom:1rem;color:var(--mid);">${adminName}의 레벨을 변경합니다.</p>
+					<div>
+						<label style="font-size:.8rem;color:var(--light);display:block;margin-bottom:.3rem;">레벨</label>
+						<select id="editAdminLevel" class="form-input">
+							<option value="1" ${currentLevel === 1 ? 'selected' : ''}>레벨 1: 조회 전용</option>
+							<option value="2" ${currentLevel === 2 ? 'selected' : ''}>레벨 2: 일반 관리자</option>
+							<option value="3" ${currentLevel === 3 ? 'selected' : ''}>레벨 3: 슈퍼 관리자</option>
+						</select>
+					</div>
+					<div style="display:flex;gap:.5rem;margin-top:1.5rem;">
+						<button class="badge" style="cursor:pointer;background:var(--sage);color:#fff;border:none;padding:.5rem 1rem;flex:1;" onclick="updateAdminLevel(${adminId})">변경</button>
+						<button class="badge" style="cursor:pointer;background:var(--light);color:#fff;border:none;padding:.5rem 1rem;flex:1;" onclick="closeEditAdminLevelModal()">취소</button>
+					</div>
+				</div>
+			`;
+			
+			document.body.appendChild(modal);
+		}
+
+		function closeEditAdminLevelModal() {
+			const modal = document.getElementById('editAdminLevelModal');
+			if (modal) modal.remove();
+		}
+
+		async function updateAdminLevel(adminId) {
+			const level = parseInt(document.getElementById('editAdminLevel').value);
+			
+			try {
+				const response = await fetch('/api/admin/update-admin-level.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					credentials: 'include',
+					body: JSON.stringify({ id: adminId, level })
+				});
+				
+				const result = await response.json();
+				if (result.ok) {
+					alert('관리자 레벨이 변경되었습니다.');
+					closeEditAdminLevelModal();
+					renderAdmins();
+				} else {
+					alert(result.message || '레벨 변경 중 오류가 발생했습니다.');
+				}
+			} catch (err) {
+				console.error('레벨 변경 오류:', err);
+				alert('레벨 변경 중 오류가 발생했습니다.');
+			}
+		}
+
+		async function deleteAdmin(adminId, adminName) {
+			if (!confirm(`정말로 관리자 "${adminName}"을(를) 삭제하시겠습니까?\n삭제된 관리자는 일반 사용자로 변경됩니다.`)) {
+				return;
+			}
+			
+			try {
+				const response = await fetch('/api/admin/delete-admin.php', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					credentials: 'include',
+					body: JSON.stringify({ id: adminId })
+				});
+				
+				const result = await response.json();
+				if (result.ok) {
+					alert('관리자가 삭제되었습니다.');
+					renderAdmins();
+				} else {
+					alert(result.message || '관리자 삭제 중 오류가 발생했습니다.');
+				}
+			} catch (err) {
+				console.error('관리자 삭제 오류:', err);
+				alert('관리자 삭제 중 오류가 발생했습니다.');
+			}
+		}
+
 		// ========== 공지사항/이벤트 관리 ==========
 		async function renderNotices() {
 			const tbody = document.getElementById('noticesTableBody');
@@ -3260,9 +3855,23 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 		}
 
 		// ========== 탭 전환 ==========
-		const allTabs = ['overview','banners','popups','emotions','sections','mainproducts','products','reviews','inquiries','users','orders','coupons','notices','settings'];
+		const allTabs = ['overview','banners','popups','emotions','sections','mainproducts','products','reviews','inquiries','users','orders','coupons','notices','settings','admins'];
+		// 레벨별 탭 표시/숨김 처리
+		document.querySelectorAll('.admin-tab').forEach((btn) => {
+			const requiredLevel = parseInt(btn.dataset.level || '1');
+			if (requiredLevel > CURRENT_ADMIN_LEVEL) {
+				btn.style.display = 'none';
+			}
+		});
+
 		document.querySelectorAll('.admin-tab').forEach((btn) => {
 			btn.addEventListener('click', async () => {
+				const requiredLevel = parseInt(btn.dataset.level || '1');
+				if (requiredLevel > CURRENT_ADMIN_LEVEL) {
+					alert('권한이 없습니다. 레벨 ' + requiredLevel + ' 이상의 관리자만 접근할 수 있습니다.');
+					return;
+				}
+				
 				document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
 				btn.classList.add('active');
 				const tab = btn.dataset.tab;
@@ -3273,7 +3882,10 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				});
 				// 첫 진입 시 데이터 로딩
 				if (!loaded[tab]) {
-					if (tab === 'users') renderUsers();
+					if (tab === 'users') {
+						loaded[tab] = true;
+						renderUsers();
+					}
 					if (tab === 'orders') renderAdminOrders();
 					if (tab === 'coupons') renderCoupons();
 					if (tab === 'notices') await renderNotices();
@@ -3286,6 +3898,10 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					if (tab === 'mainproducts') renderMainProducts();
 					if (tab === 'reviews') renderAdminReviews();
 					if (tab === 'settings') renderSiteSettings();
+					if (tab === 'admins') {
+						loaded[tab] = true;
+						renderAdmins();
+					}
 					// 상품 탭이 열릴 때마다 감정 체크박스 초기화 (폼이 열려있을 수 있으므로)
 					if (tab === 'products') {
 						// 폼이 열려있으면 감정 체크박스 로드
@@ -3640,6 +4256,18 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 				alert('관리자 도구를 초기화하는 중 오류가 발생했습니다. 페이지를 새로고침해주세요.');
 			}
 		});
+		
+		// 전역 함수 등록 (onclick 핸들러에서 접근 가능하도록)
+		window.editPopup = editPopup;
+		window.deletePopup = deletePopup;
+		window.savePopup = savePopup;
+		window.openPopupForm = openPopupForm;
+		window.closePopupForm = closePopupForm;
+		window.editNotice = editNotice;
+		window.deleteNotice = deleteNotice;
+		window.saveNotice = saveNotice;
+		window.openNoticeForm = openNoticeForm;
+		window.closeNoticeForm = closeNoticeForm;
 	</script>
 </body>
 </html>

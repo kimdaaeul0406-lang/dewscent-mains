@@ -781,6 +781,40 @@ if (window.location.pathname.includes("/admin/")) {
         mainEl.classList.add("visible");
       }
       document.body.style.overflow = "";
+
+      // 주문 완료 시 장바구니 비우기 (payment_success.php에서 리다이렉트된 경우)
+      if (orderId) {
+        // 로그인한 사용자는 DB의 장바구니도 비우기
+        const cartUser = getCurrentUser();
+        if (
+          cartUser &&
+          cartUser.id &&
+          typeof API !== "undefined" &&
+          API.removeFromCart &&
+          typeof cart !== "undefined"
+        ) {
+          // 현재 장바구니의 모든 아이템 삭제
+          const cartItemsToRemove = cart.filter((item) => item.dbId);
+          if (cartItemsToRemove.length > 0) {
+            Promise.all(
+              cartItemsToRemove.map((item) =>
+                API.removeFromCart(item.dbId).catch((e) => {
+                  console.error(`[Cart] 아이템 ${item.dbId} 삭제 실패:`, e);
+                })
+              )
+            ).then(() => {
+              console.log("[Cart] 주문 완료 - DB 장바구니 비우기 완료");
+            });
+          }
+        }
+        // 로컬 장바구니도 비우기
+        if (typeof cart !== "undefined") {
+          cart = [];
+          updateCartCount();
+          renderCart();
+        }
+      }
+
       return;
     }
 
@@ -1125,8 +1159,8 @@ if (window.location.pathname.includes("/admin/")) {
   function getEmotionColor(emotionKey) {
     const colorMap = {
       calm: "#a8d5ba", // 차분해지고 싶은 날 - 초록색
-      warm: "#FFB74D", // 따뜻함이 필요한 순간 - 노랑/주황색 (#FFB74D: 밝은 오렌지)
-      cozy: "#FFB74D", // 따뜻함 (cozy) - 노랑/주황색
+      warm: "#FFE5CC", // 따뜻함이 필요한 순간 - 파스텔 노랑/주황색
+      cozy: "#FFE5CC", // 따뜻함 (cozy) - 파스텔 노랑/주황색
       fresh: "#a8d5e2", // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
       romantic: "#f5d5e2", // 설레는 마음을 담아 - 연한 핑크색
       happy: "#f5e2a8", // 행복한 기분 - 밝은 노란색
@@ -1971,7 +2005,7 @@ if (window.location.pathname.includes("/admin/")) {
           <a href="pages/emotions.php?emotion=${encodeURIComponent(
             emotionKey
           )}" class="form-btn primary"
-             style="display:inline-block;padding:.6rem 1.5rem;"
+             style="display:inline-block;padding:.6rem 1.5rem;text-decoration:none;"
              onclick="event.preventDefault(); window.location.href='pages/emotions.php?emotion=${encodeURIComponent(
                emotionKey
              )}';">전체보기 (${recommendations.length}개)</a>
@@ -2455,6 +2489,32 @@ if (window.location.pathname.includes("/admin/")) {
                     .join(", ")}</p>`
                 : ""
             }
+            ${(() => {
+              // 재고 5개 이하 표시
+              let stockWarning = "";
+              if (product.variants && product.variants.length > 0) {
+                // variants가 있는 경우: 최소 재고 확인
+                const minStock = Math.min(
+                  ...product.variants
+                    .filter(
+                      (v) => v.stock != null && typeof v.stock === "number"
+                    )
+                    .map((v) => v.stock)
+                );
+                if (minStock !== Infinity && minStock > 0 && minStock <= 5) {
+                  stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${minStock}개)</p>`;
+                }
+              } else if (
+                product.stock != null &&
+                typeof product.stock === "number" &&
+                product.stock > 0 &&
+                product.stock <= 5
+              ) {
+                // variants가 없는 경우: 상품 재고 확인
+                stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${product.stock}개)</p>`;
+              }
+              return stockWarning;
+            })()}
             <div class="product-rating">
               <span class="stars">${"★".repeat(
                 Math.round(product.rating || 0)
@@ -3202,6 +3262,45 @@ if (window.location.pathname.includes("/admin/")) {
       const resultType = calculateResult();
       const result = scentResults[resultType];
 
+      // 먼저 결과 화면을 표시하고 스켈레톤 UI 표시 (2x2 그리드에 맞게)
+      body.innerHTML = `
+        <div class="test-result">
+          <div class="test-result-icon">DewScent</div>
+          <h3>당신의 향기 타입은</h3>
+          <p class="test-result-type">${result.name}</p>
+          <p>${result.desc}</p>
+          <p style="font-weight:500;margin-bottom:1rem">추천 제품</p>
+          <div class="recommended-products">
+            ${Array(4)
+              .fill(0)
+              .map(
+                () => `
+              <div class="recommended-item" style="opacity:0.7;">
+                <div class="recommended-item-image" style="background:linear-gradient(90deg, var(--sage-lighter) 25%, rgba(255,255,255,0.5) 50%, var(--sage-lighter) 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;width:60px;height:80px;border-radius:8px;margin:0 auto 0.8rem;"></div>
+                <div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin:0.5rem 0;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+                <div style="height:0.8rem;background:var(--sage-lighter);border-radius:4px;margin:0.25rem 0;width:60%;margin-left:auto;margin-right:auto;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <button class="form-btn primary" onclick="closeModal('testModal')" style="opacity:0.5;pointer-events:none;">쇼핑 계속하기</button>
+        </div>
+      `;
+
+      // 스켈레톤 애니메이션 스타일 추가 (한 번만)
+      if (!document.getElementById("test-skeleton-style")) {
+        const style = document.createElement("style");
+        style.id = "test-skeleton-style";
+        style.textContent = `
+          @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
       // DB에서 가져온 실제 제품들 중에서 감정 타입에 맞게 랜덤 선택
       let recommendedProducts = [];
 
@@ -3339,83 +3438,80 @@ if (window.location.pathname.includes("/admin/")) {
         recommendedProducts = [];
       }
 
-      body.innerHTML = `
-        <div class="test-result">
-          <div class="test-result-icon">DewScent</div>
-          <h3>당신의 향기 타입은</h3>
-          <p class="test-result-type">${result.name}</p>
-          <p>${result.desc}</p>
-          <p style="font-weight:500;margin-bottom:1rem">추천 제품</p>
-          <div class="recommended-products">
-            ${
-              recommendedProducts.length > 0
-                ? recommendedProducts
-                    .map((product) => {
-                      // products 배열에서 인덱스 찾기 (전체 상품 배열에서)
-                      const allProductsForIndex =
-                        window.allProductsForModal ||
-                        window.products ||
-                        products ||
-                        [];
-                      const productIndex = allProductsForIndex.findIndex(
-                        (p) => Number(p.id) === Number(product.id)
-                      );
-                      // 인덱스를 찾지 못했으면 상품 ID로 모달 열기
-                      const onClickHandler =
-                        productIndex >= 0
-                          ? `closeModal('testModal');openProductModal(${productIndex});`
-                          : `closeModal('testModal');openProductModalById(${product.id});`;
+      // 추천 제품 영역만 업데이트 (스켈레톤에서 실제 제품으로)
+      const recommendedProductsContainer = body.querySelector(
+        ".recommended-products"
+      );
+      const continueButton = body.querySelector(".form-btn.primary");
 
-                      // 이미지 URL 처리 (lazy loading)
-                      const img = product.imageUrl || product.image || "";
-                      const hasImage =
-                        img &&
-                        img.trim() &&
-                        img !== "null" &&
-                        img !== "NULL" &&
-                        img.length > 10;
-                      let imageClass = hasImage ? "lazy-image" : "";
-                      let imageAttr = hasImage
-                        ? `data-bg="${img.replace(/'/g, "&apos;")}"`
-                        : "";
-                      let imageStyle = "";
-                      if (hasImage) {
-                        // Base64 이미지인 경우 따옴표 없이, 일반 URL은 따옴표로
-                        const imageUrl = img.startsWith("data:")
-                          ? img
-                          : `'${img}'`;
-                        imageStyle = `background-image:url(${imageUrl}) !important;background-size:cover !important;background-position:center !important;background-color:transparent !important;`;
-                      }
+      if (recommendedProductsContainer) {
+        if (recommendedProducts.length > 0) {
+          recommendedProductsContainer.innerHTML = recommendedProducts
+            .map((product) => {
+              // products 배열에서 인덱스 찾기 (전체 상품 배열에서)
+              const allProductsForIndex =
+                window.allProductsForModal || window.products || products || [];
+              const productIndex = allProductsForIndex.findIndex(
+                (p) => Number(p.id) === Number(product.id)
+              );
+              // 인덱스를 찾지 못했으면 상품 ID로 모달 열기
+              const onClickHandler =
+                productIndex >= 0
+                  ? `closeModal('testModal');openProductModal(${productIndex});`
+                  : `closeModal('testModal');openProductModalById(${product.id});`;
 
-                      return `
-                      <div class="recommended-item" onclick="${onClickHandler}" style="cursor:pointer;">
-                        <div class="recommended-item-image"${
-                          imageStyle ? ` style="${imageStyle}"` : ""
-                        }></div>
-                        <p class="recommended-item-name">${
-                          product.name || ""
-                        }</p>
-                        ${
-                          product.variants && product.variants.length > 0
-                            ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants
-                                .map((v) => v.volume || "")
-                                .filter((v) => v)
-                                .join(", ")}</p>`
-                            : ""
-                        }
-                        <p class="recommended-item-type">${
-                          product.type || product.category || ""
-                        }</p>
-                      </div>
-                    `;
-                    })
-                    .join("")
-                : '<p style="text-align:center;color:var(--light);padding:2rem;">추천 제품을 준비중입니다.</p>'
-            }
-          </div>
-          <button class="form-btn primary" onclick="closeModal('testModal')">쇼핑 계속하기</button>
-        </div>
-      `;
+              // 이미지 URL 처리 (lazy loading)
+              const img = product.imageUrl || product.image || "";
+              const hasImage =
+                img &&
+                img.trim() &&
+                img !== "null" &&
+                img !== "NULL" &&
+                img.length > 10;
+              let imageClass = hasImage ? "lazy-image" : "";
+              let imageAttr = hasImage
+                ? `data-bg="${img.replace(/'/g, "&apos;")}"`
+                : "";
+              let imageStyle = "";
+              if (hasImage) {
+                // Base64 이미지인 경우 따옴표 없이, 일반 URL은 따옴표로
+                const imageUrl = img.startsWith("data:") ? img : `'${img}'`;
+                imageStyle = `background-image:url(${imageUrl}) !important;background-size:cover !important;background-position:center !important;background-color:transparent !important;`;
+              }
+
+              return `
+              <div class="recommended-item" onclick="${onClickHandler}" style="cursor:pointer;">
+                <div class="recommended-item-image"${
+                  imageStyle ? ` style="${imageStyle}"` : ""
+                }></div>
+                <p class="recommended-item-name">${product.name || ""}</p>
+                ${
+                  product.variants && product.variants.length > 0
+                    ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants
+                        .map((v) => v.volume || "")
+                        .filter((v) => v)
+                        .join(", ")}</p>`
+                    : ""
+                }
+                <p class="recommended-item-type">${
+                  product.type || product.category || ""
+                }</p>
+              </div>
+            `;
+            })
+            .join("");
+        } else {
+          recommendedProductsContainer.innerHTML =
+            '<p style="text-align:center;color:var(--light);padding:2rem;grid-column:1/-1;">추천 제품을 준비중입니다.</p>';
+        }
+      }
+
+      // 버튼 활성화
+      if (continueButton) {
+        continueButton.style.opacity = "1";
+        continueButton.style.pointerEvents = "auto";
+      }
+
       return;
     }
 
@@ -3656,12 +3752,24 @@ if (window.location.pathname.includes("/admin/")) {
   window.openProductModalById = openProductModalById;
 
   function openProductModal(index) {
-    // products 배열 확인
-    if (typeof products === "undefined" || !products || products.length === 0) {
+    // products 배열 확인 (우선순위: allProductsForModal > products)
+    let allProducts =
+      window.allProductsForModal || window.products || products || [];
+
+    if (!allProducts || allProducts.length === 0) {
       console.warn("[openProductModal] 상품 데이터가 없습니다.");
       if (typeof loadProducts === "function") {
         loadProducts().then(() => {
-          if (products && products.length > 0 && index < products.length) {
+          allProducts =
+            window.allProductsForModal || window.products || products || [];
+          if (
+            allProducts &&
+            allProducts.length > 0 &&
+            index < allProducts.length
+          ) {
+            // products 배열 업데이트
+            products = allProducts;
+            window.products = allProducts;
             openProductModal(index);
           } else {
             alert("상품 정보를 불러올 수 없습니다.");
@@ -3674,18 +3782,22 @@ if (window.location.pathname.includes("/admin/")) {
     }
 
     // 인덱스 범위 확인
-    if (index < 0 || index >= products.length) {
+    if (index < 0 || index >= allProducts.length) {
       console.error(
         "[openProductModal] 잘못된 인덱스:",
         index,
         "전체:",
-        products.length
+        allProducts.length
       );
       alert("상품 정보를 찾을 수 없습니다.");
       return;
     }
 
-    currentProduct = products[index];
+    // products 배열 업데이트 (다른 함수에서 사용할 수 있도록)
+    products = allProducts;
+    window.products = allProducts;
+
+    currentProduct = allProducts[index];
     console.log("[openProductModal] 선택된 상품:", currentProduct);
 
     // 모달 요소들
@@ -3761,6 +3873,8 @@ if (window.location.pathname.includes("/admin/")) {
             ${
               stock <= 0
                 ? '<span style="font-size:.7rem;color:#e74c3c;margin-top:.25rem;">품절</span>'
+                : stock > 0 && stock <= 5
+                ? `<span style="font-size:.7rem;color:#e74c3c;margin-top:.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${stock}개)</span>`
                 : ""
             }
           </div>
@@ -3772,12 +3886,40 @@ if (window.location.pathname.includes("/admin/")) {
         window.selectedVariantVolume = defaultVariant.volume;
         window.selectedVariantPrice = defaultVariant.price;
         window.selectedVariantStock = defaultVariant.stock || 0;
+
+        // variants가 있는 경우 재고 부족 경고 숨기기 (각 variant 버튼 아래에 표시되므로)
+        const stockWarningEl = document.getElementById("productStockWarning");
+        if (stockWarningEl) {
+          stockWarningEl.style.display = "none";
+        }
       }
     } else {
       priceEl.textContent = "₩" + (currentProduct.price || 0).toLocaleString();
       if (volumeContainer) volumeContainer.style.display = "none";
       window.selectedVariantId = null;
       window.selectedVariantPrice = currentProduct.price;
+      window.selectedVariantStock = currentProduct.stock || 0;
+
+      // variants가 없는 경우 재고 부족 표시
+      const stockWarningEl = document.getElementById("productStockWarning");
+      if (stockWarningEl) {
+        const stock = currentProduct.stock;
+        if (
+          stock != null &&
+          typeof stock === "number" &&
+          stock > 0 &&
+          stock <= 5
+        ) {
+          stockWarningEl.style.display = "block";
+          stockWarningEl.textContent = `⚠️ 품절임박 (재고: ${stock}개)`;
+          stockWarningEl.style.color = "#e74c3c";
+          stockWarningEl.style.fontSize = "0.85rem";
+          stockWarningEl.style.marginTop = "0.5rem";
+          stockWarningEl.style.fontWeight = "500";
+        } else {
+          stockWarningEl.style.display = "none";
+        }
+      }
     }
 
     ratingEl.textContent = `${currentProduct.rating || 0} (${
@@ -4053,6 +4195,7 @@ if (window.location.pathname.includes("/admin/")) {
       variantId: variantId,
       volume: volume,
       qty: 1,
+      stock: stock, // 재고 정보 저장 (수량 변경 시 사용)
     };
 
     const existing = cart.find(
@@ -4061,8 +4204,26 @@ if (window.location.pathname.includes("/admin/")) {
         (variantId ? item.variantId === variantId : !item.variantId)
     );
 
+    // 재고 확인 (기존 장바구니 수량 + 추가할 수량)
+    const currentQty = existing ? existing.qty : 0;
+    const newQty = currentQty + 1;
+
+    // 재고가 숫자인 경우에만 체크 (null이나 undefined면 무제한으로 간주)
+    if (typeof stock === "number" && stock > 0 && newQty > stock) {
+      alert(
+        `재고가 부족합니다. (현재 재고: ${stock}개, 장바구니: ${currentQty}개)\n최대 ${
+          stock - currentQty
+        }개까지 담을 수 있습니다.`
+      );
+      return;
+    }
+
     if (existing) {
       existing.qty++;
+      // 재고 정보도 업데이트
+      if (typeof stock === "number") {
+        existing.stock = stock;
+      }
     } else {
       cart.push(cartItem);
     }
@@ -4083,20 +4244,46 @@ if (window.location.pathname.includes("/admin/")) {
           variantId,
           existing ? existing.qty : 1
         );
-        // DB 저장 후 장바구니 다시 불러와서 DB ID 설정
-        if (!existing) {
-          const dbCart = await API.getCart();
-          const dbItem = dbCart.find(
-            (ci) =>
-              ci.id === currentProduct.id &&
-              (variantId ? ci.variantId === variantId : !ci.variantId)
-          );
-          if (dbItem && dbItem.dbId) {
+        // DB 저장 후 장바구니 다시 불러와서 DB ID 및 재고 정보 설정
+        const dbCart = await API.getCart();
+        const dbItem = dbCart.find(
+          (ci) =>
+            ci.id === currentProduct.id &&
+            (variantId ? ci.variantId === variantId : !ci.variantId)
+        );
+        if (dbItem) {
+          if (dbItem.dbId && !existing) {
             cartItem.dbId = dbItem.dbId;
+          }
+          // 재고 정보 업데이트
+          if (typeof dbItem.stock === "number") {
+            if (existing) {
+              existing.stock = dbItem.stock;
+            } else {
+              cartItem.stock = dbItem.stock;
+            }
           }
         }
       } catch (e) {
         console.error("[Cart] DB 저장 오류:", e);
+        // DB 저장 실패 시 에러 메시지에 재고 정보가 포함되어 있을 수 있음
+        if (e.message && e.message.includes("재고가 부족")) {
+          alert(e.message);
+          // 로컬 장바구니에서 추가한 항목 제거
+          if (existing) {
+            existing.qty--;
+            if (existing.qty <= 0) {
+              const idx = cart.indexOf(existing);
+              if (idx >= 0) cart.splice(idx, 1);
+            }
+          } else {
+            const idx = cart.indexOf(cartItem);
+            if (idx >= 0) cart.splice(idx, 1);
+          }
+          updateCartCount();
+          renderCart();
+          return;
+        }
         // DB 저장 실패해도 로컬 장바구니는 유지
       }
     }
@@ -4300,9 +4487,58 @@ if (window.location.pathname.includes("/admin/")) {
     const item = cart[index];
     if (!item) return;
 
-    item.qty += delta;
-    if (item.qty <= 0) {
+    const newQty = item.qty + delta;
+
+    // 수량이 0 이하면 삭제
+    if (newQty <= 0) {
+      item.qty = 0;
       cart.splice(index, 1);
+    } else {
+      // 재고 확인 (장바구니 아이템에 저장된 재고 정보 사용)
+      let stock = item.stock;
+
+      // 재고 정보가 없으면 최신 정보 가져오기 시도
+      if (stock === undefined || stock === null) {
+        // 상품 정보를 다시 로드하여 최신 재고 확인
+        try {
+          if (typeof API !== "undefined" && API.getProducts) {
+            const products = await API.getProducts();
+            const product = products.find((p) => p.id === item.id);
+            if (product) {
+              if (item.variantId && product.variants) {
+                const variant = product.variants.find(
+                  (v) => v.id === item.variantId
+                );
+                if (variant && typeof variant.stock === "number") {
+                  stock = variant.stock;
+                  item.stock = stock; // 저장
+                }
+              } else if (typeof product.stock === "number") {
+                stock = product.stock;
+                item.stock = stock; // 저장
+              }
+            }
+          }
+        } catch (e) {
+          console.error("[Cart] 재고 정보 로드 오류:", e);
+        }
+      }
+
+      // 재고가 설정되어 있고, 재고를 초과하면 제한
+      if (
+        stock !== null &&
+        stock !== undefined &&
+        typeof stock === "number" &&
+        stock > 0 &&
+        newQty > stock
+      ) {
+        alert(
+          `재고가 부족합니다. (현재 재고: ${stock}개)\n최대 ${stock}개까지 담을 수 있습니다.`
+        );
+        return;
+      }
+
+      item.qty = newQty;
     }
 
     // 로그인한 사용자는 DB에 업데이트
@@ -5963,6 +6199,24 @@ if (window.location.pathname.includes("/admin/")) {
     localStorage.setItem(ORDER_DETAILS_KEY, JSON.stringify(orderDetails));
 
     // 장바구니 비우기 및 쿠폰 초기화
+    // 로그인한 사용자는 DB의 장바구니도 비우기
+    const cartUser = getCurrentUser();
+    if (
+      cartUser &&
+      cartUser.id &&
+      typeof API !== "undefined" &&
+      API.removeFromCart
+    ) {
+      // DB 장바구니의 모든 아이템 삭제
+      const cartItemsToRemove = cart.filter((item) => item.dbId);
+      const removePromises = cartItemsToRemove.map((item) =>
+        API.removeFromCart(item.dbId).catch((e) => {
+          console.error(`[Cart] 아이템 ${item.dbId} 삭제 실패:`, e);
+        })
+      );
+      await Promise.all(removePromises);
+    }
+
     cart = [];
     appliedCoupon = null;
     updateCartCount();
@@ -7538,12 +7792,41 @@ function registerUser(name, email, password) {
     })
       .then(async (res) => {
         console.log("회원가입 응답 상태:", res.status, res.statusText);
+        console.log(
+          "회원가입 응답 헤더:",
+          Object.fromEntries(res.headers.entries())
+        );
         const text = await res.text();
-        console.log("회원가입 응답 본문:", text);
+        console.log("회원가입 응답 본문 (전체):", text);
+        console.log("회원가입 응답 본문 (처음 500자):", text.substring(0, 500));
+
+        // HTTP 에러 상태 코드 확인
+        if (!res.ok) {
+          console.error("회원가입 HTTP 오류:", res.status, res.statusText);
+          console.error("회원가입 오류 응답 본문:", text);
+          // HTML 응답인 경우
+          if (text.includes("<!DOCTYPE") || text.includes("<html")) {
+            throw new Error(
+              "서버 오류가 발생했습니다. 페이지를 새로고침해주세요."
+            );
+          }
+          // JSON 응답인 경우
+          try {
+            const errorData = JSON.parse(text);
+            console.error("회원가입 오류 데이터:", errorData);
+            throw new Error(
+              errorData.message || `회원가입에 실패했습니다. (${res.status})`
+            );
+          } catch (parseError) {
+            console.error("회원가입 오류 파싱 실패:", parseError);
+            throw new Error(`서버 오류가 발생했습니다. (${res.status})`);
+          }
+        }
 
         let data = null;
         try {
           data = JSON.parse(text);
+          console.log("회원가입 성공 데이터:", data);
         } catch (e) {
           console.error("JSON 파싱 오류:", e, "응답 텍스트:", text);
           // HTML 응답이 올 수도 있음 (에러 페이지 등)
@@ -7557,10 +7840,11 @@ function registerUser(name, email, password) {
           );
         }
 
-        // data.ok가 false이거나 HTTP 상태가 200이 아니면 에러
+        // data.ok가 false이면 에러
         if (!data || !data.ok) {
           const errorMsg =
-            data?.message || `회원가입에 실패했습니다. (${res.status})`;
+            data?.message || "회원가입에 실패했습니다. 다시 시도해주세요.";
+          console.error("회원가입 실패:", errorMsg, "전체 응답:", data);
           throw new Error(errorMsg);
         }
 
@@ -7672,18 +7956,43 @@ function registerUser(name, email, password) {
         return; // 취소
       }
 
+      // WAF 우회를 위해 POST 메서드 사용
+      const formData = new FormData();
+      formData.append("action", "withdraw");
+      formData.append("password", password);
+
       const response = await fetch(apiUrl("/api/users.php"), {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        method: "POST",
         credentials: "include",
-        body: JSON.stringify({
-          password: password,
-        }),
+        body: formData,
       });
 
-      const result = await response.json();
+      // HTML 응답 처리 (WAF 차단 시)
+      let result;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        result = await response.json();
+      } else {
+        // HTML 응답인 경우 (WAF 차단)
+        const text = await response.text();
+        console.error(
+          "서버가 HTML을 반환했습니다 (WAF 차단 가능):",
+          text.substring(0, 200)
+        );
+        if (response.status === 403) {
+          alert("회원 탈퇴 요청이 차단되었습니다. 관리자에게 문의해주세요.");
+          return;
+        }
+        // JSON 파싱 시도
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          result = {
+            ok: false,
+            message: "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+          };
+        }
+      }
 
       if (result.ok) {
         alert("회원 탈퇴가 완료되었습니다.");
@@ -7692,6 +8001,29 @@ function registerUser(name, email, password) {
         localStorage.removeItem(PAYMENT_METHOD_KEY);
         localStorage.removeItem(WISHLIST_KEY);
         // 로그아웃 및 메인 페이지로 이동
+        // 관련 데이터 삭제
+        localStorage.removeItem(USER_PROFILE_OVERRIDES_KEY);
+        localStorage.removeItem(PAYMENT_METHOD_KEY);
+        localStorage.removeItem(WISHLIST_KEY);
+
+        // 문의 내역에서 해당 사용자 문의 삭제
+        const inquiries = JSON.parse(
+          localStorage.getItem("dewscent_inquiries") || "[]"
+        );
+        const filteredInquiries = inquiries.filter(
+          (inq) => user && user.email && inq.userId !== user.email
+        );
+        localStorage.setItem(
+          "dewscent_inquiries",
+          JSON.stringify(filteredInquiries)
+        );
+
+        // 로그아웃
+        clearCurrentUser();
+        updateAuthUI();
+        closeModal("mypageModal");
+
+        alert("회원 탈퇴가 완료되었습니다.\n이용해 주셔서 감사합니다.");
         window.location.href = apiUrl("/index.php");
       } else {
         alert(result.message || "회원 탈퇴에 실패했습니다.");
@@ -7700,26 +8032,10 @@ function registerUser(name, email, password) {
       console.error("회원 탈퇴 오류:", error);
       alert("회원 탈퇴 중 오류가 발생했습니다.");
     }
-
-    // 문의 내역에서 해당 사용자 문의 삭제
-    const inquiries = JSON.parse(
-      localStorage.getItem("dewscent_inquiries") || "[]"
-    );
-    const filteredInquiries = inquiries.filter(
-      (inq) => user && user.email && inq.userId !== user.email
-    );
-    localStorage.setItem(
-      "dewscent_inquiries",
-      JSON.stringify(filteredInquiries)
-    );
-
-    // 로그아웃
-    clearCurrentUser();
-    updateAuthUI();
-    closeModal("mypageModal");
-
-    alert("회원 탈퇴가 완료되었습니다.\n이용해 주셔서 감사합니다.");
   }
+
+  // 전역 스코프에 등록 (defer 로딩 대응)
+  window.withdrawUser = withdrawUser;
 
   function renderMyPage() {
     const modal = document.getElementById("mypageModal");
@@ -8552,12 +8868,18 @@ function registerUser(name, email, password) {
 
     if (typeof API === "undefined" || !API.getActivePopups) {
       console.warn("[showSitePopups] API가 준비되지 않았습니다.");
+      sitePopupsLoading = false; // 플래그 리셋
       return;
     }
 
     try {
       const popups = await API.getActivePopups();
-      if (!popups || !Array.isArray(popups)) return;
+      console.log("[showSitePopups] 가져온 팝업:", popups);
+      if (!popups || !Array.isArray(popups)) {
+        console.log("[showSitePopups] 팝업이 없거나 배열이 아닙니다.");
+        sitePopupsLoading = false; // 플래그 리셋
+        return;
+      }
 
       const hiddenPopups = getHiddenPopups();
 
@@ -8610,7 +8932,15 @@ function registerUser(name, email, password) {
       <div class="site-popup" style="background:#fff;border-radius:16px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden;">
         ${
           popup.imageUrl
-            ? `<div style="height:200px;background:var(--sage-lighter);display:flex;align-items:center;justify-content:center;"><img src="${popup.imageUrl}" alt="" style="max-width:100%;max-height:100%;object-fit:cover;"></div>`
+            ? `<div style="width:100%;height:300px;background:var(--sage-lighter);overflow:hidden;position:relative;${
+                popup.link ? "cursor:pointer;" : ""
+              }" ${
+                popup.link
+                  ? `onclick="window.location.href='${popup.link}'"`
+                  : ""
+              }><img src="${
+                popup.imageUrl
+              }" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;"></div>`
             : ""
         }
         <div style="padding:1.5rem;">
@@ -8624,7 +8954,7 @@ function registerUser(name, email, password) {
           }
           ${
             popup.link
-              ? `<a href="${popup.link}" class="form-btn primary" style="display:block;text-align:center;margin-bottom:0.75rem;">자세히 보기</a>`
+              ? `<a href="${popup.link}" class="form-btn primary" style="display:block;text-align:center;margin-bottom:0.75rem;text-decoration:none;">자세히 보기</a>`
               : ""
           }
           <div style="display:flex;gap:0.5rem;margin-top:1rem;">

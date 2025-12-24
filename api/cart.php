@@ -31,7 +31,8 @@ try {
                     ci.variant_id,
                     pv.volume,
                     COALESCE(pv.price, p.price) as price,
-                    ci.quantity as qty
+                    ci.quantity as qty,
+                    COALESCE(pv.stock, p.stock) as stock
                 FROM cart_items ci
                 INNER JOIN products p ON ci.product_id = p.id
                 LEFT JOIN product_variants pv ON ci.variant_id = pv.id
@@ -78,9 +79,42 @@ try {
                 WHERE user_id = ? AND product_id = ? AND (variant_id = ? OR (variant_id IS NULL AND ? IS NULL))
             ", [$userId, $productId, $variantId, $variantId]);
             
+            // 재고 확인
+            $currentQty = $existing ? (int)$existing['quantity'] : 0;
+            $newQuantity = $currentQty + $quantity;
+            
+            if ($variantId) {
+                // variant 재고 확인
+                $variant = db()->fetchOne("SELECT stock FROM product_variants WHERE id = ?", [$variantId]);
+                if ($variant && isset($variant['stock']) && $variant['stock'] !== null) {
+                    $stock = (int)$variant['stock'];
+                    if ($stock > 0 && $newQuantity > $stock) {
+                        http_response_code(400);
+                        echo json_encode([
+                            'ok' => false, 
+                            'message' => "재고가 부족합니다. (현재 재고: {$stock}개, 장바구니: {$currentQty}개)"
+                        ], JSON_UNESCAPED_UNICODE);
+                        exit;
+                    }
+                }
+            } else {
+                // 상품 재고 확인
+                $product = db()->fetchOne("SELECT stock FROM products WHERE id = ?", [$productId]);
+                if ($product && isset($product['stock']) && $product['stock'] !== null) {
+                    $stock = (int)$product['stock'];
+                    if ($stock > 0 && $newQuantity > $stock) {
+                        http_response_code(400);
+                        echo json_encode([
+                            'ok' => false, 
+                            'message' => "재고가 부족합니다. (현재 재고: {$stock}개, 장바구니: {$currentQty}개)"
+                        ], JSON_UNESCAPED_UNICODE);
+                        exit;
+                    }
+                }
+            }
+            
             if ($existing) {
                 // 기존 아이템이 있으면 수량 증가
-                $newQuantity = $existing['quantity'] + $quantity;
                 db()->execute("
                     UPDATE cart_items 
                     SET quantity = ?, updated_at = NOW() 
@@ -115,6 +149,50 @@ try {
                 // 수량이 0 이하면 삭제
                 db()->execute("DELETE FROM cart_items WHERE id = ? AND user_id = ?", [$cartItemId, $userId]);
             } else {
+                // 장바구니 아이템 정보 가져오기
+                $cartItem = db()->fetchOne("
+                    SELECT ci.product_id, ci.variant_id 
+                    FROM cart_items ci 
+                    WHERE ci.id = ? AND ci.user_id = ?
+                ", [$cartItemId, $userId]);
+                
+                if (!$cartItem) {
+                    http_response_code(404);
+                    echo json_encode(['ok' => false, 'message' => '장바구니 아이템을 찾을 수 없습니다.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                
+                // 재고 확인
+                if ($cartItem['variant_id']) {
+                    // variant 재고 확인
+                    $variant = db()->fetchOne("SELECT stock FROM product_variants WHERE id = ?", [$cartItem['variant_id']]);
+                    if ($variant && isset($variant['stock']) && $variant['stock'] !== null) {
+                        $stock = (int)$variant['stock'];
+                        if ($stock > 0 && $quantity > $stock) {
+                            http_response_code(400);
+                            echo json_encode([
+                                'ok' => false, 
+                                'message' => "재고가 부족합니다. (현재 재고: {$stock}개)"
+                            ], JSON_UNESCAPED_UNICODE);
+                            exit;
+                        }
+                    }
+                } else {
+                    // 상품 재고 확인
+                    $product = db()->fetchOne("SELECT stock FROM products WHERE id = ?", [$cartItem['product_id']]);
+                    if ($product && isset($product['stock']) && $product['stock'] !== null) {
+                        $stock = (int)$product['stock'];
+                        if ($stock > 0 && $quantity > $stock) {
+                            http_response_code(400);
+                            echo json_encode([
+                                'ok' => false, 
+                                'message' => "재고가 부족합니다. (현재 재고: {$stock}개)"
+                            ], JSON_UNESCAPED_UNICODE);
+                            exit;
+                        }
+                    }
+                }
+                
                 // 수량 업데이트
                 $affected = db()->execute("
                     UPDATE cart_items 

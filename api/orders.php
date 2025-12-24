@@ -40,10 +40,10 @@ try {
     error_log('[Orders API] Table creation error: ' . $e->getMessage());
 }
 
-// 공통 함수: 관리자 여부 확인
+// 공통 함수: 관리자 여부 확인 (레벨 1 이상)
 function is_admin_user() {
-    return (!empty($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
-           !empty($_SESSION['admin_logged_in']);
+    require_once __DIR__ . '/../admin/guard.php';
+    return is_admin();
 }
 
 // 공통 함수: 주문 상태 매핑 (영어 → 한국어)
@@ -592,16 +592,21 @@ switch ($method) {
             
             return [
                 'id' => $row['order_number'] ?: (string) $row['id'],
+                'orderNumber' => $row['order_number'] ?: (string) $row['id'],
                 'total' => (int) ($row['total_price'] ?? 0),
+                'totalAmount' => (int) ($row['total_price'] ?? 0),
                 'status' => map_order_status($row['status'] ?? ''),
                 'orderedAt' => substr($row['created_at'] ?? '', 0, 10),
                 'createdAt' => $row['created_at'] ?? '',
+                'created_at' => $row['created_at'] ?? '',
                 'customer' => $row['user_name'] ?? $row['shipping_name'] ?? '비회원',
                 'customer_name' => $row['user_name'] ?? $row['shipping_name'] ?? '',
                 'customer_phone' => $row['shipping_phone'] ?? '',
                 'customer_address' => $row['shipping_address'] ?? '',
                 'email' => $row['user_email'] ?? $row['guest_email'] ?? null,
                 'is_guest' => empty($row['user_id']),
+                'user_id' => $row['user_id'] ?? null, // user_id 추가
+                'userId' => $row['user_id'] ?? null, // userId도 추가 (호환성)
                 'cancelRequested' => (bool) ($row['cancel_requested'] ?? 0),
                 'cancelReason' => $row['cancel_reason'] ?? null,
                 'items' => array_map(function ($item) {
@@ -994,10 +999,9 @@ switch ($method) {
         break;
 
     case 'PUT':
-        // 주문 상태 변경 (관리자만)
-        if (!$isAdmin) {
-            http_response_code(403);
-            echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+        // 주문 상태 변경 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
             exit;
         }
 
@@ -1169,10 +1173,9 @@ switch ($method) {
                     break;
 
                 case 'confirm_payment':
-                    // 관리자가 결제 확인 (결제대기 → 결제완료)
-                    if (!$isAdmin) {
-                        http_response_code(403);
-                        echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+                    // 관리자가 결제 확인 (결제대기 → 결제완료) - 레벨 2 이상 필요
+                    require_once __DIR__ . '/../admin/guard.php';
+                    if (!ensure_admin_level_api(2)) {
                         exit;
                     }
 
@@ -1191,10 +1194,9 @@ switch ($method) {
                     break;
 
                 case 'approve_cancel':
-                    // 관리자가 취소 승인
-                    if (!$isAdmin) {
-                        http_response_code(403);
-                        echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+                    // 관리자가 취소 승인 - 레벨 2 이상 필요
+                    require_once __DIR__ . '/../admin/guard.php';
+                    if (!ensure_admin_level_api(2)) {
                         exit;
                     }
 
@@ -1225,10 +1227,9 @@ switch ($method) {
                     break;
 
                 case 'reject_cancel':
-                    // 관리자가 취소 거부
-                    if (!$isAdmin) {
-                        http_response_code(403);
-                        echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
+                    // 관리자가 취소 거부 - 레벨 2 이상 필요
+                    require_once __DIR__ . '/../admin/guard.php';
+                    if (!ensure_admin_level_api(2)) {
                         exit;
                     }
 

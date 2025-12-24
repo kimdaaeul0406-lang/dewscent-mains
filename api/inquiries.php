@@ -134,8 +134,9 @@ switch ($method) {
         break;
 
     case 'PUT':
-        // 관리자 답변 등록/수정
-        if (!ensure_admin_api()) {
+        // 관리자 답변 등록/수정 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
             exit;
         }
 

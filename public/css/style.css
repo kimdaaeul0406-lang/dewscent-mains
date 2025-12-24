@@ -320,7 +320,7 @@ main.visible {
    SEARCH + HAMBURGER
 ============================================================ */
 .search-section {
-  padding: 4rem 3rem 0 3rem;
+  padding: 4rem 3rem 15px 3rem;
   margin-bottom: 0;
   background: var(--white);
   display: flex;
@@ -500,12 +500,12 @@ main.visible {
 .emotion-card.calm:hover {
   border-color: var(--sage);
 }
-/* 따뜻 - 노랑/주황 */
+/* 따뜻 - 따뜻한 귤색/주황색 */
 .emotion-card.warm .emotion-visual {
-  background: linear-gradient(135deg, #FFD54F, #FFB74D);
+  background: linear-gradient(135deg, #ffcc80, #ff8c00);
 }
 .emotion-card.warm:hover {
-  border-color: #FFB74D;
+  border-color: #ff8c00;
 }
 /* 집중 - 아이보리/골드 */
 .emotion-card.focus .emotion-visual {
@@ -686,22 +686,22 @@ main.visible {
     0 8px 16px rgba(127, 143, 115, 0.08);
 }
 .product-image {
-	position: relative;
-	width: 100%;
-	aspect-ratio: 4/5;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: linear-gradient(180deg, var(--sage-lighter), var(--sage-light));
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--sage-lighter), var(--sage-light));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .product-image img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 /* 인라인 스타일의 background-image가 우선 적용되도록 */
 .product-image[style*="background-image"],
@@ -1652,12 +1652,12 @@ footer {
   line-height: 1.8;
 }
 .recommended-products {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   margin-bottom: 2rem;
 }
 .recommended-item {
-  flex: 1;
   background: var(--cream);
   border-radius: 12px;
   padding: 1rem;
@@ -2093,6 +2093,27 @@ body.cart-page .best-header::after {
 /* ============================================================
    RESPONSIVE
 ============================================================ */
+
+/* 모바일에서 전체적으로 크기 조정 (루트 폰트 크기 조정) */
+/* 이 방법은 rem 기반의 모든 요소를 자동으로 스케일링합니다 */
+@media (max-width: 768px) {
+  html {
+    font-size: 14px; /* 기본 16px에서 14px로 축소 (약 87.5%) */
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 13px; /* 더 작은 화면에서는 13px (약 81.25%) */
+  }
+}
+
+@media (max-width: 380px) {
+  html {
+    font-size: 12px; /* 아주 작은 화면에서는 12px (75%) */
+  }
+}
+
 @media (max-width: 1024px) {
   .products-grid {
     grid-template-columns: repeat(3, 1fr);

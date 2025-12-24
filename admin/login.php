@@ -29,10 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error = '이메일과 비밀번호를 입력해주세요.';
 	} else {
 		try {
-			// DB에서 관리자 계정 조회 (is_admin = 1)
+			// DB에서 관리자 계정 조회 (is_admin >= 1, 레벨 1 이상)
 			// 이메일 또는 이름으로 로그인 가능
 			$user = db()->fetchOne(
-				"SELECT * FROM users WHERE (email = ? OR name = ?) AND is_admin = 1",
+				"SELECT * FROM users WHERE (email = ? OR name = ?) AND is_admin >= 1",
 				[$email, $email]
 			);
 
@@ -53,8 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 				// 로그인 성공 - DB 값을 그대로 세션에 매핑 (필수)
 				$_SESSION['user_id'] = (int)$user['id'];  // DB의 id
-				$_SESSION['role'] = !empty($user['is_admin']) ? 'admin' : 'user';  // DB의 is_admin을 기반으로 role 설정
-				$_SESSION['is_admin'] = !empty($user['is_admin']) ? 1 : 0;  // DB의 is_admin 값 그대로
+				$adminLevel = isset($user['is_admin']) ? (int)$user['is_admin'] : 0;
+				$_SESSION['role'] = $adminLevel >= 1 ? 'admin' : 'user';  // 레벨 1 이상이면 admin
+				$_SESSION['is_admin'] = $adminLevel;  // DB의 is_admin 값 그대로 (레벨)
 				
 				// 호환성을 위한 추가 세션키
 				$_SESSION['admin_logged_in'] = true;

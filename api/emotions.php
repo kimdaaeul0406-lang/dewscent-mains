@@ -26,6 +26,12 @@ switch ($method) {
         
     case 'POST':
     case 'PUT':
+        // 관리자 권한 체크 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
+            exit;
+        }
+        
         $data = json_decode(file_get_contents('php://input'), true);
         try {
             if ($method === 'POST') {
@@ -60,6 +66,12 @@ switch ($method) {
         break;
         
     case 'DELETE':
+        // 관리자 권한 체크 (레벨 2 이상 필요)
+        require_once __DIR__ . '/../admin/guard.php';
+        if (!ensure_admin_level_api(2)) {
+            exit;
+        }
+        
         $id = $_GET['id'] ?? 0;
         try {
             db()->execute("DELETE FROM emotions WHERE id = ?", [$id]);

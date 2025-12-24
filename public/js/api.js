@@ -559,7 +559,8 @@
       await delay(200);
       return mock.users;
     }
-    return await getJSON("/admin/users.php");
+    // /api/admin/users.php 경로로 호출
+    return await getJSON("/api/admin/users.php");
   }
 
   // ========== 문의 API ==========

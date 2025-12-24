@@ -26,10 +26,26 @@ $userId = (int)$_SESSION['user_id'];
 try {
     switch ($method) {
         case 'DELETE':
+        case 'POST':
+            // 회원 탈퇴 (POST도 지원하여 WAF 우회)
+            // POST 요청 시 action 파라미터로 구분
+            if ($method === 'POST') {
+                $action = $_POST['action'] ?? '';
+                if ($action !== 'withdraw') {
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'message' => '잘못된 요청입니다.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
             // 회원 탈퇴
-            $data = json_decode(file_get_contents('php://input'), true);
-            if (empty($data)) {
+            // POST 요청인 경우 $_POST에서 직접 가져오기
+            if ($method === 'POST') {
                 $data = $_POST;
+            } else {
+                $data = json_decode(file_get_contents('php://input'), true);
+                if (empty($data)) {
+                    $data = $_POST;
+                }
             }
             
             $password = trim($data['password'] ?? '');

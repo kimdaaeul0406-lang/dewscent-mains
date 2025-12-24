@@ -91,12 +91,15 @@ $basePrefix = '../';
     display: block;
 }
 .order-result.error {
-    background: var(--sage-bg);
-    border: 1px solid var(--sage-lighter);
-    border-left: 4px solid var(--sage);
+    background: var(--white);
+    border: 1px solid var(--border);
 }
 .order-result.error .order-result-title {
-    color: var(--sage);
+    color: var(--mid);
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0;
+    border-bottom: none;
 }
 .order-result-title {
     font-family: 'Cormorant Garamond', serif;

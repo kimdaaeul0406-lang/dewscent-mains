@@ -32,19 +32,10 @@ try {
     error_log('[Admin Users API] Table creation error: ' . $e->getMessage());
 }
 
-// 관리자 권한 체크 (두 가지 방식 모두 지원)
-$isAdmin = (!empty($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
-           !empty($_SESSION['admin_logged_in']);
+// 관리자 권한 체크 (레벨 3만 접근 가능)
+require_once __DIR__ . '/../../admin/guard.php';
 
-error_log('[Admin Users API] isAdmin check: ' . ($isAdmin ? 'true' : 'false'));
-error_log('[Admin Users API] role: ' . ($_SESSION['role'] ?? 'not set'));
-error_log('[Admin Users API] admin_logged_in: ' . (isset($_SESSION['admin_logged_in']) ? ($_SESSION['admin_logged_in'] ? 'true' : 'false') : 'not set'));
-
-if (!$isAdmin) {
-    http_response_code(401);
-    $debugMsg = defined('APP_DEBUG') && APP_DEBUG ? ' (role: ' . ($_SESSION['role'] ?? 'null') . ', admin_logged_in: ' . (isset($_SESSION['admin_logged_in']) ? 'true' : 'false') . ')' : '';
-    error_log('[Admin Users API] Access denied - not admin');
-    echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.' . $debugMsg], JSON_UNESCAPED_UNICODE);
+if (!ensure_admin_level_api(3)) {
     exit;
 }
 
@@ -82,6 +73,76 @@ switch ($method) {
             http_response_code(500);
             $errorMsg = '회원 목록 조회 중 오류가 발생했습니다.';
             error_log('[Admin Users API] Error: ' . $e->getMessage());
+            error_log('[Admin Users API] Stack trace: ' . $e->getTraceAsString());
+            if (defined('APP_DEBUG') && APP_DEBUG) {
+                $errorMsg .= ' ' . $e->getMessage();
+            }
+            echo json_encode(['ok' => false, 'message' => $errorMsg], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case 'DELETE':
+        // 회원 강제 삭제 (관리자만 가능)
+        $userId = (int)($_GET['id'] ?? 0);
+        
+        if (!$userId) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'message' => '회원 ID가 필요합니다.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        try {
+            // 삭제할 회원 정보 확인
+            $user = db()->fetchOne(
+                "SELECT id, email, name, is_admin FROM users WHERE id = ?",
+                [$userId]
+            );
+
+            if (!$user) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'message' => '회원을 찾을 수 없습니다.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            // 관리자는 삭제 불가
+            if (!empty($user['is_admin'])) {
+                http_response_code(403);
+                echo json_encode(['ok' => false, 'message' => '관리자 계정은 삭제할 수 없습니다.'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            // 트랜잭션 시작
+            $conn = db()->getConnection();
+            $conn->beginTransaction();
+
+            try {
+                // 사용자 관련 데이터 삭제 (외래키 CASCADE로 자동 삭제됨)
+                // - reviews (CASCADE)
+                // - inquiries (CASCADE)
+                // - user_coupons (CASCADE)
+                // - coupon_usages (CASCADE)
+                // - cart_items (CASCADE)
+                // - orders는 SET NULL이므로 user_id만 NULL로 변경
+
+                // 사용자 삭제
+                db()->execute("DELETE FROM users WHERE id = ?", [$userId]);
+
+                $conn->commit();
+
+                error_log('[Admin Users API] 회원 삭제 완료: ID=' . $userId);
+                echo json_encode([
+                    'ok' => true,
+                    'message' => '회원이 삭제되었습니다.'
+                ], JSON_UNESCAPED_UNICODE);
+
+            } catch (Exception $e) {
+                $conn->rollBack();
+                throw $e;
+            }
+        } catch (Exception $e) {
+            http_response_code(500);
+            $errorMsg = '회원 삭제 중 오류가 발생했습니다.';
+            error_log('[Admin Users API] Delete error: ' . $e->getMessage());
             error_log('[Admin Users API] Stack trace: ' . $e->getTraceAsString());
             if (defined('APP_DEBUG') && APP_DEBUG) {
                 $errorMsg .= ' ' . $e->getMessage();

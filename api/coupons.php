@@ -405,11 +405,9 @@ try {
                 }
                 
             } elseif ($action === 'save') {
-                // 관리자: 쿠폰 생성/수정
-                if (!isAdmin()) {
-                    error_log('[Coupons API] 관리자 권한 없음: admin_logged_in=' . (isset($_SESSION['admin_logged_in']) ? '1' : '0') . ', role=' . ($_SESSION['role'] ?? '없음'));
-                    http_response_code(403);
-                    echo json_encode(['success' => false, 'message' => '관리자 권한이 필요합니다.']);
+                // 관리자: 쿠폰 생성/수정 (레벨 2 이상 필요)
+                require_once __DIR__ . '/../admin/guard.php';
+                if (!ensure_admin_level_api(2)) {
                     exit;
                 }
                 
@@ -482,10 +480,9 @@ try {
                 }
                 
             } elseif ($action === 'delete') {
-                // 관리자: 쿠폰 삭제
-                if (!isAdmin()) {
-                    http_response_code(403);
-                    echo json_encode(['success' => false, 'message' => '관리자 권한이 필요합니다.']);
+                // 관리자: 쿠폰 삭제 (레벨 2 이상 필요)
+                require_once __DIR__ . '/../admin/guard.php';
+                if (!ensure_admin_level_api(2)) {
                     exit;
                 }
                 
