@@ -456,6 +456,37 @@ if (window.location.pathname.includes("/admin/")) {
 
   let cart = [];
 
+  // 로그인한 사용자의 장바구니 복원
+  async function loadCartFromDB() {
+    try {
+      const currentUser = JSON.parse(
+        localStorage.getItem("ds_current_user") || "null"
+      );
+      if (!currentUser || !currentUser.id) {
+        // 로그인하지 않은 경우
+        return;
+      }
+
+      if (typeof API !== "undefined" && API.getCart) {
+        const dbCart = await API.getCart();
+        if (Array.isArray(dbCart) && dbCart.length > 0) {
+          cart = dbCart;
+          updateCartCount();
+          console.log("[Cart] DB에서 장바구니 복원:", cart.length, "개");
+        }
+      }
+    } catch (e) {
+      console.error("[Cart] 장바구니 복원 오류:", e);
+    }
+  }
+
+  // 페이지 로드 시 장바구니 복원
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCartFromDB);
+  } else {
+    loadCartFromDB();
+  }
+
   // 토스페이먼츠 결제위젯 인스턴스
   let paymentWidgets = null;
   let paymentWidgetInitialized = false;
@@ -675,14 +706,12 @@ if (window.location.pathname.includes("/admin/")) {
     }
 
     // 사이트 팝업 표시 (인트로가 끝나면 즉시 표시 - 향기 테스트보다 먼저)
-    // requestAnimationFrame을 사용하여 인트로 애니메이션이 완전히 끝난 후 표시
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (typeof showSitePopups === "function") {
-          showSitePopups();
-        }
-      });
-    });
+    // 약간의 지연을 두어 인트로 애니메이션이 완전히 끝난 후 표시
+    setTimeout(() => {
+      if (typeof showSitePopups === "function") {
+        showSitePopups();
+      }
+    }, 100);
 
     // 웰컴 팝업 표시 (일주일간 안보기 확인) - 팝업 이후에 표시
     setTimeout(() => {
@@ -1096,8 +1125,8 @@ if (window.location.pathname.includes("/admin/")) {
   function getEmotionColor(emotionKey) {
     const colorMap = {
       calm: "#a8d5ba", // 차분해지고 싶은 날 - 초록색
-      warm: "#f5c2c7", // 따뜻함이 필요한 순간 - 핑크색
-      cozy: "#f5c2c7", // 따뜻함 (cozy)
+      warm: "#FFB74D", // 따뜻함이 필요한 순간 - 노랑/주황색 (#FFB74D: 밝은 오렌지)
+      cozy: "#FFB74D", // 따뜻함 (cozy) - 노랑/주황색
       fresh: "#a8d5e2", // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
       romantic: "#f5d5e2", // 설레는 마음을 담아 - 연한 핑크색
       happy: "#f5e2a8", // 행복한 기분 - 밝은 노란색
@@ -3142,6 +3171,9 @@ if (window.location.pathname.includes("/admin/")) {
 
     modal.classList.remove("active");
     document.body.style.overflow = "";
+
+    // 향기 테스트 모달이 닫힐 때 팝업을 다시 표시하지 않음 (이미 표시되었을 수 있으므로)
+    // 팝업은 인트로 종료 시 한 번만 표시됨
   }
 
   function closePopup() {
@@ -3969,7 +4001,7 @@ if (window.location.pathname.includes("/admin/")) {
   // ───────────────────────────
   // 8. 장바구니 / 결제 로직
   // ───────────────────────────
-  function addToCart() {
+  async function addToCart() {
     if (!currentProduct) return;
 
     // variants가 있는 경우 선택된 variant 확인
@@ -4035,6 +4067,40 @@ if (window.location.pathname.includes("/admin/")) {
       cart.push(cartItem);
     }
 
+    // 로그인한 사용자는 DB에 저장
+    const currentUser = JSON.parse(
+      localStorage.getItem("ds_current_user") || "null"
+    );
+    if (
+      currentUser &&
+      currentUser.id &&
+      typeof API !== "undefined" &&
+      API.addToCart
+    ) {
+      try {
+        await API.addToCart(
+          currentProduct.id,
+          variantId,
+          existing ? existing.qty : 1
+        );
+        // DB 저장 후 장바구니 다시 불러와서 DB ID 설정
+        if (!existing) {
+          const dbCart = await API.getCart();
+          const dbItem = dbCart.find(
+            (ci) =>
+              ci.id === currentProduct.id &&
+              (variantId ? ci.variantId === variantId : !ci.variantId)
+          );
+          if (dbItem && dbItem.dbId) {
+            cartItem.dbId = dbItem.dbId;
+          }
+        }
+      } catch (e) {
+        console.error("[Cart] DB 저장 오류:", e);
+        // DB 저장 실패해도 로컬 장바구니는 유지
+      }
+    }
+
     updateCartCount();
     closeModal("productModal");
     renderCart();
@@ -4044,6 +4110,9 @@ if (window.location.pathname.includes("/admin/")) {
         "이(가) 장바구니에 담겼습니다!"
     );
   }
+
+  // 전역 등록 (defer 로딩 대비)
+  window.addToCart = addToCart;
 
   function buyNow() {
     // variant 정보 가져오기
@@ -4227,20 +4296,100 @@ if (window.location.pathname.includes("/admin/")) {
     openModal("cartModal");
   }
 
-  function changeQty(index, delta) {
-    cart[index].qty += delta;
-    if (cart[index].qty <= 0) {
+  async function changeQty(index, delta) {
+    const item = cart[index];
+    if (!item) return;
+
+    item.qty += delta;
+    if (item.qty <= 0) {
       cart.splice(index, 1);
     }
+
+    // 로그인한 사용자는 DB에 업데이트
+    const currentUser = JSON.parse(
+      localStorage.getItem("ds_current_user") || "null"
+    );
+    if (
+      currentUser &&
+      currentUser.id &&
+      typeof API !== "undefined" &&
+      API.updateCartItem
+    ) {
+      try {
+        // cartItem에 DB ID가 있으면 사용
+        if (item.dbId) {
+          await API.updateCartItem(item.dbId, item.qty);
+        } else {
+          // DB에서 장바구니 다시 불러와서 ID 찾기
+          const dbCart = await API.getCart();
+          const dbItem = dbCart.find(
+            (ci) =>
+              ci.id === item.id &&
+              (item.variantId ? ci.variantId === item.variantId : !ci.variantId)
+          );
+          if (dbItem && dbItem.dbId) {
+            await API.updateCartItem(dbItem.dbId, item.qty);
+            // cartItem에 DB ID 저장
+            item.dbId = dbItem.dbId;
+          }
+        }
+      } catch (e) {
+        console.error("[Cart] DB 업데이트 오류:", e);
+        // DB 업데이트 실패해도 로컬 장바구니는 유지
+      }
+    }
+
     updateCartCount();
     renderCart();
   }
 
-  function removeFromCart(index) {
+  // 전역 등록 (defer 로딩 대비)
+  window.changeQty = changeQty;
+
+  async function removeFromCart(index) {
+    const item = cart[index];
+    if (!item) return;
+
     cart.splice(index, 1);
+
+    // 로그인한 사용자는 DB에서 삭제
+    const currentUser = JSON.parse(
+      localStorage.getItem("ds_current_user") || "null"
+    );
+    if (
+      currentUser &&
+      currentUser.id &&
+      typeof API !== "undefined" &&
+      API.removeFromCart
+    ) {
+      try {
+        // cartItem에 DB ID가 있으면 사용
+        if (item.dbId) {
+          await API.removeFromCart(item.dbId);
+        } else {
+          // DB에서 장바구니 다시 불러와서 ID 찾기
+          const dbCart = await API.getCart();
+          const dbItem = dbCart.find(
+            (ci) =>
+              ci.id === item.id &&
+              (item.variantId ? ci.variantId === item.variantId : !ci.variantId)
+          );
+          if (dbItem && dbItem.dbId) {
+            await API.removeFromCart(dbItem.dbId);
+          }
+        }
+      } catch (e) {
+        console.error("[Cart] DB 삭제 오류:", e);
+        // DB 삭제 실패해도 로컬 장바구니는 유지
+      }
+    }
+
     updateCartCount();
     renderCart();
   }
+
+  // 전역 등록 (defer 로딩 대비)
+  window.removeFromCart = removeFromCart;
 
   // 쿠폰 적용
   let appliedCoupon = null;
@@ -8369,7 +8518,38 @@ function registerUser(name, email, password) {
     localStorage.setItem(POPUP_HIDE_KEY, JSON.stringify(hidden));
   }
 
+  // 팝업이 이미 표시되었는지 확인하는 플래그
+  let sitePopupsShown = false;
+  let sitePopupsLoading = false; // 실행 중인지 확인하는 플래그
+
   async function showSitePopups() {
+    // 이미 표시된 경우 중복 표시 방지
+    if (sitePopupsShown) {
+      console.log(
+        "[showSitePopups] 이미 표시된 팝업이 있어서 중복 표시를 방지합니다."
+      );
+      return;
+    }
+
+    // 실행 중인 경우 중복 실행 방지
+    if (sitePopupsLoading) {
+      console.log(
+        "[showSitePopups] 이미 실행 중이어서 중복 실행을 방지합니다."
+      );
+      return;
+    }
+
+    // 팝업 컨테이너가 이미 있으면 중복 표시 방지
+    if (document.getElementById("sitePopupContainer")) {
+      console.log(
+        "[showSitePopups] 팝업 컨테이너가 이미 존재하여 중복 표시를 방지합니다."
+      );
+      return;
+    }
+
+    // 실행 중 플래그 설정
+    sitePopupsLoading = true;
+
     if (typeof API === "undefined" || !API.getActivePopups) {
       console.warn("[showSitePopups] API가 준비되지 않았습니다.");
       return;
@@ -8381,12 +8561,29 @@ function registerUser(name, email, password) {
 
       const hiddenPopups = getHiddenPopups();
 
-      // 숨긴 팝업 제외
+      // 숨긴 팝업 제외 및 중복 제거 (같은 ID가 여러 개 있을 수 있음)
+      const seenIds = new Set();
       const visiblePopups = popups
-        .filter((p) => p && p.id && !hiddenPopups[p.id])
-        .slice(0, 5); // 최대 5개
+        .filter((p) => {
+          if (!p || !p.id || hiddenPopups[p.id]) return false;
+          // 중복 ID 제거
+          if (seenIds.has(p.id)) {
+            console.log("[showSitePopups] 중복 팝업 ID 필터링:", p.id);
+            return false;
+          }
+          seenIds.add(p.id);
+          return true;
+        })
+        .slice(0, 1); // 하나만 표시
 
-      if (visiblePopups.length === 0) return;
+      if (visiblePopups.length === 0) {
+        sitePopupsLoading = false; // 실행 중 플래그 해제
+        return;
+      }
+
+      // 팝업 표시 플래그 설정
+      sitePopupsShown = true;
+      sitePopupsLoading = false; // 실행 완료
 
       // 팝업 컨테이너 생성
       let container = document.getElementById("sitePopupContainer");
@@ -8398,12 +8595,13 @@ function registerUser(name, email, password) {
         document.body.appendChild(container);
       }
 
-      // 첫 번째 팝업만 표시 (여러 개면 순차적으로)
+      // 첫 번째 팝업만 표시
       let currentPopupIndex = 0;
 
       function renderCurrentPopup() {
         if (currentPopupIndex >= visiblePopups.length) {
           container.remove();
+          sitePopupsShown = false; // 모든 팝업을 봤으면 플래그 리셋
           return;
         }
 
@@ -8441,8 +8639,11 @@ function registerUser(name, email, password) {
       }
 
       window.closeCurrentPopup = function () {
-        currentPopupIndex++;
-        renderCurrentPopup();
+        // 팝업 하나만 표시하므로 닫으면 컨테이너 제거
+        if (container && container.parentNode) {
+          container.remove();
+        }
+        sitePopupsShown = false; // 플래그 리셋
       };
 
       window.hidePopupWeek = function (id) {
@@ -8457,6 +8658,7 @@ function registerUser(name, email, password) {
             if (container && container.parentNode) {
               container.remove();
             }
+            sitePopupsShown = false; // 모든 팝업을 봤으면 플래그 리셋
           } else {
             renderCurrentPopup();
           }
@@ -8475,24 +8677,13 @@ function registerUser(name, email, password) {
       // 오류 발생 시 팝업 컨테이너 제거
       const container = document.getElementById("sitePopupContainer");
       if (container) container.remove();
+      sitePopupsLoading = false; // 오류 발생 시에도 플래그 해제
     }
   }
 
   // 인트로가 없는 경우를 위한 백업 (hideIntro가 호출되지 않을 경우)
   // hideIntro 함수 내에서 팝업을 표시하므로 여기서는 제거
-  // 인트로가 없는 경우에만 실행
-  if (document.querySelector(".slider-section")) {
-    // 인트로 요소가 없거나 이미 숨겨진 경우에만 직접 실행
-    const introEl = document.getElementById("intro");
-    if (!introEl || introEl.classList.contains("hidden")) {
-      // 인트로가 없으면 약간의 지연 후 팝업 표시
-      setTimeout(() => {
-        if (typeof showSitePopups === "function") {
-          showSitePopups();
-        }
-      }, 1000);
-    }
-  }
+  // 인트로가 없는 경우에만 실행 (중복 방지를 위해 제거)
 
   // ============================================================
   // 쿠폰 관련 함수들

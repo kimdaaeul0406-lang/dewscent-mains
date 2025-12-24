@@ -66,8 +66,8 @@ function getUrlEmotion() {
 function getEmotionColor(emotionKey) {
 	const colorMap = {
 		'calm': '#a8d5ba',        // 차분해지고 싶은 날 - 초록색
-		'warm': '#f5c2c7',        // 따뜻함이 필요한 순간 - 핑크색
-		'cozy': '#f5c2c7',        // 따뜻함 (cozy)
+		'warm': '#FFB74D',        // 따뜻함이 필요한 순간 - 노랑/주황색
+		'cozy': '#FFB74D',        // 따뜻함 (cozy) - 노랑/주황색
 		'fresh': '#a8d5e2',       // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
 		'romantic': '#f5d5e2',    // 설레는 마음을 담아 - 연한 핑크색
 		'happy': '#f5e2a8',       // 행복한 기분 - 밝은 노란색
@@ -198,16 +198,19 @@ async function selectEmotion(emotionKey, emotionData) {
 		section.style.display = 'block';
 	}
 	if (grid) {
-		// 상품 카드 스켈레톤 표시 (10개)
+		// 상품 카드 스켈레톤 표시 (10개, 감정별 색상)
+		const emotionColor = getEmotionColor(emotionKey);
+		const lighterColor = emotionColor + '80'; // 투명도 추가
+		const lightestColor = emotionColor + '40'; // 더 연한 색상
 		grid.className = 'products-grid';
 		grid.innerHTML = Array(10).fill(0).map(() => `
 			<div class="product-card" style="opacity:0.7;">
-				<div class="product-image" style="background:linear-gradient(90deg, var(--sage-lighter) 25%, rgba(255,255,255,0.5) 50%, var(--sage-lighter) 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:300px;border-radius:12px;"></div>
+				<div class="product-image" style="background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:300px;border-radius:12px;"></div>
 				<div class="product-info">
-					<div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:40%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
-					<div style="height:1.2rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:60%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
-					<div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin-bottom:0.5rem;width:50%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
-					<div style="height:1.5rem;background:var(--sage-lighter);border-radius:4px;margin-top:0.5rem;width:70%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+					<div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:40%;"></div>
+					<div style="height:1.2rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:60%;"></div>
+					<div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.5rem;width:50%;"></div>
+					<div style="height:1.5rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-top:0.5rem;width:70%;"></div>
 				</div>
 			</div>
 		`).join('');

@@ -1114,7 +1114,7 @@
     try {
       const popups = await getPopups();
       if (!popups || !Array.isArray(popups)) {
-        console.warn('[getActivePopups] popups가 배열이 아닙니다:', popups);
+        console.warn("[getActivePopups] popups가 배열이 아닙니다:", popups);
         return [];
       }
       const now = new Date().toISOString().split("T")[0];
@@ -1122,25 +1122,56 @@
         .filter((p) => {
           // active 필드 확인 (1, true, '1', 또는 숫자로 변환했을 때 1)
           const activeValue = p.active;
-          if (activeValue !== 1 && activeValue !== true && activeValue !== '1' && parseInt(activeValue) !== 1) {
-            console.log('[getActivePopups] 비활성 팝업 필터링:', p.id, 'active=', activeValue);
+          if (
+            activeValue !== 1 &&
+            activeValue !== true &&
+            activeValue !== "1" &&
+            parseInt(activeValue) !== 1
+          ) {
+            console.log(
+              "[getActivePopups] 비활성 팝업 필터링:",
+              p.id,
+              "active=",
+              activeValue
+            );
             return false;
           }
           // 시작일 확인
           if (p.startDate && p.startDate > now) {
-            console.log('[getActivePopups] 시작일 미래 팝업 필터링:', p.id, 'startDate=', p.startDate, 'now=', now);
+            console.log(
+              "[getActivePopups] 시작일 미래 팝업 필터링:",
+              p.id,
+              "startDate=",
+              p.startDate,
+              "now=",
+              now
+            );
             return false;
           }
           // 종료일 확인
           if (p.endDate && p.endDate < now) {
-            console.log('[getActivePopups] 종료일 과거 팝업 필터링:', p.id, 'endDate=', p.endDate, 'now=', now);
+            console.log(
+              "[getActivePopups] 종료일 과거 팝업 필터링:",
+              p.id,
+              "endDate=",
+              p.endDate,
+              "now=",
+              now
+            );
             return false;
           }
           return true;
         })
         .sort((a, b) => (a.order || 0) - (b.order || 0));
-      
-      console.log('[getActivePopups] 활성 팝업:', activePopups.length, '개 / 전체:', popups.length, '개', activePopups);
+
+      console.log(
+        "[getActivePopups] 활성 팝업:",
+        activePopups.length,
+        "개 / 전체:",
+        popups.length,
+        "개",
+        activePopups
+      );
       return activePopups;
     } catch (e) {
       console.error("활성 팝업 조회 오류:", e);
@@ -2220,5 +2251,81 @@
     getJSON,
     postJSON,
     putJSON,
+    // 장바구니 API
+    getCart: async function () {
+      try {
+        const res = await fetch(`${BASE_URL}/cart.php`, {
+          method: "GET",
+          credentials: "include",
+        });
+        const data = await res.json();
+        if (!data.ok)
+          throw new Error(data.message || "장바구니를 불러올 수 없습니다.");
+        return data.items || [];
+      } catch (e) {
+        console.error("[API] getCart 오류:", e);
+        return [];
+      }
+    },
+    addToCart: async function (productId, variantId = null, quantity = 1) {
+      try {
+        const res = await fetch(`${BASE_URL}/cart.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            product_id: productId,
+            variant_id: variantId,
+            quantity: quantity,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok)
+          throw new Error(data.message || "장바구니에 추가할 수 없습니다.");
+        return data;
+      } catch (e) {
+        console.error("[API] addToCart 오류:", e);
+        throw e;
+      }
+    },
+    updateCartItem: async function (cartItemId, quantity) {
+      try {
+        const res = await fetch(`${BASE_URL}/cart.php`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            id: cartItemId,
+            quantity: quantity,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok)
+          throw new Error(data.message || "장바구니를 업데이트할 수 없습니다.");
+        return data;
+      } catch (e) {
+        console.error("[API] updateCartItem 오류:", e);
+        throw e;
+      }
+    },
+    removeFromCart: async function (cartItemId) {
+      try {
+        const res = await fetch(`${BASE_URL}/cart.php`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            id: cartItemId,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok)
+          throw new Error(data.message || "장바구니에서 삭제할 수 없습니다.");
+        return data;
+      } catch (e) {
+        console.error("[API] removeFromCart 오류:", e);
+        throw e;
+      }
+    },
   };
 })(window);

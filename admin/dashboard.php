@@ -2414,7 +2414,7 @@ $adminEmail = $_SESSION['admin_email'] ?? 'admin';
 					alert('활성화된 감정 카드가 없습니다.');
 					return;
 				}
-				const colors = { calm: '#5f7161', warm: '#c96473', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
+				const colors = { calm: '#5f7161', warm: '#FFB74D', fresh: '#94b1c4', romantic: '#dfa0ab', focus: '#b6a273', refresh: '#d6e2cf' };
 				const previewHtml = `
 					<div style="background:var(--cream);padding:2rem;border-radius:16px;max-width:700px;margin:auto;">
 						<h3 style="text-align:center;margin-bottom:1.5rem;">감정 카드 미리보기</h3>
