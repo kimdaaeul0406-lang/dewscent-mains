@@ -431,6 +431,9 @@ if (window.location.pathname.includes("/admin/")) {
     }
   }
 
+  // 즉시 전역에 등록 (defer 로딩 대응)
+  window.deleteMyReview = deleteMyReview;
+
   // 리뷰 저장
   function saveReview(productId, reviewData) {
     const allReviews = getAllReviews();
@@ -1878,7 +1881,10 @@ if (window.location.pathname.includes("/admin/")) {
               }</p>
               ${
                 product.variants && product.variants.length > 0
-                  ? `<p class="product-volume" style="font-size:0.75rem;color:var(--light);margin-bottom:.3rem;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                  ? `<p class="product-volume" style="font-size:0.75rem;color:var(--light);margin-bottom:.3rem;">${product.variants
+                      .map((v) => v.volume || "")
+                      .filter((v) => v)
+                      .join(", ")}</p>`
                   : ""
               }
               <div class="product-rating" style="margin-bottom:.3rem;">
@@ -2404,7 +2410,10 @@ if (window.location.pathname.includes("/admin/")) {
             <p class="product-name">${product.name}</p>
             ${
               product.variants && product.variants.length > 0
-                ? `<p class="product-volume" style="font-size:0.8rem;color:var(--light);margin:0.25rem 0;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                ? `<p class="product-volume" style="font-size:0.8rem;color:var(--light);margin:0.25rem 0;">${product.variants
+                    .map((v) => v.volume || "")
+                    .filter((v) => v)
+                    .join(", ")}</p>`
                 : ""
             }
             <div class="product-rating">
@@ -3346,7 +3355,10 @@ if (window.location.pathname.includes("/admin/")) {
                         }</p>
                         ${
                           product.variants && product.variants.length > 0
-                            ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants.map(v => v.volume || '').filter(v => v).join(', ')}</p>`
+                            ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants
+                                .map((v) => v.volume || "")
+                                .filter((v) => v)
+                                .join(", ")}</p>`
                             : ""
                         }
                         <p class="recommended-item-type">${
@@ -5572,9 +5584,14 @@ if (window.location.pathname.includes("/admin/")) {
           },
         };
         const paymentOrdersJsonString = JSON.stringify(paymentOrdersData);
-        const paymentOrdersBase64 = btoa(unescape(encodeURIComponent(paymentOrdersJsonString)));
+        const paymentOrdersBase64 = btoa(
+          unescape(encodeURIComponent(paymentOrdersJsonString))
+        );
 
-        console.log("[Order] payment_orders 저장 데이터 (Base64 인코딩 전):", paymentOrdersData);
+        console.log(
+          "[Order] payment_orders 저장 데이터 (Base64 인코딩 전):",
+          paymentOrdersData
+        );
 
         const saveToPaymentOrdersResponse = await fetch(
           apiUrl("/api/save_order.php"),
@@ -5643,17 +5660,14 @@ if (window.location.pathname.includes("/admin/")) {
         console.log("[Order] 요청 데이터:", saveData);
 
         // x.php 사용 - WAF 우회용 간단한 엔드포인트
-        const saveFromPaymentResponse = await fetch(
-          apiUrl(`/api/x.php`),
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json; charset=utf-8",
-            },
-            credentials: "include",
-            body: JSON.stringify({ d: saveBase64 }), // d=data (단축)
-          }
-        );
+        const saveFromPaymentResponse = await fetch(apiUrl(`/api/x.php`), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+          },
+          credentials: "include",
+          body: JSON.stringify({ d: saveBase64 }), // d=data (단축)
+        });
 
         console.log(
           "[Order] saveFromPayment 응답 상태:",
@@ -8202,6 +8216,9 @@ function registerUser(name, email, password) {
     }
   }
 
+  // 즉시 전역에 등록 (defer 로딩 대응)
+  window.submitInquiry = submitInquiry;
+
   function openInquiryList() {
     const user = getCurrentUser();
     if (!user) {
@@ -9037,5 +9054,4 @@ function registerUser(name, email, password) {
   window.closePopup = closePopup;
   window.submitReview = submitReview;
   window.receiveCoupon = receiveCoupon;
-
 } // 관리자 페이지 체크 종료
