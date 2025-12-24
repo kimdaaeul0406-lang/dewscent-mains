@@ -3462,7 +3462,7 @@ body.cart-page .best-section {
 /* 768px 이하: 태블릿/모바일 공통 */
 @media (max-width: 768px) {
   header {
-    padding: 0.9rem 1rem;
+    padding: 0.75rem 1rem;
   }
 
   .header-left {
@@ -3470,7 +3470,8 @@ body.cart-page .best-section {
   }
 
   .logo {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
+    font-style: italic;
   }
 
   .header-right {
@@ -3552,11 +3553,12 @@ body.cart-page .best-section {
 /* 480px 이하: 폰 최적화 */
 @media (max-width: 480px) {
   header {
-    padding: 0.8rem 0.9rem;
+    padding: 0.65rem 0.9rem;
   }
 
   .logo {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+    font-style: italic;
   }
 
   .header-right {
@@ -4288,25 +4290,29 @@ body.cart-page .best-section {
   /* Hamburger: Petite & Clean */
   .hamburger {
     position: fixed !important;
-    top: 15px !important;
-    /* Moved up to match new header height */
-    right: 15px !important;
+    top: 12px !important;
+    right: 12px !important;
     z-index: 2005 !important;
-    width: auto !important;
-    height: auto !important;
-    padding: 5px !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 8px !important;
     border: none !important;
     background: transparent !important;
     cursor: pointer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
   }
 
   .hamburger span {
     display: block !important;
     background: var(--sage) !important;
-    width: 18px !important;
+    width: 16px !important;
     height: 1.5px !important;
-    margin: 3px 0 !important;
-    border-radius: 10px !important;
+    margin: 0 !important;
+    border-radius: 2px !important;
   }
 
   /* Hide Hamburger when Menu is Open */
