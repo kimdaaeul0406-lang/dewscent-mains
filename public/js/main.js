@@ -1159,8 +1159,8 @@ if (window.location.pathname.includes("/admin/")) {
   function getEmotionColor(emotionKey) {
     const colorMap = {
       calm: "#a8d5ba", // 차분해지고 싶은 날 - 초록색
-      warm: "#FFE5CC", // 따뜻함이 필요한 순간 - 파스텔 노랑/주황색
-      cozy: "#FFE5CC", // 따뜻함 (cozy) - 파스텔 노랑/주황색
+      warm: "#FFCCBC", // 따뜻함이 필요한 순간 - 딥 오렌지 100
+      cozy: "#FFCCBC", // 따뜻함 (cozy) - 딥 오렌지 100
       fresh: "#a8d5e2", // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
       romantic: "#f5d5e2", // 설레는 마음을 담아 - 연한 핑크색
       happy: "#f5e2a8", // 행복한 기분 - 밝은 노란색
@@ -1336,13 +1336,17 @@ if (window.location.pathname.includes("/admin/")) {
             .fill(0)
             .map(
               () => `
-            <div class="product-card" style="opacity:0.7;">
-              <div class="product-image" style="background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;min-height:200px;border-radius:12px;"></div>
-              <div class="product-info" style="padding:0.8rem 0;">
-                <div style="height:0.9rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:40%;"></div>
-                <div style="height:1rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:60%;"></div>
-                <div style="height:0.8rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.4rem;width:50%;"></div>
-                <div style="height:1.2rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-top:0.4rem;width:70%;"></div>
+            <div class="product-card" style="opacity:0.7;cursor:pointer;display:flex;flex-direction:column;height:100%;">
+              <div class="product-image" style="position:relative;width:100%;aspect-ratio:4/5;flex-shrink:0;background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
+              <div class="product-info" style="padding:0.8rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div style="height:0.7rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.2rem;width:50%;"></div>
+                  <div style="height:0.7rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.2rem;width:40%;"></div>
+                  <div style="height:0.85rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.3rem;width:80%;"></div>
+                  <div style="height:0.7rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.3rem;width:60%;"></div>
+                  <div style="height:0.75rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-bottom:0.3rem;width:45%;"></div>
+                </div>
+                <div style="height:0.9rem;background:linear-gradient(90deg, ${lightestColor} 25%, ${lighterColor} 50%, ${lightestColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;border-radius:4px;margin-top:auto;width:70%;"></div>
               </div>
             </div>
           `
@@ -1364,6 +1368,12 @@ if (window.location.pathname.includes("/admin/")) {
         closeEmotionRecommendation();
       }
     });
+
+    // 모바일에서 스켈레톤 그리드를 2열로 설정
+    const skeletonGrid = document.getElementById("emotionProductsGridModal");
+    if (skeletonGrid && window.innerWidth <= 768) {
+      skeletonGrid.style.gridTemplateColumns = "repeat(2, 1fr)";
+    }
     document.body.appendChild(loadingModal);
     document.body.style.overflow = "hidden";
 

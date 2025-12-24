@@ -502,10 +502,10 @@ main.visible {
 }
 /* 따뜻 - 따뜻한 귤색/주황색 */
 .emotion-card.warm .emotion-visual {
-  background: linear-gradient(135deg, #ffcc80, #ff8c00);
+  background: linear-gradient(135deg, #ffccbc, #ffab91);
 }
 .emotion-card.warm:hover {
-  border-color: #ff8c00;
+  border-color: #ffab91;
 }
 /* 집중 - 아이보리/골드 */
 .emotion-card.focus .emotion-visual {
@@ -2129,6 +2129,8 @@ body.cart-page .best-header::after {
 @media (max-width: 768px) {
   header {
     padding: 1rem 1.5rem;
+    border-bottom: none !important;
+    box-shadow: none !important;
   }
   .header-left {
     display: none;
@@ -2140,11 +2142,47 @@ body.cart-page .best-header::after {
     font-size: 0.7rem;
     white-space: nowrap;
   }
+  /* 모바일에서 장바구니 수량이 잘 보이도록 */
+  .cart-link {
+    padding-right: 8px;
+  }
+  .cart-count {
+    top: -6px;
+    right: -8px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    z-index: 10;
+  }
   .emotion-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  /* 태블릿/모바일에서 스켈레톤과 상품 카드 UI 일치 */
+  .product-card {
+    border-radius: 12px;
+  }
+  .product-image {
+    aspect-ratio: 4/5;
+    min-height: auto;
+  }
+  /* 모바일에서 스켈레톤 이미지도 aspect-ratio 적용 */
+  .product-card .product-image[style*="min-height:300px"],
+  .product-card .product-image[style*="min-height:200px"],
+  .product-card .product-image[style*="animation:skeleton-loading"] {
+    min-height: auto !important;
+    aspect-ratio: 4/5 !important;
+    width: 100% !important;
+  }
+  /* 모바일에서 기분으로 향찾기 팝업 그리드를 2열로 */
+  #emotionProductsGridModal {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .product-info {
+    padding: 1rem;
   }
   .slide-card {
     width: 220px;
@@ -2174,12 +2212,26 @@ body.cart-page .best-header::after {
   /* 헤더 모바일 최적화 */
   header {
     padding: 0.8rem 1rem;
+    border-bottom: none !important;
+    box-shadow: none !important;
   }
   .header-right {
     gap: 0.6rem;
   }
   .header-right a {
     font-size: 0.65rem;
+  }
+  /* 모바일에서 장바구니 수량이 잘 보이도록 */
+  .cart-link {
+    padding-right: 6px;
+  }
+  .cart-count {
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    z-index: 10;
   }
   .logo {
     font-size: 1.3rem;
@@ -2190,6 +2242,29 @@ body.cart-page .best-header::after {
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
+  }
+  /* 모바일에서 스켈레톤과 상품 카드 UI 일치 */
+  .product-card {
+    border-radius: 12px;
+  }
+  .product-image {
+    aspect-ratio: 4/5;
+    min-height: auto;
+  }
+  /* 모바일에서 스켈레톤 이미지도 aspect-ratio 적용 */
+  .product-card .product-image[style*="min-height:300px"],
+  .product-card .product-image[style*="min-height:200px"],
+  .product-card .product-image[style*="animation:skeleton-loading"] {
+    min-height: auto !important;
+    aspect-ratio: 4/5 !important;
+    width: 100% !important;
+  }
+  /* 모바일에서 기분으로 향찾기 팝업 그리드를 2열로 */
+  #emotionProductsGridModal {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .product-info {
+    padding: 0.95rem;
   }
   /* 슬라이더 모바일 - 좌우 카드 숨기고 중앙만 표시 */
   .slider-container {
@@ -2890,18 +2965,583 @@ body.cart-page .best-section {
 /* ============================================================
    상품 상세 페이지 반응형
 ============================================================ */
+/* @media (max-width: 768px) { */
+/* #productDetailContainer > div { */
+/* flex-direction: column !important; */
+/* } */
+/*  */
+/* #productDetailContainer > div > div:first-child { */
+/* width: 100% !important; */
+/* min-height: 300px !important; */
+/* } */
+/*  */
+/* #productDetailContainer > div > div:last-child { */
+/* width: 100% !important; */
+/* padding: 1.5rem !important; */
+/* } */
+/* } */
+/*  */
+/* ============================================================
+   ✅ DewScent Global Responsive Pack (복붙용 / 공용)
+   - 헤더/푸터/메인/상품목록/모달/사이드메뉴까지 안정화
+   - ✅ 제품 클릭 팝업(모달) 이미지 모바일 크롭(잘림) 해결 포함
+============================================================ */
+
+/* 1024px 이하: 여백 정돈 + 그리드 단계 변경 */
+@media (max-width: 1024px) {
+  header {
+    padding: 1rem 1.5rem;
+  }
+  .search-section {
+    padding: 3rem 2rem 0;
+  }
+  .emotion-section {
+    padding: 4rem 2rem;
+  }
+  .best-section {
+    padding: 3.5rem 2rem;
+  }
+  footer {
+    padding: 2.5rem 2rem 1.5rem;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 사이드 메뉴 폭이 너무 커 보이면 */
+  .side-menu {
+    max-width: 92%;
+  }
+}
+
+/* 768px 이하: 태블릿/모바일 공통 */
 @media (max-width: 768px) {
-  #productDetailContainer > div {
+  header {
+    padding: 0.9rem 1rem;
+  }
+  .header-left {
+    display: none;
+  }
+  .logo {
+    font-size: 1.35rem;
+  }
+  .header-right {
+    gap: 0.7rem;
+  }
+  .header-right a {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  main {
+    padding-top: 66px;
+  }
+
+  /* 섹션 여백: 길쭉함 방지 */
+  .search-section {
+    padding: 2rem 1.2rem 0;
+    gap: 0.75rem;
+  }
+  .emotion-section {
+    padding: 3rem 1.2rem;
+  }
+  .best-section {
+    padding: 3rem 1.2rem;
+  }
+
+  /* 메인 상품 그리드 */
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  /* 페이지(전체상품) 툴바가 깨질 때 대비 */
+  .products-toolbar {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .products-toolbar-left,
+  .products-toolbar-right {
+    flex-wrap: wrap;
+  }
+
+  /* 푸터 1열 */
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  /* 제품 모달(팝업) */
+  .product-modal {
+    flex-direction: column;
+  }
+  .product-modal-image {
+    width: 100%;
+    min-height: 260px;
+  }
+  .product-modal-content {
+    width: 100%;
+    padding: 1.5rem;
+  }
+
+  /* 사이드 메뉴 */
+  .side-menu {
+    width: 92%;
+    max-width: 92%;
+  }
+  .menu-body {
+    padding: 1.5rem;
+  }
+}
+
+/* 480px 이하: 폰 최적화 */
+@media (max-width: 480px) {
+  header {
+    padding: 0.8rem 0.9rem;
+  }
+  .logo {
+    font-size: 1.25rem;
+  }
+  .header-right {
+    gap: 0.6rem;
+  }
+  .header-right a {
+    font-size: 0.66rem;
+  }
+
+  /* 검색바/햄버거 */
+  .search-section {
+    padding: 1.6rem 1rem 0;
+  }
+  .search-input {
+    padding: 0.9rem 1.1rem;
+    padding-right: 98px;
+  }
+  .search-btn {
+    height: 38px;
+    padding: 0 12px;
+  }
+  .hamburger {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* 섹션 여백 더 압축 */
+  .emotion-section {
+    padding: 2.4rem 1rem;
+  }
+  .best-section {
+    padding: 2.4rem 1rem;
+  }
+
+  /* 감정 카드 길쭉함 방지 */
+  .emotion-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .emotion-card {
+    min-height: auto;
+    padding: 1.25rem 1rem;
+  }
+
+  /* 메인 상품 */
+  .products-grid {
+    gap: 0.9rem;
+  }
+  .product-info {
+    padding: 0.95rem;
+  }
+
+  /* ✅ 핵심: 상품 클릭 팝업(모달) 이미지 모바일에서 잘리지 않게 */
+  .product-modal-image {
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: #ffffff;
+    min-height: 240px;
+  }
+
+  /* 모달 텍스트/버튼 살짝 컴팩트 */
+  .product-modal-content {
+    padding: 1.2rem;
+  }
+  .product-modal-name {
+    font-size: 1.25rem;
+  }
+  .product-modal-price {
+    font-size: 1.2rem;
+  }
+  .add-cart-btn,
+  .buy-now-btn {
+    padding: 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  /* 전체상품(리스트뷰)에서 가로가 좁을 때 */
+  .product-list-item {
+    gap: 0.9rem;
+  }
+  .product-list-image {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* 380px 이하: 아주 작은 폰 */
+@media (max-width: 380px) {
+  .logo {
+    font-size: 1.18rem;
+  }
+  .header-right a {
+    font-size: 0.62rem;
+  }
+  .product-modal-image {
+    min-height: 220px;
+  }
+}
+/* =========================================================
+   ✅ Footer 상단 모바일 가독성 개선
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 푸터 전체 패딩 살짝 정리 */
+  footer {
+    padding: 2.5rem 1.2rem 1.5rem;
+  }
+
+  /* 푸터 상단 그리드 재정렬 */
+  .footer-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2열 */
+    gap: 2rem 1.5rem;
+  }
+
+  /* 브랜드 소개는 전체 폭 */
+  .footer-brand {
+    grid-column: 1 / -1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* 각 섹션(SHOP / SUPPORT / ABOUT) */
+  .footer-section h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-section ul {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .footer-section li a {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+}
+
+/* 📱 아주 작은 폰에서는 1열로 */
+@media (max-width: 480px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand {
+    text-align: left;
+  }
+
+  .footer-section {
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+  }
+}
+/* =========================================================
+   ✅ 상단 여백/줄(띠) 정리 + 검색바 위로 올리기 (모바일)
+   - 기분으로향찾기 페이지 & 전체보기 페이지 공통 적용
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1) 헤더 아래 줄/띠가 거슬리면: 과한 shadow/라인 제거 */
+  header {
+    box-shadow: none !important;
+    border-bottom: 0 !important;
+  }
+
+  /* 2) 메인 상단 여백 과하면 줄이 더 강조돼 보임 → 줄이기 */
+  main {
+    padding-top: 60px !important; /* 기존 66px보다 살짝 줄임 */
+  }
+
+  /* 3) 검색 섹션(검색바)이 너무 아래면 → 위로 올리고, 패딩도 정돈 */
+  .search-section {
+    padding-top: 0.8rem !important;
+    margin-top: -0.6rem !important; /* ✅ 검색바 위로 */
+  }
+
+  /* 4) 검색바 위에 깔린 “연한 배경 띠”가 있으면 제거(대부분 section 배경) */
+  .search-section,
+  .slider-section,
+  .products-hero,
+  .page-hero {
+    background: transparent !important;
+  }
+
+  /* 5) 혹시 상단에 1px 구분선이 섹션에 붙어있으면 제거 */
+  .search-section::before,
+  .search-section::after,
+  .products-hero::before,
+  .products-hero::after,
+  .page-hero::before,
+  .page-hero::after {
+    content: none !important;
+    display: none !important;
+  }
+}
+
+/* 폰(480 이하)에서 검색바 더 타이트하게 */
+@media (max-width: 480px) {
+  main {
+    padding-top: 58px !important;
+  }
+
+  .search-section {
+    padding-top: 0.6rem !important;
+    margin-top: -0.8rem !important;
+  }
+}
+/* ============================================================
+   ✅ MOBILE RESPONSIVE PATCH (paste at VERY bottom of style.css)
+   - product popup image "crop" fix
+   - search bar spacing fix
+   - footer layout fix
+============================================================ */
+
+/* 1) 상품 상세 팝업(상품 클릭 시 뜨는 모달) 이미지 짤림 해결 */
+@media (max-width: 768px) {
+  .product-modal {
     flex-direction: column !important;
+    max-width: 94vw !important;
+    width: 94vw !important;
   }
 
-  #productDetailContainer > div > div:first-child {
+  .product-modal-image {
     width: 100% !important;
-    min-height: 300px !important;
+    min-height: 240px !important;
+    height: 38vh !important;
+    max-height: 340px !important;
+
+    /* ✅ cover → contain 으로 바꿔서 "안 짤리게" */
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+
+    /* 이미지 주변 여백이 보일 수 있어서 배경을 흰색으로 정리 */
+    background-color: #fff !important;
   }
 
-  #productDetailContainer > div > div:last-child {
+  .product-modal-content {
     width: 100% !important;
-    padding: 1.5rem !important;
+    padding: 1.25rem !important;
+  }
+
+  .product-modal-name {
+    font-size: 1.25rem !important;
+  }
+
+  /* 버튼들이 폰에서 답답하지 않게 */
+  .product-modal-actions {
+    gap: 0.75rem !important;
+  }
+
+  .add-cart-btn,
+  .buy-now-btn {
+    padding: 0.9rem !important;
+    font-size: 0.95rem !important;
+  }
+}
+
+/* 2) 검색바가 너무 아래로 내려가는 문제(상단 여백 과다) 해결 */
+@media (max-width: 768px) {
+  .search-section {
+    padding: 1.25rem 1rem 0.5rem 1rem !important; /* 기존 4rem → 축소 */
+    gap: 0.75rem !important;
+  }
+
+  .search-wrapper {
+    max-width: 100% !important;
+  }
+
+  .search-input {
+    padding: 0.9rem 1.1rem !important;
+    padding-right: 95px !important;
+    font-size: 0.9rem !important;
+  }
+}
+
+/* 3) 푸터가 모바일에서 너무 길~게 1열로 내려가는 것 개선 (2열 그리드) */
+@media (max-width: 768px) {
+  footer {
+    padding: 2.2rem 1.25rem 1.25rem !important;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr 1fr !important; /* ✅ 2열로 */
+    gap: 1.5rem !important;
+  }
+
+  /* 브랜드/주소 영역은 한 줄 전체 차지 */
+  .footer-content > div:first-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  .footer-title {
+    margin-bottom: 0.6rem !important;
+  }
+
+  .footer-links {
+    gap: 0.45rem !important;
+  }
+
+  /* 하단 바(©, 이용약관 등)도 모바일에서 줄바꿈 정돈 */
+  .footer-bottom {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .footer-bottom a {
+    margin-left: 0 !important;
+    margin-right: 1rem !important;
+  }
+}
+
+/* 4) (선택) 모달 안에서 카드가 너무 빡빡하면 가독성 보정 */
+@media (max-width: 480px) {
+  .product-modal-image {
+    height: 34vh !important;
+    max-height: 300px !important;
+  }
+}
+/* =========================================================
+   ✅ MOBILE FIX PACK (safe override / DO NOT DELETE anything)
+   - (1) 푸터 위에 있는 긴 섹션(브랜드/SHOP/SUPPORT/ABOUT) 모바일에서 숨김
+   - (2) 헤더 브랜드 로고를 왼쪽으로 조금 더 붙임
+   - (3) 장바구니 아이콘이 숫자 배지에 가려지는 문제 해결
+   - (4) 헤더 아래 거슬리는 얇은 줄/띠 제거
+========================================================= */
+
+@media (max-width: 768px) {
+  /* (4) 헤더 아래 줄/띠 제거(원인: border/shadow/background) */
+  header {
+    box-shadow: none !important;
+    border-bottom: 0 !important;
+    background-image: none !important;
+  }
+  /* hero/상단 섹션에서 생기는 얇은 라인도 같이 제거 */
+  .products-hero,
+  .page-hero,
+  .slider-section,
+  .search-section {
+    border-top: 0 !important;
+    background: transparent !important;
+  }
+  .products-hero::before,
+  .products-hero::after,
+  .page-hero::before,
+  .page-hero::after,
+  .search-section::before,
+  .search-section::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* main 요소의 패딩 유지 (검색바와 햄버거가 보이도록) */
+  main,
+  main.visible {
+    padding-top: 60px !important;
+    margin-top: 0 !important;
+  }
+
+  /* (2) 헤더 브랜드(로고) 왼쪽으로 조금 더 붙이기 */
+  header {
+    padding-left: 0.1rem !important;
+    padding-right: 0.75rem !important;
+  }
+  .logo {
+    margin-left: -1rem !important;
+  }
+  .header-center {
+    padding-left: 0 !important;
+    margin-left: -0.8rem !important;
+  }
+  .header-left {
+    margin-left: 0 !important;
+  }
+
+  /* (3) 장바구니 숫자 배지가 아이콘을 덮는 문제 해결
+     - 배지를 더 작게 + 오른쪽 위로 이동 + 아이콘 위를 가리지 않게 */
+  .header-right a {
+    position: relative !important;
+  }
+  .cart-count,
+  .cart-badge,
+  .cart-bubble {
+    position: absolute !important;
+    top: -6px !important;
+    right: -10px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+    line-height: 18px !important;
+    border-radius: 999px !important;
+    z-index: 2 !important;
+  }
+  /* 장바구니 텍스트/아이콘 자체가 눌리면 여유 공간 확보 */
+  .header-right a[href*="cart"],
+  .cart-link {
+    padding-right: 14px !important;
+    margin-right: 2px !important;
+  }
+
+  /* (1) 푸터 “위에 있는 긴 메뉴 섹션” 모바일에서는 숨기기
+     ✅ footer 안에서 SHOP/SUPPORT/ABOUT, 주소/연락처가 길게 나오는 블록 */
+  footer .footer-content {
+    display: none !important;
+  }
+
+  /* 대신 맨 아래 줄(©, 이용약관, 개인정보, 관리자)만 남겨서 깔끔하게 */
+  footer .footer-bottom {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.6rem !important;
+    padding-top: 1rem !important;
+  }
+}
+
+/* 더 작은 폰에서 로고/헤더 간격 추가 보정 */
+@media (max-width: 480px) {
+  header {
+    padding-left: 0.1rem !important;
+    padding-right: 0.6rem !important;
+  }
+  .logo {
+    margin-left: -0.9rem !important;
+  }
+  .header-center {
+    margin-left: -0.7rem !important;
+  }
+  .cart-count,
+  .cart-badge,
+  .cart-bubble {
+    top: -7px !important;
+    right: -10px !important;
+  }
+  .header-right a[href*="cart"],
+  .cart-link {
+    padding-right: 16px !important;
   }
 }
