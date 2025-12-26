@@ -95,7 +95,7 @@ try {
                 $user['naver_id'] = $naverId;
             } else {
                 $newUserId = db()->insert(
-                    "INSERT INTO users (name, username, email, password, naver_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                    "INSERT INTO users (name, username, email, password, role, naver_id, profile_image, created_at) VALUES (?, ?, ?, '', 'user', ?, ?, NOW())",
                     [$nickname, $nickname, $email, $naverId, $profileImage]
                 );
                 $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $email, 'is_admin' => 0];
@@ -103,7 +103,7 @@ try {
         } else {
             $userEmail = 'naver_' . $naverId . '@dewscent.local';
             $newUserId = db()->insert(
-                "INSERT INTO users (name, username, email, password, naver_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                "INSERT INTO users (name, username, email, password, role, naver_id, profile_image, created_at) VALUES (?, ?, ?, '', 'user', ?, ?, NOW())",
                 [$nickname, $nickname, $userEmail, $naverId, $profileImage]
             );
             $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $userEmail, 'is_admin' => 0];
