@@ -12,7 +12,7 @@ $email    = trim($_POST['email'] ?? '');
 $password = trim($_POST['password'] ?? '');
 
 if (!$email || !$password) {
-    http_response_code(400);
+    // http_response_code(400);
     echo json_encode(['ok' => false, 'message' => '이메일과 비밀번호를 모두 입력해주세요.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -23,7 +23,7 @@ $user = db()->fetchOne(
 );
 
 if (!$user) {
-    http_response_code(404);
+    // http_response_code(404);
     echo json_encode(['ok' => false, 'message' => '등록되지 않은 이메일입니다.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -37,7 +37,7 @@ if (!$verified && $storedPassword !== '') {
 }
 
 if (!$verified) {
-    http_response_code(401);
+    // http_response_code(401);
     echo json_encode(['ok' => false, 'message' => '비밀번호가 일치하지 않습니다.'], JSON_UNESCAPED_UNICODE);
     exit;
 }

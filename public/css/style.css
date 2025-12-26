@@ -679,12 +679,10 @@ main.visible {
 ============================================================ */
 .best-section {
   padding: 4rem 3rem;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    var(--sage-bg) 50%,
-    #ffffff 100%
-  );
+  background: linear-gradient(180deg,
+      #ffffff 0%,
+      var(--sage-bg) 50%,
+      #ffffff 100%);
   position: relative;
 }
 
@@ -696,11 +694,9 @@ main.visible {
   transform: translateX(-50%);
   width: 200px;
   height: 200px;
-  background: radial-gradient(
-    circle,
-    rgba(183, 166, 142, 0.08) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle,
+      rgba(183, 166, 142, 0.08) 0%,
+      transparent 70%);
   pointer-events: none;
 }
 
@@ -987,6 +983,7 @@ main.visible {
 }
 
 @keyframes bounce {
+
   0%,
   20%,
   50%,
@@ -1333,12 +1330,10 @@ footer {
 .popup-image {
   width: 100%;
   height: 250px;
-  background: linear-gradient(
-    135deg,
-    var(--sage-lighter),
-    var(--mist),
-    var(--rose-lighter)
-  );
+  background: linear-gradient(135deg,
+      var(--sage-lighter),
+      var(--mist),
+      var(--rose-lighter));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1417,14 +1412,14 @@ footer {
 
 .form-btn.secondary {
   background: transparent;
-  color: var(--mid);
-  border: 1px solid var(--mid);
+  color: var(--light);
+  border: 1px solid var(--border);
 }
 
 .form-btn.secondary:hover {
   background: transparent;
-  color: var(--dark);
-  border-color: var(--dark);
+  color: var(--sage);
+  border-color: var(--sage);
 }
 
 /* Ivory Gold 버튼 (Sage와 조화) - 아웃라인 스타일 */
@@ -2575,6 +2570,7 @@ body.cart-page .best-header::after {
 }
 
 @media (max-width: 480px) {
+
   /* 헤더 모바일 최적화 */
   header {
     padding: 0.8rem 1rem;
@@ -2668,6 +2664,7 @@ body.cart-page .best-header::after {
 }
 
 @media (max-width: 380px) {
+
   /* 아주 작은 화면 (iPhone SE 등) */
   header {
     padding: 0.6rem 0.8rem;
@@ -3208,7 +3205,7 @@ body.cart-page .best-section {
   color: var(--sage);
 }
 
-.rating-option input:checked + .rating-btn {
+.rating-option input:checked+.rating-btn {
   border-color: var(--sage);
   background: var(--sage-bg);
   color: var(--sage);
@@ -3229,7 +3226,7 @@ body.cart-page .best-section {
   margin: 0 auto;
 }
 
-.notice-section #noticeBanner > div {
+.notice-section #noticeBanner>div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3242,7 +3239,7 @@ body.cart-page .best-section {
   transition: all 0.3s ease;
 }
 
-.notice-section #noticeBanner > div:hover {
+.notice-section #noticeBanner>div:hover {
   box-shadow: 0 4px 16px rgba(95, 113, 97, 0.1);
   transform: translateY(-2px);
 }
@@ -3252,12 +3249,12 @@ body.cart-page .best-section {
     padding: 1rem;
   }
 
-  .notice-section #noticeBanner > div {
+  .notice-section #noticeBanner>div {
     flex-direction: column;
     text-align: center;
   }
 
-  .notice-section #noticeBanner > div > div:first-child {
+  .notice-section #noticeBanner>div>div:first-child {
     width: 100%;
   }
 
@@ -3267,11 +3264,11 @@ body.cart-page .best-section {
     margin-bottom: 0.5rem;
   }
 
-  .checkout-section > div:first-child > div:first-child {
+  .checkout-section>div:first-child>div:first-child {
     flex-direction: column !important;
   }
 
-  .checkout-section > div:first-child > div:first-child > button {
+  .checkout-section>div:first-child>div:first-child>button {
     width: 100%;
   }
 
@@ -3288,9 +3285,7 @@ body.cart-page .best-section {
     gap: 0.75rem !important;
   }
 
-  #mypageBody
-    [style*="display:flex"][style*="justify-content:space-between"]
-    > button {
+  #mypageBody [style*="display:flex"][style*="justify-content:space-between"]>button {
     width: 100% !important;
     margin-top: 0.5rem;
   }
@@ -3699,6 +3694,7 @@ body.cart-page .best-section {
    ✅ Footer 상단 모바일 가독성 개선
    ========================================================= */
 @media (max-width: 768px) {
+
   /* 푸터 전체 패딩 살짝 정리 */
   footer {
     padding: 2.5rem 1.2rem 1.5rem;
@@ -3757,6 +3753,7 @@ body.cart-page .best-section {
    - 기분으로향찾기 페이지 & 전체보기 페이지 공통 적용
    ========================================================= */
 @media (max-width: 768px) {
+
   /* 모바일에서 햄버거 숨기기 (메인/기분으로향찾기 제외) */
   .hamburger-mobile.hamburger-hidden {
     display: none !important;
@@ -3896,7 +3893,7 @@ body.cart-page .best-section {
   }
 
   /* 브랜드/주소 영역은 한 줄 전체 차지 */
-  .footer-content > div:first-child {
+  .footer-content>div:first-child {
     grid-column: 1 / -1 !important;
   }
 
@@ -3938,6 +3935,7 @@ body.cart-page .best-section {
 ========================================================= */
 
 @media (max-width: 768px) {
+
   /* (4) 헤더 아래 줄/띠 제거(원인: border/shadow/background) */
   header {
     box-shadow: none !important;
@@ -4067,6 +4065,7 @@ body.cart-page .best-section {
    (Applied at the very end to override everything)
    ============================================================ */
 @media (max-width: 768px) {
+
   /* 1. iOS Zoom Prevention (Critical) */
   input,
   select,
@@ -4194,6 +4193,7 @@ body.cart-page .best-section {
    ✅ ULTRA-FINAL MOBILE HEADER FIX (Overrides everything above)
    ============================================================ */
 @media (max-width: 768px) {
+
   /* 1. Remove Cream Background on Mobile Only */
   body {
     background: #ffffff !important;

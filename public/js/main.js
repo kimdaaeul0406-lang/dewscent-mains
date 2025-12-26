@@ -148,8 +148,8 @@ if (window.location.pathname.includes("/admin/")) {
           options && Object.keys(options).length === 0
             ? {}
             : options.limit !== undefined
-            ? options
-            : { limit: 24 };
+              ? options
+              : { limit: 24 };
 
         // 타임아웃 제거: API.getPublicProducts가 캐시를 사용하므로 즉시 반환됨
         const result = await API.getPublicProducts(loadOptions);
@@ -198,8 +198,7 @@ if (window.location.pathname.includes("/admin/")) {
       }
     } catch (e) {
       console.error(
-        `[loadProducts] 상품 로드 실패 (시도 ${retryCount + 1}/${
-          MAX_RETRIES + 1
+        `[loadProducts] 상품 로드 실패 (시도 ${retryCount + 1}/${MAX_RETRIES + 1
         }):`,
         e
       );
@@ -1055,14 +1054,12 @@ if (window.location.pathname.includes("/admin/")) {
     track.innerHTML = banners
       .map(
         (b, i) => `
-    <div class="slide-card ${positions[i]}" onclick="handleBannerClick('${
-          b.link || "pages/products.php"
-        }')">
-      <div class="slide-card-image" ${
-        b.imageUrl
-          ? `style="background-image:url(${b.imageUrl});background-size:cover;background-position:center;"`
-          : ""
-      }>
+    <div class="slide-card ${positions[i]}" onclick="handleBannerClick('${b.link || "pages/products.php"
+          }')">
+      <div class="slide-card-image" ${b.imageUrl
+            ? `style="background-image:url(${b.imageUrl});background-size:cover;background-position:center;"`
+            : ""
+          }>
         ${!b.imageUrl ? `이벤트 ${i + 1}` : ""}
       </div>
       <div class="slide-card-info">
@@ -1159,8 +1156,8 @@ if (window.location.pathname.includes("/admin/")) {
   function getEmotionColor(emotionKey) {
     const colorMap = {
       calm: "#a8d5ba", // 차분해지고 싶은 날 - 초록색
-      warm: "#FFD6B7", // 따뜻함이 필요한 순간
-      cozy: "#FFD6B7", // 따뜻함 (cozy)
+      warm: "#FFCF97", // 따뜻함이 필요한 순간
+      cozy: "#FFCF97", // 따뜻함 (cozy)
       fresh: "#a8d5e2", // 상쾌하게 시작하고 싶을 때
       romantic: "#f5d5e2", // 설레는 마음을 담아
       happy: "#f5e2a8", // 행복한 기분
@@ -1261,13 +1258,11 @@ if (window.location.pathname.includes("/admin/")) {
           img.length > 10;
         return `
     <div class="emotion-card ${e.key}" data-emotion="${e.key}">
-      <div class="emotion-visual lazy-image" ${
-        hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
-      } style="${
-          hasImage
+      <div class="emotion-visual lazy-image" ${hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
+          } style="${hasImage
             ? `background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;`
             : ""
-        }"></div>
+          }"></div>
       <h3 class="emotion-title">${e.title}</h3>
       <p class="emotion-desc">${e.desc}</p>
     </div>
@@ -1333,9 +1328,9 @@ if (window.location.pathname.includes("/admin/")) {
       <div class="modal-body" style="padding:1rem 2rem 2rem;">
         <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1rem;margin-bottom:1.5rem;align-items:stretch;" id="emotionProductsGridModal">
           ${Array(4)
-            .fill(0)
-            .map(
-              () => `
+        .fill(0)
+        .map(
+          () => `
             <div class="product-card" style="opacity:0.7;cursor:pointer;display:flex;flex-direction:column;height:100%;">
               <div class="product-image" style="position:relative;width:100%;aspect-ratio:4/5;flex-shrink:0;background:linear-gradient(90deg, ${emotionColor} 25%, ${lighterColor} 50%, ${emotionColor} 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
               <div class="product-info" style="padding:0.8rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
@@ -1350,8 +1345,8 @@ if (window.location.pathname.includes("/admin/")) {
               </div>
             </div>
           `
-            )
-            .join("")}
+        )
+        .join("")}
         </div>
       </div>
     </div>
@@ -1927,68 +1922,58 @@ if (window.location.pathname.includes("/admin/")) {
 
           return `
         <div class="product-card" style="cursor:pointer;display:flex;flex-direction:column;height:100%;" onclick="${onClickHandler}">
-          <div class="product-image lazy-image" ${
-            hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
-          } 
-               style="position:relative;width:100%;aspect-ratio:4/5;flex-shrink:0;${
-                 hasImage
-                   ? `background-size:cover !important;background-position:center !important;`
-                   : `background-color:var(--sage-lighter) !important;`
-               }">
-            ${
-              product.badge
-                ? `<span class="product-badge">${product.badge}</span>`
-                : ""
+          <div class="product-image lazy-image" ${hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
+            } 
+               style="position:relative;width:100%;aspect-ratio:4/5;flex-shrink:0;${hasImage
+              ? `background-size:cover !important;background-position:center !important;`
+              : `background-color:var(--sage-lighter) !important;`
+            }">
+            ${product.badge
+              ? `<span class="product-badge">${product.badge}</span>`
+              : ""
             }
             <button class="product-wishlist" data-id="${product.id}" 
                     onclick="event.stopPropagation();toggleWishlist(this)">
-              ${
-                typeof inWishlist !== "undefined" && inWishlist(product.id)
-                  ? "♥"
-                  : "♡"
-              }
+              ${typeof inWishlist !== "undefined" && inWishlist(product.id)
+              ? "♥"
+              : "♡"
+            }
             </button>
           </div>
           <div class="product-info" style="padding:.8rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
             <div>
               <p class="product-brand" style="font-size:.7rem;margin-bottom:.2rem;">DewScent</p>
-              ${
-                product.category || product.type
-                  ? `<p class="product-category" style="font-size:.7rem;color:var(--sage);margin-bottom:.2rem;font-weight:500;">${
-                      product.category || product.type
-                    }</p>`
-                  : ""
-              }
-              <p class="product-name" style="font-size:.85rem;margin-bottom:.3rem;font-weight:500;line-height:1.3;">${
-                product.name
-              }</p>
-              ${
-                product.variants && product.variants.length > 0
-                  ? `<p class="product-volume" style="font-size:0.75rem;color:var(--light);margin-bottom:.3rem;">${product.variants
-                      .map((v) => v.volume || "")
-                      .filter((v) => v)
-                      .join(", ")}</p>`
-                  : ""
-              }
+              ${product.category || product.type
+              ? `<p class="product-category" style="font-size:.7rem;color:var(--sage);margin-bottom:.2rem;font-weight:500;">${product.category || product.type
+              }</p>`
+              : ""
+            }
+              <p class="product-name" style="font-size:.85rem;margin-bottom:.3rem;font-weight:500;line-height:1.3;">${product.name
+            }</p>
+              ${product.variants && product.variants.length > 0
+              ? `<p class="product-volume" style="font-size:0.75rem;color:var(--light);margin-bottom:.3rem;">${product.variants
+                .map((v) => v.volume || "")
+                .filter((v) => v)
+                .join(", ")}</p>`
+              : ""
+            }
               <div class="product-rating" style="margin-bottom:.3rem;">
                 <span class="stars" style="font-size:.75rem;">${"★".repeat(
-                  Math.round(product.rating || 0)
-                )}</span>
-                <span class="rating-count" style="font-size:.7rem;">(${
-                  product.reviews || 0
-                })</span>
+              Math.round(product.rating || 0)
+            )}</span>
+                <span class="rating-count" style="font-size:.7rem;">(${product.reviews || 0
+            })</span>
               </div>
             </div>
             <p class="product-price" style="font-size:.9rem;font-weight:600;color:var(--sage);margin-top:auto;">
-              ${
-                product.variants && product.variants.length > 0
-                  ? `₩${(
-                      product.variants.find((v) => v.is_default)?.price ||
-                      product.variants[0].price ||
-                      product.price
-                    ).toLocaleString()}부터`
-                  : `₩${(product.price || 0).toLocaleString()}`
-              }
+              ${product.variants && product.variants.length > 0
+              ? `₩${(
+                product.variants.find((v) => v.is_default)?.price ||
+                product.variants[0].price ||
+                product.price
+              ).toLocaleString()}부터`
+              : `₩${(product.price || 0).toLocaleString()}`
+            }
             </p>
           </div>
         </div>
@@ -2013,12 +1998,12 @@ if (window.location.pathname.includes("/admin/")) {
         </div>
         <div style="text-align:center;padding-top:1rem;border-top:1px solid var(--border);">
           <a href="pages/emotions.php?emotion=${encodeURIComponent(
-            emotionKey
-          )}" class="form-btn primary"
+        emotionKey
+      )}" class="form-btn primary"
              style="display:inline-block;padding:.6rem 1.5rem;text-decoration:none;"
              onclick="event.preventDefault(); window.location.href='pages/emotions.php?emotion=${encodeURIComponent(
-               emotionKey
-             )}';">전체보기 (${recommendations.length}개)</a>
+        emotionKey
+      )}';">전체보기 (${recommendations.length}개)</a>
         </div>
       </div>
     </div>
@@ -2099,7 +2084,7 @@ if (window.location.pathname.includes("/admin/")) {
       modal.remove();
       document.body.style.overflow = "";
       // 리사이즈 이벤트 리스너 제거
-      window.removeEventListener("resize", () => {});
+      window.removeEventListener("resize", () => { });
     }
   }
   // 전역 스코프에 노출 (onclick에서 호출 가능하도록)
@@ -2414,140 +2399,131 @@ if (window.location.pathname.includes("/admin/")) {
           hasImage && img.startsWith("data:")
             ? img
             : hasImage
-            ? `'${img}'`
-            : "";
+              ? `'${img}'`
+              : "";
 
         return `
         <div class="product-card" onclick="openProductModalById(${product.id})">
-          <div class="product-image lazy-image" ${
-            hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
-          } style="position:relative;${
-          hasImage
+          <div class="product-image lazy-image" ${hasImage ? `data-bg="${img.replace(/'/g, "&apos;")}"` : ""
+          } style="position:relative;${hasImage
             ? `background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;`
             : `background-color:var(--sage-lighter) !important;`
-        }">
-            ${
-              product.badge
-                ? `<span class="product-badge">${product.badge}</span>`
-                : ""
+          }">
+            ${product.badge
+            ? `<span class="product-badge">${product.badge}</span>`
+            : ""
+          }
+            ${(() => {
+            // status가 "품절"이면 품절
+            if (product.status === "품절") {
+              return true;
             }
-            ${
-              (() => {
-                // status가 "품절"이면 품절
-                if (product.status === "품절") {
+
+            // variants가 있는 경우 variants의 재고만 확인 (products 테이블의 stock은 완전히 무시)
+            if (
+              product.variants &&
+              Array.isArray(product.variants) &&
+              product.variants.length > 0
+            ) {
+              // variants 중 하나라도 재고가 있으면 판매 가능
+              const hasStock = product.variants.some((v) => {
+                // stock이 null, undefined, 또는 숫자가 아니면 재고가 있다고 간주
+                if (v.stock == null || typeof v.stock !== "number") {
                   return true;
                 }
+                // 숫자이고 0보다 크면 재고 있음
+                return v.stock > 0;
+              });
+              // 재고가 하나도 없으면 품절
+              return !hasStock;
+            }
 
-                // variants가 있는 경우 variants의 재고만 확인 (products 테이블의 stock은 완전히 무시)
-                if (
-                  product.variants &&
-                  Array.isArray(product.variants) &&
-                  product.variants.length > 0
-                ) {
-                  // variants 중 하나라도 재고가 있으면 판매 가능
-                  const hasStock = product.variants.some((v) => {
-                    // stock이 null, undefined, 또는 숫자가 아니면 재고가 있다고 간주
-                    if (v.stock == null || typeof v.stock !== "number") {
-                      return true;
-                    }
-                    // 숫자이고 0보다 크면 재고 있음
-                    return v.stock > 0;
-                  });
-                  // 재고가 하나도 없으면 품절
-                  return !hasStock;
-                }
+            // variants가 없는 경우: status가 "판매중"이면 판매 가능으로 간주
+            // (variants가 없으면 재고 관리가 안 되므로 status만 확인)
+            if (product.status === "판매중") {
+              return false; // 판매 가능
+            }
 
-                // variants가 없는 경우: status가 "판매중"이면 판매 가능으로 간주
-                // (variants가 없으면 재고 관리가 안 되므로 status만 확인)
-                if (product.status === "판매중") {
-                  return false; // 판매 가능
-                }
-
-                // status가 "판매중"이 아니면 품절로 간주
-                return true;
-              })()
-                ? `<div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;border-radius:12px;z-index:1;">
+            // status가 "판매중"이 아니면 품절로 간주
+            return true;
+          })()
+            ? `<div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;border-radius:12px;z-index:1;">
                    <span style="background:var(--rose);color:#fff;padding:.5rem 1rem;border-radius:8px;font-weight:600;font-size:.9rem;">품절</span>
                  </div>`
-                : ""
-            }
-            <button class="product-wishlist" data-id="${
-              product.id
-            }" onclick="event.stopPropagation();toggleWishlist(this)">
-              ${
-                typeof inWishlist !== "undefined" && inWishlist(product.id)
-                  ? "♥"
-                  : "♡"
-              }
+            : ""
+          }
+            <button class="product-wishlist" data-id="${product.id
+          }" onclick="event.stopPropagation();toggleWishlist(this)">
+              ${typeof inWishlist !== "undefined" && inWishlist(product.id)
+            ? "♥"
+            : "♡"
+          }
             </button>
           </div>
           <div class="product-info">
             <p class="product-brand">DewScent</p>
-            ${
-              product.category || product.type
-                ? `<p class="product-category">${
-                    product.category || product.type
-                  }</p>`
-                : ""
-            }
+            ${product.category || product.type
+            ? `<p class="product-category">${product.category || product.type
+            }</p>`
+            : ""
+          }
             <p class="product-name">${product.name}</p>
-            ${
-              product.variants && product.variants.length > 0
-                ? `<p class="product-volume" style="font-size:0.8rem;color:var(--light);margin:0.25rem 0;">${product.variants
-                    .map((v) => v.volume || "")
-                    .filter((v) => v)
-                    .join(", ")}</p>`
-                : ""
-            }
+            ${product.variants && product.variants.length > 0
+            ? `<p class="product-volume" style="font-size:0.8rem;color:var(--light);margin:0.25rem 0;">${product.variants
+              .map((v) => v.volume || "")
+              .filter((v) => v)
+              .join(", ")}</p>`
+            : ""
+          }
             ${(() => {
-              // 재고 5개 이하 표시
-              let stockWarning = "";
-              if (product.variants && product.variants.length > 0) {
-                // variants가 있는 경우: 최소 재고 확인
-                const minStock = Math.min(
-                  ...product.variants
-                    .filter(
-                      (v) => v.stock != null && typeof v.stock === "number"
-                    )
-                    .map((v) => v.stock)
-                );
-                if (minStock !== Infinity && minStock > 0 && minStock <= 5) {
-                  stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${minStock}개)</p>`;
-                }
-              } else if (
-                product.stock != null &&
-                typeof product.stock === "number" &&
-                product.stock > 0 &&
-                product.stock <= 5
-              ) {
-                // variants가 없는 경우: 상품 재고 확인
-                stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${product.stock}개)</p>`;
+            // 재고 5개 이하 표시
+            let stockWarning = "";
+            if (product.variants && product.variants.length > 0) {
+              // variants가 있는 경우: 최소 재고 확인
+              const minStock = Math.min(
+                ...product.variants
+                  .filter(
+                    (v) => v.stock != null && typeof v.stock === "number"
+                  )
+                  .map((v) => v.stock)
+              );
+              if (minStock !== Infinity && minStock > 0 && minStock <= 5) {
+                stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${minStock}개)</p>`;
               }
-              return stockWarning;
-            })()}
+            } else if (
+              product.stock != null &&
+              typeof product.stock === "number" &&
+              product.stock > 0 &&
+              product.stock <= 5
+            ) {
+              // variants가 없는 경우: 상품 재고 확인
+              stockWarning = `<p style="font-size:0.75rem;color:#e74c3c;margin-top:0.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${product.stock}개)</p>`;
+            }
+            return stockWarning;
+          })()}
             <div class="product-rating">
               <span class="stars">${"★".repeat(
-                Math.round(product.rating || 0)
-              )}</span>
+            Math.round(product.rating || 0)
+          )}</span>
               <span class="rating-count">(${product.reviews || 0})</span>
             </div>
             <p class="product-price">
               ${(() => {
-                if (product.variants && product.variants.length > 0) {
-                  const defaultVariant = product.variants.find(
-                    (v) => v.is_default
-                  );
-                  const lowestPrice = Math.min(
-                    ...product.variants.map((v) => v.price || 0)
-                  );
-                  const price = defaultVariant
-                    ? defaultVariant.price
-                    : lowestPrice;
-                  return `₩${price.toLocaleString()}부터`;
-                } else {
-                  return `₩${(product.price || 0).toLocaleString()}`;
-                }
-              })()}
+            if (product.variants && product.variants.length > 0) {
+              const defaultVariant = product.variants.find(
+                (v) => v.is_default
+              );
+              const lowestPrice = Math.min(
+                ...product.variants.map((v) => v.price || 0)
+              );
+              const price = defaultVariant
+                ? defaultVariant.price
+                : lowestPrice;
+              return `₩${price.toLocaleString()}부터`;
+            } else {
+              return `₩${(product.price || 0).toLocaleString()}`;
+            }
+          })()}
             </p>
           </div>
         </div>
@@ -2608,34 +2584,27 @@ if (window.location.pathname.includes("/admin/")) {
       banner.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem;background:var(--white);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.05);transition:all 0.3s ease;">
       <div style="flex:1;">
-        <span style="font-size:.7rem;color:${
-          notice.type === "event" ? "var(--rose)" : "var(--sage)"
-        };font-weight:600;text-transform:uppercase;letter-spacing:.1em;display:inline-block;padding:.2rem .6rem;background:${
-        notice.type === "event" ? "var(--rose-lighter)" : "var(--sage-bg)"
-      };border-radius:4px;margin-bottom:.5rem;">${
-        notice.type === "event" ? "🎁 EVENT" : "📢 NOTICE"
-      }</span>
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--dark);margin:.5rem 0;font-weight:500;">${
-          notice.title
+        <span style="font-size:.7rem;color:${notice.type === "event" ? "var(--rose)" : "var(--sage)"
+        };font-weight:600;text-transform:uppercase;letter-spacing:.1em;display:inline-block;padding:.2rem .6rem;background:${notice.type === "event" ? "var(--rose-lighter)" : "var(--sage-bg)"
+        };border-radius:4px;margin-bottom:.5rem;">${notice.type === "event" ? "🎁 EVENT" : "📢 NOTICE"
+        }</span>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--dark);margin:.5rem 0;font-weight:500;">${notice.title
         }</h3>
-        <p style="font-size:.85rem;color:var(--mid);line-height:1.6;">${
-          notice.content
+        <p style="font-size:.85rem;color:var(--mid);line-height:1.6;">${notice.content
         }</p>
       </div>
-      ${
-        notice.imageUrl
+      ${notice.imageUrl
           ? `
         <div style="width:120px;height:80px;background:url(${notice.imageUrl});background-size:cover;background-position:center;border-radius:8px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.1);"></div>
       `
           : ""
-      }
+        }
       <div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0;">
-        ${
-          notice.link
-            ? `
+        ${notice.link
+          ? `
           <button class="form-btn secondary" style="font-size:.85rem;padding:.5rem 1rem;" onclick="window.location.href='${notice.link}'">자세히 보기</button>
         `
-            : ""
+          : ""
         }
         <button style="background:none;border:none;color:var(--light);cursor:pointer;font-size:1.5rem;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all 0.2s;" onmouseover="this.style.background='var(--sage-bg)';this.style.color='var(--sage)'" onmouseout="this.style.background='none';this.style.color='var(--light)'" onclick="document.getElementById('noticeSection').style.display='none'">×</button>
       </div>
@@ -3092,9 +3061,8 @@ if (window.location.pathname.includes("/admin/")) {
     suggestions.innerHTML = matches
       .map(
         (p) => `
-    <div class="search-suggestion-item" onclick="selectSearchSuggestion('${
-      p.name
-    }')">
+    <div class="search-suggestion-item" onclick="selectSearchSuggestion('${p.name
+          }')">
       <span style="font-weight:500;">${highlightMatch(p.name, query)}</span>
       <span style="font-size:.8rem;color:var(--light);">₩${p.price.toLocaleString()}</span>
     </div>
@@ -3283,17 +3251,17 @@ if (window.location.pathname.includes("/admin/")) {
           <p style="font-weight:500;margin-bottom:1rem">추천 제품</p>
           <div class="recommended-products">
             ${Array(4)
-              .fill(0)
-              .map(
-                () => `
+          .fill(0)
+          .map(
+            () => `
               <div class="recommended-item" style="opacity:0.7;">
                 <div class="recommended-item-image" style="background:linear-gradient(90deg, var(--sage-lighter) 25%, rgba(255,255,255,0.5) 50%, var(--sage-lighter) 75%);background-size:200% 100%;animation:skeleton-loading 1.5s ease-in-out infinite;width:60px;height:80px;border-radius:8px;margin:0 auto 0.8rem;"></div>
                 <div style="height:1rem;background:var(--sage-lighter);border-radius:4px;margin:0.5rem 0;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
                 <div style="height:0.8rem;background:var(--sage-lighter);border-radius:4px;margin:0.25rem 0;width:60%;margin-left:auto;margin-right:auto;animation:skeleton-loading 1.5s ease-in-out infinite;"></div>
               </div>
             `
-              )
-              .join("")}
+          )
+          .join("")}
           </div>
           <button class="form-btn primary" onclick="closeModal('testModal')" style="opacity:0.5;pointer-events:none;">쇼핑 계속하기</button>
         </div>
@@ -3492,20 +3460,17 @@ if (window.location.pathname.includes("/admin/")) {
 
               return `
               <div class="recommended-item" onclick="${onClickHandler}" style="cursor:pointer;">
-                <div class="recommended-item-image"${
-                  imageStyle ? ` style="${imageStyle}"` : ""
+                <div class="recommended-item-image"${imageStyle ? ` style="${imageStyle}"` : ""
                 }></div>
                 <p class="recommended-item-name">${product.name || ""}</p>
-                ${
-                  product.variants && product.variants.length > 0
-                    ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants
-                        .map((v) => v.volume || "")
-                        .filter((v) => v)
-                        .join(", ")}</p>`
-                    : ""
+                ${product.variants && product.variants.length > 0
+                  ? `<p class="recommended-item-volume" style="font-size:0.7rem;color:var(--light);margin:0.25rem 0;">${product.variants
+                    .map((v) => v.volume || "")
+                    .filter((v) => v)
+                    .join(", ")}</p>`
+                  : ""
                 }
-                <p class="recommended-item-type">${
-                  product.type || product.category || ""
+                <p class="recommended-item-type">${product.type || product.category || ""
                 }</p>
               </div>
             `;
@@ -3531,14 +3496,14 @@ if (window.location.pathname.includes("/admin/")) {
     body.innerHTML = `
       <div class="test-progress">
         ${testQuestions
-          .map(
-            (_, i) => `
+        .map(
+          (_, i) => `
           <div class="test-progress-bar
             ${i < currentTestStep ? "completed" : ""}
             ${i === currentTestStep ? "active" : ""}"></div>
         `
-          )
-          .join("")}
+        )
+        .join("")}
       </div>
   
       <div class="test-question">
@@ -3548,18 +3513,17 @@ if (window.location.pathname.includes("/admin/")) {
   
       <div class="test-options">
         ${q.options
-          .map(
-            (opt, i) => `
+        .map(
+          (opt, i) => `
           <button
-            class="test-option ${
-              testAnswers[currentTestStep] === i ? "selected" : ""
+            class="test-option ${testAnswers[currentTestStep] === i ? "selected" : ""
             }"
             onclick="selectTestOption(${i})">
             ${opt}
           </button>
         `
-          )
-          .join("")}
+        )
+        .join("")}
       </div>
   
       <div class="test-nav">
@@ -3854,40 +3818,35 @@ if (window.location.pathname.includes("/admin/")) {
 
             return `
           <div style="display:flex;flex-direction:column;align-items:center;">
-            <button class="option-btn ${isSelected ? "selected" : ""} ${
-              isOutOfStock ? "disabled" : ""
-            }" 
+            <button class="option-btn ${isSelected ? "selected" : ""} ${isOutOfStock ? "disabled" : ""
+              }" 
                     data-variant-id="${v.id}"
-                    onclick="${
-                      isOutOfStock
-                        ? ""
-                        : `selectProductVariant(this, ${v.id}, '${v.volume}', ${v.price}, ${stock})`
-                    }"
+                    onclick="${isOutOfStock
+                ? ""
+                : `selectProductVariant(this, ${v.id}, '${v.volume}', ${v.price}, ${stock})`
+              }"
                     ${isOutOfStock ? "disabled" : ""}
-                    style="padding:.6rem 1.2rem;border:1px solid ${
-                      isOutOfStock
-                        ? "#ccc"
-                        : isSelected
-                        ? "var(--sage)"
-                        : "var(--border)"
-                    };
-                           background:${
-                             isOutOfStock
-                               ? "#f5f5f5"
-                               : isSelected
-                               ? "var(--sage-bg)"
-                               : "#fff"
-                           };
+                    style="padding:.6rem 1.2rem;border:1px solid ${isOutOfStock
+                ? "#ccc"
+                : isSelected
+                  ? "var(--sage)"
+                  : "var(--border)"
+              };
+                           background:${isOutOfStock
+                ? "#f5f5f5"
+                : isSelected
+                  ? "var(--sage-bg)"
+                  : "#fff"
+              };
                            opacity:${isOutOfStock ? "0.6" : "1"};">
               ${v.volume} - ₩${v.price.toLocaleString()}
             </button>
-            ${
-              stock <= 0
+            ${stock <= 0
                 ? '<span style="font-size:.7rem;color:#e74c3c;margin-top:.25rem;">품절</span>'
                 : stock > 0 && stock <= 5
-                ? `<span style="font-size:.7rem;color:#e74c3c;margin-top:.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${stock}개)</span>`
-                : ""
-            }
+                  ? `<span style="font-size:.7rem;color:#e74c3c;margin-top:.25rem;font-weight:500;">⚠️ 품절임박 (재고: ${stock}개)</span>`
+                  : ""
+              }
           </div>
         `;
           })
@@ -3933,9 +3892,8 @@ if (window.location.pathname.includes("/admin/")) {
       }
     }
 
-    ratingEl.textContent = `${currentProduct.rating || 0} (${
-      currentProduct.reviews || 0
-    }개 리뷰)`;
+    ratingEl.textContent = `${currentProduct.rating || 0} (${currentProduct.reviews || 0
+      }개 리뷰)`;
     descEl.textContent = currentProduct.desc || "";
 
     // 상세 이미지
@@ -4057,14 +4015,13 @@ if (window.location.pathname.includes("/admin/")) {
                 <span class="review-user">${r.user}</span>
                 <span class="review-date">${r.date}</span>
               </div>
-              ${
-                isMyReview
-                  ? `<div style="display:flex;align-items:center;gap:.5rem;">
+              ${isMyReview
+              ? `<div style="display:flex;align-items:center;gap:.5rem;">
                       <button style="background:var(--rose);color:#fff;border:none;padding:.3rem .6rem;border-radius:4px;font-size:.75rem;cursor:pointer;" onclick="deleteMyReview(${r.id}, ${currentProduct.id})">삭제</button>
                       <span style="font-size:.7rem;color:var(--sage);">내 리뷰</span>
                     </div>`
-                  : ""
-              }
+              : ""
+            }
             </div>
             <div class="review-stars">
               ${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}
@@ -4222,8 +4179,7 @@ if (window.location.pathname.includes("/admin/")) {
     // 재고가 숫자인 경우에만 체크 (null이나 undefined면 무제한으로 간주)
     if (typeof stock === "number" && stock > 0 && newQty > stock) {
       alert(
-        `재고가 부족합니다. (현재 재고: ${stock}개, 장바구니: ${currentQty}개)\n최대 ${
-          stock - currentQty
+        `재고가 부족합니다. (현재 재고: ${stock}개, 장바구니: ${currentQty}개)\n최대 ${stock - currentQty
         }개까지 담을 수 있습니다.`
       );
       return;
@@ -4304,8 +4260,8 @@ if (window.location.pathname.includes("/admin/")) {
     renderCart();
     alert(
       currentProduct.name +
-        (volume ? ` (${volume})` : "") +
-        "이(가) 장바구니에 담겼습니다!"
+      (volume ? ` (${volume})` : "") +
+      "이(가) 장바구니에 담겼습니다!"
     );
   }
 
@@ -4420,22 +4376,20 @@ if (window.location.pathname.includes("/admin/")) {
     cartBody.innerHTML = `
       <div class="cart-items">
         ${cart
-          .map(
-            (item, index) => `
+        .map(
+          (item, index) => `
           <div class="cart-item">
-            <div class="cart-item-image" style="background-image:url('${
-              item.imageUrl || ""
+            <div class="cart-item-image" style="background-image:url('${item.imageUrl || ""
             }');background-size:cover;background-position:center;"></div>
             <div class="cart-item-info">
               <p class="cart-item-name">${item.name}</p>
-              ${
-                item.volume
-                  ? `<p class="cart-item-option">${item.volume}</p>`
-                  : ""
-              }
+              ${item.volume
+              ? `<p class="cart-item-option">${item.volume}</p>`
+              : ""
+            }
               <p class="cart-item-price">₩${(
-                item.price * item.qty
-              ).toLocaleString()}</p>
+              item.price * item.qty
+            ).toLocaleString()}</p>
               <div class="cart-item-qty">
                 <button class="qty-btn" onclick="changeQty(${index}, -1)">−</button>
                 <span>${item.qty}</span>
@@ -4445,8 +4399,8 @@ if (window.location.pathname.includes("/admin/")) {
             </div>
           </div>
         `
-          )
-          .join("")}
+        )
+        .join("")}
       </div>
   
       <div class="cart-summary">
@@ -4456,17 +4410,15 @@ if (window.location.pathname.includes("/admin/")) {
         </div>
         <div class="cart-row">
           <span>배송비</span>
-          <span>${
-            shipping === 0 ? "무료" : "₩" + shipping.toLocaleString()
-          }</span>
+          <span>${shipping === 0 ? "무료" : "₩" + shipping.toLocaleString()
+      }</span>
         </div>
-        ${
-          subtotal < 50000
-            ? `<p style="font-size:.75rem;color:var(--rose);margin-top:.5rem">
+        ${subtotal < 50000
+        ? `<p style="font-size:.75rem;color:var(--rose);margin-top:.5rem">
                 ₩${(50000 - subtotal).toLocaleString()} 추가 시 무료배송!
               </p>`
-            : ""
-        }
+        : ""
+      }
         <div class="cart-row total">
           <span>총 결제금액</span>
           <span>₩${total.toLocaleString()}</span>
@@ -4665,9 +4617,8 @@ if (window.location.pathname.includes("/admin/")) {
     const couponName = document.getElementById("couponName");
     if (couponInfo && couponName) {
       couponInfo.style.display = "block";
-      couponName.textContent = `${
-        result.coupon.name
-      } (-₩${discount.toLocaleString()})`;
+      couponName.textContent = `${result.coupon.name
+        } (-₩${discount.toLocaleString()})`;
     }
 
     updateCheckoutSummary();
@@ -5431,7 +5382,7 @@ if (window.location.pathname.includes("/admin/")) {
           console.error("쿠폰 사용 실패:", couponUseData.message);
           alert(
             "쿠폰 사용에 실패했습니다: " +
-              (couponUseData.message || "알 수 없는 오류")
+            (couponUseData.message || "알 수 없는 오류")
           );
           return; // 쿠폰 사용 실패 시 주문 중단
         } else {
@@ -5607,7 +5558,7 @@ if (window.location.pathname.includes("/admin/")) {
             );
             alert(
               "주문 정보 저장에 실패했습니다. 다시 시도해주세요: " +
-                (saveToPaymentOrdersResult.message || "알 수 없는 오류")
+              (saveToPaymentOrdersResult.message || "알 수 없는 오류")
             );
             return;
           }
@@ -5620,7 +5571,7 @@ if (window.location.pathname.includes("/admin/")) {
           );
           alert(
             "주문 정보 저장 중 오류가 발생했습니다: " +
-              (error.message || "알 수 없는 오류")
+            (error.message || "알 수 없는 오류")
           );
           return;
         }
@@ -5737,7 +5688,7 @@ if (window.location.pathname.includes("/admin/")) {
             console.error("토스페이먼츠 결제위젯 오류:", paymentError);
             alert(
               "결제창을 열 수 없습니다: " +
-                (paymentError.message || "알 수 없는 오류")
+              (paymentError.message || "알 수 없는 오류")
             );
             return;
           }
@@ -5788,7 +5739,7 @@ if (window.location.pathname.includes("/admin/")) {
             console.error("토스페이먼츠 결제창 오류:", paymentError);
             alert(
               "결제창을 열 수 없습니다: " +
-                (paymentError.message || "알 수 없는 오류")
+              (paymentError.message || "알 수 없는 오류")
             );
             return;
           }
@@ -5849,7 +5800,7 @@ if (window.location.pathname.includes("/admin/")) {
               console.error("[Payment] v1 형식 호출도 실패:", v1Error);
               alert(
                 "결제창을 열 수 없습니다: " +
-                  (v1Error.message || v2Error.message || "알 수 없는 오류")
+                (v1Error.message || v2Error.message || "알 수 없는 오류")
               );
               return;
             }
@@ -5867,9 +5818,9 @@ if (window.location.pathname.includes("/admin/")) {
           );
           alert(
             "결제 시스템을 사용할 수 없습니다.\n\n" +
-              "토스페이먼츠 개발자센터에서 올바른 클라이언트 키를 확인해주세요.\n" +
-              "- 결제위젯: 결제위젯 연동 키 필요\n" +
-              "- 결제창: API 개별 연동 키 필요"
+            "토스페이먼츠 개발자센터에서 올바른 클라이언트 키를 확인해주세요.\n" +
+            "- 결제위젯: 결제위젯 연동 키 필요\n" +
+            "- 결제창: API 개별 연동 키 필요"
           );
           return;
         }
@@ -5903,8 +5854,8 @@ if (window.location.pathname.includes("/admin/")) {
       const itemsArray = Array.isArray(order.items)
         ? order.items
         : order.items
-        ? Object.values(order.items)
-        : [];
+          ? Object.values(order.items)
+          : [];
 
       // WAF 우회: A 방법 - 중립적 키 사용 (on/it/cu/pm/tt)
       const orderData = {
@@ -6046,7 +5997,7 @@ if (window.location.pathname.includes("/admin/")) {
           );
           alert(
             saveToPaymentOrdersResult.message ||
-              "주문 저장 중 오류가 발생했습니다. 다시 시도해주세요."
+            "주문 저장 중 오류가 발생했습니다. 다시 시도해주세요."
           );
           return;
         }
@@ -6119,7 +6070,7 @@ if (window.location.pathname.includes("/admin/")) {
           });
           alert(
             result.message ||
-              "주문 저장 중 오류가 발생했습니다. 다시 시도해주세요."
+            "주문 저장 중 오류가 발생했습니다. 다시 시도해주세요."
           );
           return;
         }
@@ -6128,9 +6079,9 @@ if (window.location.pathname.includes("/admin/")) {
         console.log("[Order] ✅ 무통장 입금 주문 저장 성공:", result);
         console.log(
           "[Order] ✅ DB 저장 확인: orderId=" +
-            (result.orderId || "N/A") +
-            ", orderNumber=" +
-            (result.orderNumber || "N/A")
+          (result.orderId || "N/A") +
+          ", orderNumber=" +
+          (result.orderNumber || "N/A")
         );
 
         // 주문 완료 모달 표시
@@ -6154,7 +6105,7 @@ if (window.location.pathname.includes("/admin/")) {
         });
         alert(
           "주문 저장 중 오류가 발생했습니다: " +
-            (error.message || "알 수 없는 오류")
+          (error.message || "알 수 없는 오류")
         );
         return;
       }
@@ -6205,7 +6156,7 @@ if (window.location.pathname.includes("/admin/")) {
     try {
       const stored = localStorage.getItem(ORDER_DETAILS_KEY);
       if (stored) orderDetails = JSON.parse(stored);
-    } catch {}
+    } catch { }
     orderDetails[orderId] = order;
     localStorage.setItem(ORDER_DETAILS_KEY, JSON.stringify(orderDetails));
 
@@ -6401,7 +6352,7 @@ if (window.location.pathname.includes("/admin/")) {
         const stored = localStorage.getItem(ORDER_DETAILS_KEY);
         if (stored) orderDetails = JSON.parse(stored);
         order = orderDetails[orderId];
-      } catch {}
+      } catch { }
     }
 
     if (!order) {
@@ -6443,57 +6394,50 @@ if (window.location.pathname.includes("/admin/")) {
             orderItems = localOrder.items;
           }
         }
-      } catch {}
+      } catch { }
     }
 
     body.innerHTML = `
     <div style="background:var(--sage-bg);padding:1rem;border-radius:8px;margin-bottom:1.5rem;">
       <p style="font-weight:600;color:var(--sage);margin-bottom:.5rem;">주문 상태</p>
-      <p style="font-size:1.1rem;color:var(--mid);"><span class="status-badge ${
-        order.status === "결제완료" ||
+      <p style="font-size:1.1rem;color:var(--mid);"><span class="status-badge ${order.status === "결제완료" ||
         order.status === "paid" ||
         order.status === "배송완료" ||
         order.status === "delivered"
-          ? "answered"
-          : order.status === "배송준비중" ||
-            order.status === "preparing" ||
-            order.status === "배송중" ||
-            order.status === "shipping"
+        ? "answered"
+        : order.status === "배송준비중" ||
+          order.status === "preparing" ||
+          order.status === "배송중" ||
+          order.status === "shipping"
           ? "answered"
           : order.status === "취소" || order.status === "cancelled"
-          ? "waiting"
-          : order.status === "취소요청" || order.status === "cancel_requested"
-          ? "waiting"
-          : "waiting"
+            ? "waiting"
+            : order.status === "취소요청" || order.status === "cancel_requested"
+              ? "waiting"
+              : "waiting"
       }">${order.status || "결제대기"}</span></p>
-      <p style="font-size:.85rem;color:var(--light);margin-top:.5rem;">주문일: ${
-        order.orderedAt || order.createdAt || ""
+      <p style="font-size:.85rem;color:var(--light);margin-top:.5rem;">주문일: ${order.orderedAt || order.createdAt || ""
       }</p>
     </div>
     
     <div class="checkout-section" style="margin-bottom:1.5rem;">
       <p class="checkout-section-title">주문 상품</p>
       <div style="display:flex;flex-direction:column;gap:.75rem;">
-        ${
-          orderItems.length > 0
-            ? orderItems
-                .map(
-                  (item) => `
+        ${orderItems.length > 0
+        ? orderItems
+          .map(
+            (item) => `
           <div style="display:flex;gap:1rem;padding:.75rem;background:var(--sage-bg);border-radius:8px;">
-            <div style="width:80px;height:80px;background:${
-              item.imageUrl || item.image
+            <div style="width:80px;height:80px;background:${item.imageUrl || item.image
                 ? `url(${item.imageUrl || item.image})`
                 : "linear-gradient(135deg,var(--sage-lighter),var(--sage))"
-            };background-size:cover;background-position:center;border-radius:8px;flex-shrink:0;"></div>
+              };background-size:cover;background-position:center;border-radius:8px;flex-shrink:0;"></div>
             <div style="flex:1;">
-              <p style="font-weight:500;margin-bottom:.25rem;">${
-                item.name || item.product_name || ""
+              <p style="font-weight:500;margin-bottom:.25rem;">${item.name || item.product_name || ""
               }</p>
-              <p style="font-size:.85rem;color:var(--light);margin-bottom:.25rem;">${
-                item.size || ""
+              <p style="font-size:.85rem;color:var(--light);margin-bottom:.25rem;">${item.size || ""
               } ${item.type || ""}</p>
-              <p style="font-size:.9rem;color:var(--mid);">수량: ${
-                item.qty || item.quantity || 1
+              <p style="font-size:.9rem;color:var(--mid);">수량: ${item.qty || item.quantity || 1
               }개</p>
               <p style="font-size:1rem;color:var(--sage);font-weight:600;margin-top:.25rem;">₩${(
                 (item.price || 0) * (item.qty || item.quantity || 1)
@@ -6501,34 +6445,31 @@ if (window.location.pathname.includes("/admin/")) {
             </div>
           </div>
         `
-                )
-                .join("")
-            : '<p style="text-align:center;color:var(--light);padding:1rem;">주문 상품 정보를 불러올 수 없습니다.</p>'
-        }
+          )
+          .join("")
+        : '<p style="text-align:center;color:var(--light);padding:1rem;">주문 상품 정보를 불러올 수 없습니다.</p>'
+      }
       </div>
     </div>
     
     <div class="checkout-section" style="margin-bottom:1.5rem;">
       <p class="checkout-section-title">배송 정보</p>
       <div style="background:var(--sage-bg);padding:1rem;border-radius:8px;">
-        <p style="margin-bottom:.5rem;"><strong>받으시는 분:</strong> ${
-          order.customer?.name ||
-          order.customer_name ||
-          order.shipping_name ||
-          ""
-        }</p>
-        <p style="margin-bottom:.5rem;"><strong>연락처:</strong> ${
-          order.customer?.phone ||
-          order.customer_phone ||
-          order.shipping_phone ||
-          ""
-        }</p>
-        <p><strong>주소:</strong> ${
-          order.customer?.address ||
-          order.customer_address ||
-          order.shipping_address ||
-          ""
-        }</p>
+        <p style="margin-bottom:.5rem;"><strong>받으시는 분:</strong> ${order.customer?.name ||
+      order.customer_name ||
+      order.shipping_name ||
+      ""
+      }</p>
+        <p style="margin-bottom:.5rem;"><strong>연락처:</strong> ${order.customer?.phone ||
+      order.customer_phone ||
+      order.shipping_phone ||
+      ""
+      }</p>
+        <p><strong>주소:</strong> ${order.customer?.address ||
+      order.customer_address ||
+      order.shipping_address ||
+      ""
+      }</p>
       </div>
     </div>
     
@@ -6537,33 +6478,30 @@ if (window.location.pathname.includes("/admin/")) {
       <div class="cart-row">
         <span>상품 금액</span>
         <span>₩${(
-          (order.payment?.subtotal || order.total || 0) -
-          (order.payment?.shipping || 3000)
-        ).toLocaleString()}</span>
+        (order.payment?.subtotal || order.total || 0) -
+        (order.payment?.shipping || 3000)
+      ).toLocaleString()}</span>
       </div>
       <div class="cart-row">
         <span>배송비</span>
-        <span>${
-          (order.payment?.shipping || 3000) === 0
-            ? "무료"
-            : "₩" + (order.payment?.shipping || 3000).toLocaleString()
-        }</span>
+        <span>${(order.payment?.shipping || 3000) === 0
+        ? "무료"
+        : "₩" + (order.payment?.shipping || 3000).toLocaleString()
+      }</span>
       </div>
       <div class="cart-row total">
         <span>총 결제금액</span>
         <span>₩${(
-          order.payment?.total ||
-          order.total ||
-          0
-        ).toLocaleString()}</span>
+        order.payment?.total ||
+        order.total ||
+        0
+      ).toLocaleString()}</span>
       </div>
-      <p style="font-size:.85rem;color:var(--light);margin-top:.5rem;">결제 방법: ${
-        order.payment?.method === "bank" ? "무통장 입금" : "카드 결제"
+      <p style="font-size:.85rem;color:var(--light);margin-top:.5rem;">결제 방법: ${order.payment?.method === "bank" ? "무통장 입금" : "카드 결제"
       }</p>
     </div>
     
-    ${
-      order.payment.method === "bank" && order.status === "결제대기"
+    ${order.payment.method === "bank" && order.status === "결제대기"
         ? `
     <div style="background:var(--rose-bg, #f5ebe8);padding:1rem;border-radius:8px;margin-bottom:1.5rem;border:1px solid var(--rose-lighter, #f8dde1);">
       <p style="font-weight:600;color:var(--rose);margin-bottom:.5rem;">입금 계좌 안내</p>
@@ -6572,104 +6510,90 @@ if (window.location.pathname.includes("/admin/")) {
     </div>
     `
         : ""
-    }
+      }
     
-    ${
-      order.status !== "결제대기" &&
-      order.status !== "주문취소" &&
-      order.tracking
+    ${order.status !== "결제대기" &&
+        order.status !== "주문취소" &&
+        order.tracking
         ? `
     <div class="checkout-section" style="margin-bottom:1.5rem;">
       <p class="checkout-section-title">배송 추적</p>
       <div style="background:var(--sage-bg);padding:1rem;border-radius:8px;">
-        ${
-          order.tracking.number
-            ? `
+        ${order.tracking.number
+          ? `
           <div style="margin-bottom:1rem;">
             <p style="font-size:.85rem;color:var(--light);margin-bottom:.25rem;">운송장 번호</p>
-            <p style="font-size:1.1rem;font-weight:600;color:var(--sage);">${
-              order.tracking.number
-            }</p>
-            <p style="font-size:.85rem;color:var(--light);margin-top:.25rem;">${
-              order.tracking.carrier || "CJ대한통운"
-            }</p>
+            <p style="font-size:1.1rem;font-weight:600;color:var(--sage);">${order.tracking.number
+          }</p>
+            <p style="font-size:.85rem;color:var(--light);margin-top:.25rem;">${order.tracking.carrier || "CJ대한통운"
+          }</p>
           </div>
         `
-            : ""
+          : ""
         }
         <div style="margin-top:1rem;">
           <p style="font-size:.85rem;color:var(--light);margin-bottom:.75rem;">배송 현황</p>
-          ${
-            order.tracking.history
-              ? order.tracking.history
-                  .map(
-                    (h, idx) => `
-            <div style="display:flex;gap:1rem;margin-bottom:.75rem;position:relative;${
-              idx < order.tracking.history.length - 1
-                ? "padding-bottom:.75rem;border-left:2px solid var(--border);margin-left:.5rem;padding-left:1rem;"
-                : ""
-            }">
-              <div style="width:8px;height:8px;background:${
-                idx === order.tracking.history.length - 1
+          ${order.tracking.history
+          ? order.tracking.history
+            .map(
+              (h, idx) => `
+            <div style="display:flex;gap:1rem;margin-bottom:.75rem;position:relative;${idx < order.tracking.history.length - 1
+                  ? "padding-bottom:.75rem;border-left:2px solid var(--border);margin-left:.5rem;padding-left:1rem;"
+                  : ""
+                }">
+              <div style="width:8px;height:8px;background:${idx === order.tracking.history.length - 1
                   ? "var(--sage)"
                   : "var(--border)"
-              };border-radius:50%;position:absolute;left:-4px;top:4px;"></div>
+                };border-radius:50%;position:absolute;left:-4px;top:4px;"></div>
               <div style="flex:1;">
-                <p style="font-weight:500;color:var(--mid);margin-bottom:.25rem;">${
-                  h.message
+                <p style="font-weight:500;color:var(--mid);margin-bottom:.25rem;">${h.message
                 }</p>
-                <p style="font-size:.75rem;color:var(--light);">${h.date} ${
-                      h.time || ""
-                    }</p>
+                <p style="font-size:.75rem;color:var(--light);">${h.date} ${h.time || ""
+                }</p>
               </div>
             </div>
           `
-                  )
-                  .join("")
-              : ""
-          }
+            )
+            .join("")
+          : ""
+        }
         </div>
-        ${
-          order.tracking.number
-            ? `
+        ${order.tracking.number
+          ? `
           <button class="form-btn secondary" style="margin-top:1rem;width:100%;" onclick="window.open('https://www.cjlogistics.com/ko/tool/parcel/tracking?gnbInvcNo=${order.tracking.number}', '_blank')">배송 조회하기</button>
         `
-            : ""
+          : ""
         }
       </div>
     </div>
     `
         : ""
-    }
+      }
     
     <div style="display:flex;gap:.75rem;">
       <button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderDetailModal')">닫기</button>
-      ${
-        (order.status === "결제대기" || order.status === "pending") &&
+      ${(order.status === "결제대기" || order.status === "pending") &&
         !(order.cancelRequested === true || order.cancelRequested === 1)
-          ? `<button class="form-btn secondary" style="flex:1;" onclick="cancelOrder('${orderId}')">주문 취소</button>`
-          : ""
+        ? `<button class="form-btn secondary" style="flex:1;" onclick="cancelOrder('${orderId}')">주문 취소</button>`
+        : ""
       }
-      ${
-        (order.status === "결제완료" ||
-          order.status === "paid" ||
-          order.status === "배송준비중" ||
-          order.status === "preparing") &&
+      ${(order.status === "결제완료" ||
+        order.status === "paid" ||
+        order.status === "배송준비중" ||
+        order.status === "preparing") &&
         !(order.cancelRequested === true || order.cancelRequested === 1)
-          ? `<button class="form-btn secondary" style="flex:1;" onclick="cancelOrder('${orderId}')">주문 취소 요청</button>`
-          : ""
+        ? `<button class="form-btn secondary" style="flex:1;" onclick="cancelOrder('${orderId}')">주문 취소 요청</button>`
+        : ""
       }
-      ${
-        (order.cancelRequested === true || order.cancelRequested === 1) &&
+      ${(order.cancelRequested === true || order.cancelRequested === 1) &&
         order.status !== "취소" &&
         order.status !== "cancelled"
-          ? `<div style="padding:0.75rem;background:var(--rose-bg);border-radius:8px;text-align:center;color:var(--rose);font-size:0.9rem;">⚠ 취소 요청 중입니다. 관리자 승인을 기다리고 있습니다.</div>`
-          : ""
+        ? `<div style="padding:0.75rem;background:var(--rose-bg);border-radius:8px;text-align:center;color:var(--rose);font-size:0.9rem;">⚠ 취소 요청 중입니다. 관리자 승인을 기다리고 있습니다.</div>`
+        : ""
       }
-      ${
-        order.status === "배송완료"
-          ? `<button class="form-btn secondary" style="flex:1;" onclick="requestReturnExchange('${orderId}')">반품/교환 신청</button>`
-          : ""
+      ${order.status === "배송완료"
+        ? `<button class="form-btn secondary" style="flex:1;" onclick="requestReturnExchange('${orderId}')">반품/교환 신청</button>`
+        : ""
       }
     </div>
   `;
@@ -6684,7 +6608,7 @@ if (window.location.pathname.includes("/admin/")) {
     try {
       const stored = localStorage.getItem(ORDER_DETAILS_KEY);
       if (stored) orderDetails = JSON.parse(stored);
-    } catch {}
+    } catch { }
 
     const order = orderDetails[orderId];
     if (!order) {
@@ -6722,9 +6646,9 @@ if (window.location.pathname.includes("/admin/")) {
       if (result.ok) {
         alert(
           result.message ||
-            (isPending
-              ? "주문이 취소되었습니다."
-              : "취소 요청이 접수되었습니다. 관리자 승인 후 처리됩니다.")
+          (isPending
+            ? "주문이 취소되었습니다."
+            : "취소 요청이 접수되었습니다. 관리자 승인 후 처리됩니다.")
         );
         closeModal("orderDetailModal");
         // 주문 목록 새로고침 (DB에서 최신 상태 가져오기)
@@ -6834,9 +6758,9 @@ if (window.location.pathname.includes("/admin/")) {
                   console.log("[Order] ✅ 주문이 DB에 저장되었습니다:", result);
                   console.log(
                     "[Order] ✅ DB 저장 확인: orderId=" +
-                      (result.orderId || "N/A") +
-                      ", orderNumber=" +
-                      (result.orderNumber || "N/A")
+                    (result.orderId || "N/A") +
+                    ", orderNumber=" +
+                    (result.orderNumber || "N/A")
                   );
                   // sessionStorage에서 제거
                   sessionStorage.removeItem("pending_order");
@@ -6947,8 +6871,7 @@ if (window.location.pathname.includes("/admin/")) {
     <div style="background:linear-gradient(135deg,var(--sage-bg),#f5ebe8);padding:1.5rem;border-radius:12px;margin-bottom:1.5rem;text-align:center;">
       <div style="font-size:2rem;margin-bottom:.5rem;">✓</div>
       <h3 style="color:var(--sage);font-size:1.2rem;margin-bottom:.5rem;">주문이 정상적으로 접수되었습니다</h3>
-      <p style="font-size:.9rem;color:var(--mid);">주문번호: <strong style="color:var(--sage);">${
-        order.id
+      <p style="font-size:.9rem;color:var(--mid);">주문번호: <strong style="color:var(--sage);">${order.id
       }</strong></p>
     </div>
     
@@ -6956,51 +6879,45 @@ if (window.location.pathname.includes("/admin/")) {
       <p class="checkout-section-title">주문 상품</p>
       <div style="display:flex;flex-direction:column;gap:.75rem;">
         ${(Array.isArray(order.items) ? order.items : [])
-          .map(
-            (item) => `
+        .map(
+          (item) => `
           <div style="display:flex;gap:1rem;padding:.75rem;background:var(--sage-bg);border-radius:8px;">
-            <div style="width:60px;height:60px;background:${
-              item.imageUrl
-                ? `url(${item.imageUrl})`
-                : "linear-gradient(135deg,var(--sage-lighter),var(--sage))"
+            <div style="width:60px;height:60px;background:${item.imageUrl
+              ? `url(${item.imageUrl})`
+              : "linear-gradient(135deg,var(--sage-lighter),var(--sage))"
             };background-size:cover;background-position:center;border-radius:8px;flex-shrink:0;"></div>
             <div style="flex:1;">
               <p style="font-weight:500;margin-bottom:.25rem;">${item.name}</p>
-              <p style="font-size:.85rem;color:var(--light);">${
-                item.size || ""
-              } ${item.type || ""}</p>
-              <p style="font-size:.85rem;color:var(--mid);margin-top:.25rem;">수량: ${
-                item.qty
-              }개 · ₩${(item.price * item.qty).toLocaleString()}</p>
+              <p style="font-size:.85rem;color:var(--light);">${item.size || ""
+            } ${item.type || ""}</p>
+              <p style="font-size:.85rem;color:var(--mid);margin-top:.25rem;">수량: ${item.qty
+            }개 · ₩${(item.price * item.qty).toLocaleString()}</p>
             </div>
           </div>
         `
-          )
-          .join("")}
+        )
+        .join("")}
       </div>
     </div>
     
     <div class="checkout-section" style="margin-bottom:1.5rem;">
       <p class="checkout-section-title">배송 정보</p>
       <div style="background:var(--sage-bg);padding:1rem;border-radius:8px;">
-        <p style="margin-bottom:.5rem;"><strong>받으시는 분:</strong> ${
-          order.customer?.name ||
-          order.customer_name ||
-          order.shipping_name ||
-          ""
-        }</p>
-        <p style="margin-bottom:.5rem;"><strong>연락처:</strong> ${
-          order.customer?.phone ||
-          order.customer_phone ||
-          order.shipping_phone ||
-          ""
-        }</p>
-        <p><strong>주소:</strong> ${
-          order.customer?.address ||
-          order.customer_address ||
-          order.shipping_address ||
-          ""
-        }</p>
+        <p style="margin-bottom:.5rem;"><strong>받으시는 분:</strong> ${order.customer?.name ||
+      order.customer_name ||
+      order.shipping_name ||
+      ""
+      }</p>
+        <p style="margin-bottom:.5rem;"><strong>연락처:</strong> ${order.customer?.phone ||
+      order.customer_phone ||
+      order.shipping_phone ||
+      ""
+      }</p>
+        <p><strong>주소:</strong> ${order.customer?.address ||
+      order.customer_address ||
+      order.shipping_address ||
+      ""
+      }</p>
       </div>
     </div>
     
@@ -7010,28 +6927,25 @@ if (window.location.pathname.includes("/admin/")) {
         <span>상품 금액</span>
         <span>₩${order.payment.subtotal.toLocaleString()}</span>
       </div>
-      ${
-        order.payment.discount > 0
-          ? `
+      ${order.payment.discount > 0
+        ? `
       <div class="cart-row">
         <span>할인 금액</span>
         <span style="color:var(--rose);">-₩${order.payment.discount.toLocaleString()}</span>
       </div>
-      ${
-        order.payment.coupon
+      ${order.payment.coupon
           ? `<p style="font-size:.75rem;color:var(--light);margin-top:.25rem;">쿠폰: ${order.payment.coupon}</p>`
           : ""
-      }
+        }
       `
-          : ""
+        : ""
       }
       <div class="cart-row">
         <span>배송비</span>
-        <span>${
-          order.payment.shipping === 0
-            ? "무료"
-            : "₩" + order.payment.shipping.toLocaleString()
-        }</span>
+        <span>${order.payment.shipping === 0
+        ? "무료"
+        : "₩" + order.payment.shipping.toLocaleString()
+      }</span>
       </div>
       <div class="cart-row total">
         <span>총 결제금액</span>
@@ -7039,8 +6953,7 @@ if (window.location.pathname.includes("/admin/")) {
       </div>
     </div>
     
-    ${
-      order.payment.method === "bank"
+    ${order.payment.method === "bank"
         ? `
     <div style="background:var(--rose-bg, #f5ebe8);padding:1rem;border-radius:8px;margin-bottom:1.5rem;border:1px solid var(--rose-lighter, #f8dde1);">
       <p style="font-weight:600;color:var(--rose);margin-bottom:.5rem;">입금 계좌 안내</p>
@@ -7051,13 +6964,12 @@ if (window.location.pathname.includes("/admin/")) {
     </div>
     `
         : ""
-    }
+      }
     
     <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
-      ${
-        getCurrentUser()
-          ? `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');setTimeout(function(){openMypageTab('orders');}, 100);">주문내역 보기</button>`
-          : `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');window.location.href='pages/order-lookup.php';">주문 조회하기</button>`
+      ${getCurrentUser()
+        ? `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');setTimeout(function(){openMypageTab('orders');}, 100);">주문내역 보기</button>`
+        : `<button class="form-btn ivory" style="flex:1;" onclick="closeModal('orderCompleteModal');window.location.href='pages/order-lookup.php';">주문 조회하기</button>`
       }
       <button class="form-btn primary" style="flex:1;" onclick="closeModal('orderCompleteModal');setTimeout(function(){continueShopping();}, 100);">쇼핑 계속하기</button>
     </div>
@@ -7259,12 +7171,10 @@ if (window.location.pathname.includes("/admin/")) {
               <p class="cart-item-price">₩${p.price.toLocaleString()}</p>
             </div>
             <div style="display:flex;gap:.5rem">
-              <button class="form-btn secondary btn-compact" onclick="removeFromWishlist(${
-                p.id
-              });renderWishlist()">삭제</button>
-              <button class="form-btn primary btn-compact" onclick="openProductFromWishlist(${
-                p.id
-              })">보기</button>
+              <button class="form-btn secondary btn-compact" onclick="removeFromWishlist(${p.id
+            });renderWishlist()">삭제</button>
+              <button class="form-btn primary btn-compact" onclick="openProductFromWishlist(${p.id
+            })">보기</button>
             </div>
           </div>
         </div>
@@ -7693,8 +7603,9 @@ function registerUser(name, email, password) {
         } catch (e) {
           console.error("[Login] JSON parse error:", e);
           throw new Error(
-            "서버 응답을 처리할 수 없습니다. 페이지를 새로고침해주세요."
+            "이메일/비밀번호를 틀렸습니다. 다시 확인해주세요."
           );
+
         }
 
         if (!res.ok) {
@@ -8226,32 +8137,26 @@ function registerUser(name, email, password) {
         <div class="form-group">
           <label class="form-label">등록된 배송지</label>
           <div style="border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden">
-            ${
-              addresses.length
-                ? addresses
-                    .map(
-                      (a, idx) => `
-              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:.75rem;${
-                idx > 0 ? "border-top:1px solid var(--border);" : ""
-              }">
+            ${addresses.length
+              ? addresses
+                .map(
+                  (a, idx) => `
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:.75rem;${idx > 0 ? "border-top:1px solid var(--border);" : ""
+                    }">
                 <div style="flex:1;min-width:0">
-                  <div style="font-weight:500;font-size:.85rem;margin-bottom:.25rem">${
-                    a.label
-                  } · ${a.recipient}</div>
-                  <div style="font-size:.8rem;color:var(--mid);word-break:break-all">${
-                    a.address
-                  }</div>
-                  <div style="font-size:.75rem;color:var(--light);margin-top:.15rem">${
-                    a.phone
-                  }</div>
+                  <div style="font-weight:500;font-size:.85rem;margin-bottom:.25rem">${a.label
+                    } · ${a.recipient}</div>
+                  <div style="font-size:.8rem;color:var(--mid);word-break:break-all">${a.address
+                    }</div>
+                  <div style="font-size:.75rem;color:var(--light);margin-top:.15rem">${a.phone
+                    }</div>
                 </div>
-                <button class="form-btn secondary btn-compact" style="flex-shrink:0;padding:.3rem .6rem;font-size:.75rem" onclick="deleteAddress(${
-                  a.id
-                })">삭제</button>
+                <button class="form-btn secondary btn-compact" style="flex-shrink:0;padding:.3rem .6rem;font-size:.75rem" onclick="deleteAddress(${a.id
+                    })">삭제</button>
               </div>`
-                    )
-                    .join("")
-                : '<div style="padding:1rem;text-align:center;color:var(--light);font-size:.85rem">등록된 배송지가 없습니다.</div>'
+                )
+                .join("")
+              : '<div style="padding:1rem;text-align:center;color:var(--light);font-size:.85rem">등록된 배송지가 없습니다.</div>'
             }
           </div>
         </div>
@@ -8263,19 +8168,15 @@ function registerUser(name, email, password) {
         <div class="form-group">
           <label class="form-label">결제 수단</label>
           <div class="payment-options" style="margin-top:.25rem">
-            <label class="payment-option ${
-              payMethod === "card" ? "selected" : ""
+            <label class="payment-option ${payMethod === "card" ? "selected" : ""
             }" style="display:flex;align-items:center;gap:.8rem">
-              <input type="radio" name="mp_payment" value="card" ${
-                payMethod === "card" ? "checked" : ""
-              }> 카드 결제
+              <input type="radio" name="mp_payment" value="card" ${payMethod === "card" ? "checked" : ""
+            }> 카드 결제
             </label>
-            <label class="payment-option ${
-              payMethod === "bank" ? "selected" : ""
+            <label class="payment-option ${payMethod === "bank" ? "selected" : ""
             }" style="display:flex;align-items:center;gap:.8rem">
-              <input type="radio" name="mp_payment" value="bank" ${
-                payMethod === "bank" ? "checked" : ""
-              }> 무통장 입금
+              <input type="radio" name="mp_payment" value="bank" ${payMethod === "bank" ? "checked" : ""
+            }> 무통장 입금
             </label>
           </div>
           <button class="form-btn primary" onclick="savePaymentMethodFromForm()">결제수단 저장</button>
@@ -8329,26 +8230,23 @@ function registerUser(name, email, password) {
                   .map(
                     (o) => `
               <tr style="cursor:pointer;" onclick="showOrderDetail('${o.id}')">
-                <td style="padding:.6rem .8rem;border-top:1px solid var(--border);color:var(--sage);font-weight:500;">${
-                  o.id
-                }${
-                      (o.cancelRequested === true || o.cancelRequested === 1) &&
-                      o.status === "결제대기"
+                <td style="padding:.6rem .8rem;border-top:1px solid var(--border);color:var(--sage);font-weight:500;">${o.id
+                      }${(o.cancelRequested === true || o.cancelRequested === 1) &&
+                        o.status === "결제대기"
                         ? '<br><span style="color:var(--rose);font-size:0.75rem;">⚠ 취소요청중</span>'
                         : ""
-                    }</td>
+                      }</td>
                 <td style="padding:.6rem .8rem;border-top:1px solid var(--border)">₩${(
-                  o.total || 0
-                ).toLocaleString()}</td>
-                <td style="padding:.6rem .8rem;border-top:1px solid var(--border)"><span class="status-badge ${
-                  o.status === "결제완료" || o.status === "배송완료"
-                    ? "answered"
-                    : o.status === "배송준비중" || o.status === "배송중"
-                    ? "answered"
-                    : o.status === "취소"
-                    ? "waiting"
-                    : "waiting"
-                }">${o.status || "결제대기"}</span></td>
+                        o.total || 0
+                      ).toLocaleString()}</td>
+                <td style="padding:.6rem .8rem;border-top:1px solid var(--border)"><span class="status-badge ${o.status === "결제완료" || o.status === "배송완료"
+                        ? "answered"
+                        : o.status === "배송준비중" || o.status === "배송중"
+                          ? "answered"
+                          : o.status === "취소"
+                            ? "waiting"
+                            : "waiting"
+                      }">${o.status || "결제대기"}</span></td>
               </tr>`
                   )
                   .join("");
@@ -8365,10 +8263,9 @@ function registerUser(name, email, password) {
                       </tr>
                     </thead>
                     <tbody>
-                      ${
-                        rows ||
-                        `<tr><td colspan="3" style="padding:1rem;text-align:center;color:var(--light)">주문 없음</td></tr>`
-                      }
+                      ${rows ||
+                  `<tr><td colspan="3" style="padding:1rem;text-align:center;color:var(--light)">주문 없음</td></tr>`
+                  }
                     </tbody>
                   </table>
                 </div>
@@ -8397,9 +8294,8 @@ function registerUser(name, email, password) {
           errorBody.innerHTML = `
         <div style="text-align:center;padding:2rem;">
           <p style="color:var(--mid);margin-bottom:1rem;">정보를 불러오는 중 오류가 발생했습니다.</p>
-          <p style="color:var(--light);font-size:0.85rem;margin-bottom:1rem;">${
-            error.message || "알 수 없는 오류"
-          }</p>
+          <p style="color:var(--light);font-size:0.85rem;margin-bottom:1rem;">${error.message || "알 수 없는 오류"
+            }</p>
           <button class="form-btn primary" onclick="renderMyPage()">다시 시도</button>
           <button class="form-btn secondary" onclick="closeModal('mypageModal')" style="margin-top:.5rem;">닫기</button>
         </div>
@@ -8766,28 +8662,24 @@ function registerUser(name, email, password) {
           <span class="inquiry-item-title">${inq.title}</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.5rem;">
-          <span class="inquiry-status ${inq.status}">${
-          inq.status === "answered" ? "답변완료" : "답변대기"
-        }</span>
+          <span class="inquiry-status ${inq.status}">${inq.status === "answered" ? "답변완료" : "답변대기"
+          }</span>
           <span class="inquiry-item-date">${inq.createdAt}</span>
         </div>
       </div>
       <div class="inquiry-item-body">
         <p class="inquiry-item-content">${inq.content.replace(
-          /\n/g,
-          "<br>"
-        )}</p>
-        ${
-          inq.orderNo
+            /\n/g,
+            "<br>"
+          )}</p>
+        ${inq.orderNo
             ? `<p class="inquiry-item-meta">주문번호: ${inq.orderNo}</p>`
             : ""
-        }
-        ${
-          inq.answer
+          }
+        ${inq.answer
             ? `
           <div class="inquiry-answer">
-            <p class="inquiry-answer-label">관리자 답변 (${
-              inq.answeredAt || ""
+            <p class="inquiry-answer-label">관리자 답변 (${inq.answeredAt || ""
             })</p>
             <p class="inquiry-answer-content">${inq.answer.replace(
               /\n/g,
@@ -8796,7 +8688,7 @@ function registerUser(name, email, password) {
           </div>
         `
             : ""
-        }
+          }
       </div>
     </div>
   `
@@ -8939,38 +8831,30 @@ function registerUser(name, email, password) {
         const popup = visiblePopups[currentPopupIndex];
         container.innerHTML = `
       <div class="site-popup" style="background:#fff;border-radius:16px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden;">
-        ${
-          popup.imageUrl
-            ? `<div style="width:100%;height:300px;background:var(--sage-lighter);overflow:hidden;position:relative;${
-                popup.link ? "cursor:pointer;" : ""
-              }" ${
-                popup.link
-                  ? `onclick="window.location.href='${popup.link}'"`
-                  : ""
-              }><img src="${
-                popup.imageUrl
-              }" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;"></div>`
+        ${popup.imageUrl
+            ? `<div style="width:100%;height:300px;background:var(--sage-lighter);overflow:hidden;position:relative;${popup.link ? "cursor:pointer;" : ""
+            }" ${popup.link
+              ? `onclick="window.location.href='${popup.link}'"`
+              : ""
+            }><img src="${popup.imageUrl
+            }" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;"></div>`
             : ""
-        }
-        <div style="padding:1.5rem;">
-          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:0.5rem;">${
-            popup.title
-          }</h3>
-          ${
-            popup.content
-              ? `<p style="color:var(--mid);font-size:0.9rem;line-height:1.6;margin-bottom:1rem;">${popup.content}</p>`
-              : ""
           }
-          ${
-            popup.link
-              ? `<a href="${popup.link}" class="form-btn primary" style="display:block;text-align:center;margin-bottom:0.75rem;text-decoration:none;">자세히 보기</a>`
-              : ""
+        <div style="padding:1.5rem;">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:0.5rem;">${popup.title
+          }</h3>
+          ${popup.content
+            ? `<p style="color:var(--mid);font-size:0.9rem;line-height:1.6;margin-bottom:1rem;">${popup.content}</p>`
+            : ""
+          }
+          ${popup.link
+            ? `<a href="${popup.link}" class="form-btn primary" style="display:block;text-align:center;margin-bottom:0.75rem;text-decoration:none;">자세히 보기</a>`
+            : ""
           }
           <div style="display:flex;gap:0.5rem;margin-top:1rem;">
             <button onclick="closeCurrentPopup()" class="form-btn secondary" style="flex:1;">닫기</button>
-            <button onclick="hidePopupWeek(${
-              popup.id
-            })" class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
+            <button onclick="hidePopupWeek(${popup.id
+          })" class="form-btn" style="flex:1;background:transparent;color:var(--light);border:1px solid var(--border);">일주일간 안보기</button>
           </div>
         </div>
       </div>
@@ -9065,8 +8949,7 @@ function registerUser(name, email, password) {
           return Number(c.id) === couponId || c.id === uc.couponId;
         });
         console.log(
-          `  - Looking for coupon ID: ${
-            uc.couponId
+          `  - Looking for coupon ID: ${uc.couponId
           } (${typeof uc.couponId}), converted: ${couponId}`
         );
         console.log(
@@ -9098,22 +8981,20 @@ function registerUser(name, email, password) {
     <div style="margin-bottom:2rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
         <h3 style="font-size:.9rem;color:var(--dark);font-weight:500;">받을 수 있는 쿠폰</h3>
-        <span style="font-size:.75rem;color:var(--light);">${
-          availableCoupons.length
-        }개</span>
+        <span style="font-size:.75rem;color:var(--light);">${availableCoupons.length
+      }개</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:.5rem;">
-        ${
-          availableCoupons.length > 0
-            ? availableCoupons
-                .map((coupon) => {
-                  if (!coupon) return "";
-                  const discountText =
-                    coupon.type === "percent"
-                      ? `${coupon.value || 0}%`
-                      : `₩${(coupon.value || 0).toLocaleString()}`;
-                  const couponName = coupon.name || "쿠폰";
-                  return `
+        ${availableCoupons.length > 0
+        ? availableCoupons
+          .map((coupon) => {
+            if (!coupon) return "";
+            const discountText =
+              coupon.type === "percent"
+                ? `${coupon.value || 0}%`
+                : `₩${(coupon.value || 0).toLocaleString()}`;
+            const couponName = coupon.name || "쿠폰";
+            return `
               <div style="padding:1.25rem;background:linear-gradient(135deg, var(--white) 0%, var(--sage-bg) 100%);border:1px solid var(--sage-lighter);border-radius:12px;display:flex;justify-content:space-between;align-items:stretch;gap:1.25rem;width:100%;box-sizing:border-box;box-shadow:0 2px 8px rgba(95,113,97,0.08);transition:all 0.3s;" onmouseover="this.style.borderColor='var(--sage)';this.style.boxShadow='0 4px 16px rgba(95,113,97,0.2)'" onmouseout="this.style.borderColor='var(--sage-lighter)';this.style.boxShadow='0 2px 8px rgba(95,113,97,0.08)'">
                 <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
@@ -9121,24 +9002,22 @@ function registerUser(name, email, password) {
                       <strong style="color:var(--sage);font-size:1.1rem;white-space:nowrap;font-weight:600;letter-spacing:-0.02em;">${discountText} 할인</strong>
                     </div>
                     <p style="font-weight:600;color:var(--dark);font-size:1rem;margin-bottom:.4rem;word-break:break-word;overflow-wrap:break-word;line-height:1.5;">${couponName}</p>
-                    <p style="font-size:.8rem;color:var(--light);line-height:1.5;">${
-                      coupon.minAmount > 0
-                        ? `최소 ₩${coupon.minAmount.toLocaleString()}`
-                        : "제한없음"
-                    }${coupon.endDate ? ` · ~${coupon.endDate}` : ""}</p>
+                    <p style="font-size:.8rem;color:var(--light);line-height:1.5;">${coupon.minAmount > 0
+                ? `최소 ₩${coupon.minAmount.toLocaleString()}`
+                : "제한없음"
+              }${coupon.endDate ? ` · ~${coupon.endDate}` : ""}</p>
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;flex-shrink:0;">
-                  <button class="form-btn primary" style="padding:.65rem 1.25rem;font-size:.85rem;white-space:nowrap;border-radius:8px;background:var(--sage);color:var(--white);border:none;font-weight:500;transition:all 0.2s;" onclick="receiveCoupon(${
-                    coupon.id || 0
-                  })" onmouseover="this.style.background='var(--sage-hover)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='var(--sage)';this.style.transform='scale(1)'">받기</button>
+                  <button class="form-btn primary" style="padding:.65rem 1.25rem;font-size:.85rem;white-space:nowrap;border-radius:8px;background:var(--sage);color:var(--white);border:none;font-weight:500;transition:all 0.2s;" onclick="receiveCoupon(${coupon.id || 0
+              })" onmouseover="this.style.background='var(--sage-hover)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='var(--sage)';this.style.transform='scale(1)'">받기</button>
                 </div>
               </div>
             `;
-                })
-                .join("")
-            : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">받을 수 있는 쿠폰이 없습니다</p></div>'
-        }
+          })
+          .join("")
+        : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">받을 수 있는 쿠폰이 없습니다</p></div>'
+      }
       </div>
     </div>
     
@@ -9152,24 +9031,22 @@ function registerUser(name, email, password) {
           <div style="margin-bottom:2rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
               <h3 style="font-size:.9rem;color:var(--dark);font-weight:500;">사용 가능한 쿠폰</h3>
-              <span style="font-size:.75rem;color:var(--light);">${
-                availableMyCoupons.length
-              }개</span>
+              <span style="font-size:.75rem;color:var(--light);">${availableMyCoupons.length
+          }개</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:.5rem;">
-              ${
-                availableMyCoupons.length > 0
-                  ? availableMyCoupons
-                      .map((coupon, idx) => {
-                        if (!coupon) return "";
-                        const discountText =
-                          coupon.type === "percent"
-                            ? `${coupon.value || 0}%`
-                            : `₩${(coupon.value || 0).toLocaleString()}`;
-                        const couponName = coupon.name || "쿠폰";
-                        const couponCode = coupon.code || "";
+              ${availableMyCoupons.length > 0
+            ? availableMyCoupons
+              .map((coupon, idx) => {
+                if (!coupon) return "";
+                const discountText =
+                  coupon.type === "percent"
+                    ? `${coupon.value || 0}%`
+                    : `₩${(coupon.value || 0).toLocaleString()}`;
+                const couponName = coupon.name || "쿠폰";
+                const couponCode = coupon.code || "";
 
-                        return `
+                return `
                     <div style="padding:1.25rem;background:linear-gradient(135deg, var(--white) 0%, var(--sage-bg) 100%);border:1px solid var(--sage-lighter);border-radius:12px;width:100%;box-sizing:border-box;box-shadow:0 2px 8px rgba(95,113,97,0.08);transition:all 0.3s;" onmouseover="this.style.borderColor='var(--sage)';this.style.boxShadow='0 4px 16px rgba(95,113,97,0.2)'" onmouseout="this.style.borderColor='var(--sage-lighter)';this.style.boxShadow='0 2px 8px rgba(95,113,97,0.08)'">
                       <div style="display:flex;justify-content:space-between;align-items:stretch;gap:1.25rem;">
                         <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
@@ -9178,64 +9055,58 @@ function registerUser(name, email, password) {
                               <strong style="color:var(--sage);font-size:1.1rem;white-space:nowrap;font-weight:600;letter-spacing:-0.02em;">${discountText} 할인</strong>
                             </div>
                             <p style="font-weight:600;color:var(--dark);font-size:1rem;margin-bottom:.4rem;word-break:break-word;overflow-wrap:break-word;line-height:1.5;">${couponName}</p>
-                            ${
-                              couponCode
-                                ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
-                                : ""
-                            }
-                            ${
-                              coupon.endDate
-                                ? `<p style="font-size:.75rem;color:var(--light);margin-top:.2rem;line-height:1.5;">~ ${coupon.endDate}</p>`
-                                : ""
-                            }
-                            ${
-                              coupon.receivedAt
-                                ? `<p style="font-size:.75rem;color:var(--light);margin-top:.15rem;line-height:1.5;">받은 날짜: ${coupon.receivedAt}</p>`
-                                : ""
-                            }
+                            ${couponCode
+                    ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
+                    : ""
+                  }
+                            ${coupon.endDate
+                    ? `<p style="font-size:.75rem;color:var(--light);margin-top:.2rem;line-height:1.5;">~ ${coupon.endDate}</p>`
+                    : ""
+                  }
+                            ${coupon.receivedAt
+                    ? `<p style="font-size:.75rem;color:var(--light);margin-top:.15rem;line-height:1.5;">받은 날짜: ${coupon.receivedAt}</p>`
+                    : ""
+                  }
                           </div>
                         </div>
                         <div style="display:flex;align-items:center;flex-shrink:0;">
-                          ${
-                            couponCode
-                              ? `
+                          ${couponCode
+                    ? `
                             <button class="form-btn secondary" style="padding:.65rem 1.25rem;font-size:.85rem;white-space:nowrap;border-radius:8px;background:var(--sage);color:var(--white);border:none;font-weight:500;transition:all 0.2s;" onclick="event.stopPropagation();copyCouponCode('${couponCode}')" onmouseover="this.style.background='var(--sage-hover)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='var(--sage)';this.style.transform='scale(1)'">복사</button>
                           `
-                              : ""
-                          }
+                    : ""
+                  }
                         </div>
                       </div>
                     </div>
                   `;
-                      })
-                      .filter((html) => html)
-                      .join("")
-                  : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">사용 가능한 쿠폰이 없습니다</p></div>'
-              }
+              })
+              .filter((html) => html)
+              .join("")
+            : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">사용 가능한 쿠폰이 없습니다</p></div>'
+          }
             </div>
           </div>
           
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
               <h3 style="font-size:.9rem;color:var(--dark);font-weight:500;">사용한 쿠폰</h3>
-              <span style="font-size:.75rem;color:var(--light);">${
-                usedCoupons.length
-              }개</span>
+              <span style="font-size:.75rem;color:var(--light);">${usedCoupons.length
+          }개</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:.5rem;">
-              ${
-                usedCoupons.length > 0
-                  ? usedCoupons
-                      .map((coupon, idx) => {
-                        if (!coupon) return "";
-                        const discountText =
-                          coupon.type === "percent"
-                            ? `${coupon.value || 0}%`
-                            : `₩${(coupon.value || 0).toLocaleString()}`;
-                        const couponName = coupon.name || "쿠폰";
-                        const couponCode = coupon.code || "";
+              ${usedCoupons.length > 0
+            ? usedCoupons
+              .map((coupon, idx) => {
+                if (!coupon) return "";
+                const discountText =
+                  coupon.type === "percent"
+                    ? `${coupon.value || 0}%`
+                    : `₩${(coupon.value || 0).toLocaleString()}`;
+                const couponName = coupon.name || "쿠폰";
+                const couponCode = coupon.code || "";
 
-                        return `
+                return `
                     <div style="padding:1.25rem;background:linear-gradient(135deg, var(--sage-bg) 0%, var(--cloud) 100%);border:1px solid var(--border);border-radius:12px;opacity:0.7;width:100%;box-sizing:border-box;box-shadow:0 2px 8px rgba(95,113,97,0.08);transition:all 0.3s;" onmouseover="this.style.borderColor='var(--sage)';this.style.boxShadow='0 4px 16px rgba(95,113,97,0.2)'" onmouseout="this.style.borderColor='var(--border)';this.style.boxShadow='0 2px 8px rgba(95,113,97,0.08)'">
                       <div style="display:flex;justify-content:space-between;align-items:stretch;gap:1.25rem;">
                         <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
@@ -9245,21 +9116,18 @@ function registerUser(name, email, password) {
                               <span style="font-size:.7rem;color:var(--light);padding:.2rem .5rem;background:var(--border);border-radius:6px;white-space:nowrap;">사용완료</span>
                             </div>
                             <p style="font-weight:600;color:var(--dark);font-size:1rem;margin-bottom:.4rem;word-break:break-word;overflow-wrap:break-word;line-height:1.5;">${couponName}</p>
-                            ${
-                              couponCode
-                                ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
-                                : ""
-                            }
-                            ${
-                              coupon.endDate
-                                ? `<p style="font-size:.75rem;color:var(--light);margin-top:.2rem;line-height:1.5;">~ ${coupon.endDate}</p>`
-                                : ""
-                            }
-                            ${
-                              coupon.receivedAt
-                                ? `<p style="font-size:.75rem;color:var(--light);margin-top:.15rem;line-height:1.5;">받은 날짜: ${coupon.receivedAt}</p>`
-                                : ""
-                            }
+                            ${couponCode
+                    ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
+                    : ""
+                  }
+                            ${coupon.endDate
+                    ? `<p style="font-size:.75rem;color:var(--light);margin-top:.2rem;line-height:1.5;">~ ${coupon.endDate}</p>`
+                    : ""
+                  }
+                            ${coupon.receivedAt
+                    ? `<p style="font-size:.75rem;color:var(--light);margin-top:.15rem;line-height:1.5;">받은 날짜: ${coupon.receivedAt}</p>`
+                    : ""
+                  }
                           </div>
                         </div>
                         <div style="display:flex;align-items:center;flex-shrink:0;">
@@ -9268,11 +9136,11 @@ function registerUser(name, email, password) {
                       </div>
                     </div>
                   `;
-                      })
-                      .filter((html) => html)
-                      .join("")
-                  : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">사용한 쿠폰이 없습니다</p></div>'
-              }
+              })
+              .filter((html) => html)
+              .join("")
+            : '<div style="padding:1.5rem;text-align:center;color:var(--light);background:var(--sage-bg);border-radius:8px;border:1px dashed var(--border);"><p style="font-size:.8rem;">사용한 쿠폰이 없습니다</p></div>'
+          }
             </div>
           </div>
         `;
@@ -9453,8 +9321,7 @@ function registerUser(name, email, password) {
             );
           });
           console.log(
-            `Looking for coupon ID: ${
-              uc.couponId
+            `Looking for coupon ID: ${uc.couponId
             } (${typeof uc.couponId}), found:`,
             coupon
           );
@@ -9496,26 +9363,23 @@ function registerUser(name, email, password) {
               );
 
               return `
-            <div style="padding:1.25rem;background:linear-gradient(135deg, var(--white) 0%, var(--sage-bg) 100%);border:1px solid var(--sage-lighter);border-radius:12px;display:flex;justify-content:space-between;align-items:stretch;gap:1.25rem;cursor:pointer;transition:all 0.3s;width:100%;box-sizing:border-box;box-shadow:0 2px 8px rgba(95,113,97,0.08);" onclick="applyMyCoupon(${
-              coupon.id || 0
-            })" onmouseover="this.style.borderColor='var(--sage)';this.style.boxShadow='0 4px 16px rgba(95,113,97,0.2)'" onmouseout="this.style.borderColor='var(--sage-lighter)';this.style.boxShadow='0 2px 8px rgba(95,113,97,0.08)'">
+            <div style="padding:1.25rem;background:linear-gradient(135deg, var(--white) 0%, var(--sage-bg) 100%);border:1px solid var(--sage-lighter);border-radius:12px;display:flex;justify-content:space-between;align-items:stretch;gap:1.25rem;cursor:pointer;transition:all 0.3s;width:100%;box-sizing:border-box;box-shadow:0 2px 8px rgba(95,113,97,0.08);" onclick="applyMyCoupon(${coupon.id || 0
+                })" onmouseover="this.style.borderColor='var(--sage)';this.style.boxShadow='0 4px 16px rgba(95,113,97,0.2)'" onmouseout="this.style.borderColor='var(--sage-lighter)';this.style.boxShadow='0 2px 8px rgba(95,113,97,0.08)'">
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
                 <div>
                   <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap;">
                     <strong style="color:var(--sage);font-size:1.1rem;white-space:nowrap;font-weight:600;letter-spacing:-0.02em;">${discountText} 할인</strong>
                   </div>
                   <p style="font-weight:600;color:var(--dark);font-size:1rem;margin-bottom:.4rem;word-break:break-word;overflow-wrap:break-word;line-height:1.5;">${couponName}</p>
-                  ${
-                    couponCode
-                      ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
-                      : ""
-                  }
+                  ${couponCode
+                  ? `<p style="font-size:.8rem;color:var(--mid);margin-bottom:.3rem;line-height:1.5;">코드: <code style="font-family:monospace;color:var(--sage);background:var(--white);padding:.25rem .6rem;border-radius:6px;font-size:.8rem;white-space:nowrap;font-weight:500;border:1px solid var(--sage-lighter);">${couponCode}</code></p>`
+                  : ""
+                }
                   <p style="font-size:.85rem;color:var(--light);margin-bottom:.2rem;line-height:1.5;">최대 <strong style="color:var(--sage);font-size:.9rem;">₩${discount.toLocaleString()}</strong> 할인</p>
-                  ${
-                    coupon.minAmount > 0
-                      ? `<p style="font-size:.75rem;color:var(--light);line-height:1.5;">최소 주문금액: ₩${coupon.minAmount.toLocaleString()}</p>`
-                      : ""
-                  }
+                  ${coupon.minAmount > 0
+                  ? `<p style="font-size:.75rem;color:var(--light);line-height:1.5;">최소 주문금액: ₩${coupon.minAmount.toLocaleString()}</p>`
+                  : ""
+                }
                 </div>
               </div>
               <div style="display:flex;align-items:center;flex-shrink:0;">
@@ -9569,9 +9433,8 @@ function registerUser(name, email, password) {
 
     if (couponInfo && couponName) {
       couponInfo.style.display = "block";
-      couponName.textContent = `${
-        result.coupon.name
-      } (-₩${discount.toLocaleString()})`;
+      couponName.textContent = `${result.coupon.name
+        } (-₩${discount.toLocaleString()})`;
     }
 
     if (couponCode) couponCode.value = coupon.code;
