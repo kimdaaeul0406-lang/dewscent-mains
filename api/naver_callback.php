@@ -10,12 +10,20 @@
  * 5. 세션 설정 후 메인 페이지로 리다이렉트
  */
 
-require_once __DIR__ . '/../includes/config.php';
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/db_setup.php';
+// 디버깅용 에러 표시 (문제 해결 후 제거)
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
-// 테이블 자동 생성 (naver_id 컬럼 포함)
-ensure_tables_exist();
+try {
+    require_once __DIR__ . '/../includes/config.php';
+    require_once __DIR__ . '/../includes/db.php';
+    require_once __DIR__ . '/../includes/db_setup.php';
+
+    // 테이블 자동 생성 (naver_id 컬럼 포함)
+    ensure_tables_exist();
+} catch (Exception $e) {
+    die('초기화 오류: ' . $e->getMessage());
+}
 
 // 1. 인가 코드 받기
 $code = $_GET['code'] ?? '';
