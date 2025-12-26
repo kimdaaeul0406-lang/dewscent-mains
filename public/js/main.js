@@ -8165,26 +8165,41 @@ function registerUser(name, email, password) {
 
         if (mypageCurrentTab === "profile") {
           content = `
-        <div class="form-group">
-          <label class="form-label">이름</label>
-          <div class="form-input" style="background:#fff">${
-            mergedProfile.name || ""
-          }</div>
+        <!-- 프로필 정보 카드 -->
+        <div style="background:linear-gradient(135deg, var(--sage-bg) 0%, var(--white) 100%);border:1px solid var(--sage-lighter);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;color:var(--white);font-size:1.4rem;font-weight:600;">
+              ${(mergedProfile.name || "U").charAt(0).toUpperCase()}
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:1.2rem;font-weight:600;color:var(--dark);margin-bottom:0.25rem;">${mergedProfile.name || "사용자"}</div>
+              <div style="font-size:0.9rem;color:var(--mid);">${mergedProfile.email || ""}</div>
+            </div>
+          </div>
         </div>
-        <div class="form-group" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">
-          <button class="form-btn secondary" onclick="logoutUser(); closeModal('mypageModal');" style="width: 100%;">
+
+        <!-- 메뉴 버튼들 -->
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <button class="form-btn secondary" onclick="openMypageTab('orders')" style="width:100%;padding:1rem;display:flex;align-items:center;justify-content:space-between;">
+            <span>주문내역 보기</span>
+            <span style="color:var(--light);">→</span>
+          </button>
+          <button class="form-btn secondary" onclick="openMypageTab('coupons')" style="width:100%;padding:1rem;display:flex;align-items:center;justify-content:space-between;">
+            <span>내 쿠폰</span>
+            <span style="color:var(--light);">→</span>
+          </button>
+        </div>
+
+        <!-- 로그아웃 -->
+        <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+          <button class="form-btn secondary" onclick="logoutUser(); closeModal('mypageModal');" style="width:100%;">
             로그아웃
           </button>
         </div>
-        <div class="form-group">
-          <label class="form-label">이메일</label>
-          <div class="form-input" style="background:#fff">${
-            mergedProfile.email || ""
-          }</div>
-        </div>
-        <button class="form-btn secondary" onclick="openMypageTab('orders')">주문내역 보기</button>
-        <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
-          <button class="form-btn" style="background:transparent;color:var(--rose);border:1px solid var(--rose);font-size:0.85rem;" onclick="withdrawUser()">회원 탈퇴</button>
+
+        <!-- 회원 탈퇴 -->
+        <div style="margin-top:1rem;text-align:center;">
+          <button style="background:transparent;border:none;color:var(--light);font-size:0.8rem;cursor:pointer;text-decoration:underline;" onclick="withdrawUser()">회원 탈퇴</button>
         </div>
       `;
         }
