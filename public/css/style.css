@@ -450,12 +450,12 @@ main.visible {
 }
 
 .hamburger {
+  display: none; /* 데스크탑에서 숨김, 모바일에서만 표시 */
   width: 44px;
   height: 44px;
   border: 2px solid var(--border);
   border-radius: 12px;
   background: var(--white);
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -4290,19 +4290,20 @@ body.cart-page .best-section {
     justify-content: center !important;
   }
 
-  /* Hamburger: Petite & Clean */
+  /* Hamburger: 헤더 안에서 오른쪽 배치 */
   .hamburger {
-    position: fixed !important;
-    top: 6px !important;
-    right: 10px !important;
-    z-index: 2005 !important;
+    display: flex !important;
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+    z-index: 100 !important;
     width: 32px !important;
     height: 32px !important;
-    padding: 8px !important;
+    padding: 6px !important;
     border: none !important;
     background: transparent !important;
     cursor: pointer !important;
-    display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4323,5 +4324,10 @@ body.cart-page .best-section {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
+  }
+
+  /* 메인 페이지에서만 검색 섹션 숨기기 */
+  .home-page .search-section {
+    display: none !important;
   }
 }
