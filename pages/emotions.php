@@ -66,8 +66,8 @@ function getUrlEmotion() {
 function getEmotionColor(emotionKey) {
 	const colorMap = {
 		'calm': '#a8d5ba',        // 차분해지고 싶은 날 - 초록색
-		'warm': '#FFCCBC',        // 따뜻함이 필요한 순간 - 딥 오렌지 100
-		'cozy': '#FFCCBC',        // 따뜻함 (cozy) - 딥 오렌지 100
+		'warm': '#FFD6B7',        // 따뜻함이 필요한 순간
+		'cozy': '#FFD6B7',        // 따뜻함 (cozy)
 		'fresh': '#a8d5e2',       // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
 		'romantic': '#f5d5e2',    // 설레는 마음을 담아 - 연한 핑크색
 		'happy': '#f5e2a8',       // 행복한 기분 - 밝은 노란색
