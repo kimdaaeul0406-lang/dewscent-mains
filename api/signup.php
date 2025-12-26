@@ -93,9 +93,9 @@ $exists = db()->fetchOne(
 );
 if ($exists) {
   if ($isAjax) {
-    sendJsonResponse(false, "이미 가입된 이메일입니다.\n로그인 후 이용해주세요.");
+    sendJsonResponse(false, "이미 가입된 이메일입니다. 로그인 후 이용해주세요.");
   } else {
-    redirect_to_index("이미 가입된 이메일입니다.\n로그인 후 이용해주세요.");
+    redirect_to_index("이미 가입된 이메일입니다. 로그인 후 이용해주세요.");
   }
 }
 
