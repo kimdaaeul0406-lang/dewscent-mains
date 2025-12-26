@@ -3758,8 +3758,9 @@ body.cart-page .best-section {
    ========================================================= */
 @media (max-width: 768px) {
   /* 모바일에서 햄버거 숨기기 (메인/기분으로향찾기 제외) */
-  .hamburger-hidden {
+  .hamburger-mobile.hamburger-hidden {
     display: none !important;
+    visibility: hidden !important;
   }
 
   /* 1) 헤더 아래 줄/띠가 거슬리면: 과한 shadow/라인 제거 */
@@ -3768,9 +3769,9 @@ body.cart-page .best-section {
     border-bottom: 0 !important;
   }
 
-  /* 2) 메인 상단 여백 줄이기 */
+  /* 2) 메인 상단 여백 없애기 */
   main {
-    padding-top: 50px !important;
+    padding-top: 0 !important;
   }
 
   /* 3) 검색 섹션(검색바)이 너무 아래면 → 위로 올리고, 패딩도 정돈 */
@@ -3963,10 +3964,10 @@ body.cart-page .best-section {
     display: none !important;
   }
 
-  /* main 요소의 패딩 유지 (검색바와 햄버거가 보이도록) */
+  /* main 요소의 패딩 없애기 */
   main,
   main.visible {
-    padding-top: 50px !important;
+    padding-top: 0 !important;
     margin-top: 0 !important;
   }
 
