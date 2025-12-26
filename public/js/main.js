@@ -8179,8 +8179,8 @@ function registerUser(name, email, password) {
         <div class="form-group" style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
           <button class="form-btn secondary" onclick="logoutUser(); closeModal('mypageModal');" style="width:100%;">로그아웃</button>
         </div>
-        <div class="form-group" style="margin-top:1rem;">
-          <button class="form-btn" style="width:100%;background:transparent;color:var(--rose);border:1px solid var(--rose);" onclick="withdrawUser()">회원 탈퇴</button>
+        <div style="margin-top:1.5rem;text-align:center;">
+          <button style="background:transparent;border:none;color:var(--light);font-size:0.8rem;cursor:pointer;text-decoration:underline;" onclick="withdrawUser()">회원 탈퇴</button>
         </div>
       `;
         }
