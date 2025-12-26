@@ -9382,6 +9382,8 @@ function registerUser(name, email, password) {
       alert("쿠폰 받기 중 오류가 발생했습니다.");
     }
   }
+  // 함수 정의 직후 전역 노출 (스크립트 오류 방지)
+  window.receiveCoupon = receiveCoupon;
 
   function copyCouponCode(code) {
     navigator.clipboard
