@@ -9581,6 +9581,8 @@ function registerUser(name, email, password) {
     updateCheckoutSummary();
     loadMyCouponsForCheckout(); // 목록 새로고침
   }
+  // 함수 정의 직후 전역 노출 (스크립트 오류 방지)
+  window.applyMyCoupon = applyMyCoupon;
 
   // ───────────────────────────
   // 전역 함수 노출 (HTML onclick에서 호출 가능하도록)
