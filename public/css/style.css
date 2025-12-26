@@ -4351,13 +4351,21 @@ body.cart-page .best-section {
     margin: 0 !important;
   }
 
-  .home-page main {
-    padding-top: 0 !important;
-  }
-
   .home-page .slider-section {
     margin-top: 0 !important;
     padding-top: 0 !important;
+  }
+
+  /* 모바일: 모든 페이지 상단 여백 제거 */
+  main {
+    padding-top: 44px !important;
+  }
+
+  .emotion-page-section,
+  .products-hero,
+  .page-hero {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
   }
 
   /* 모바일 헤더: 로고+햄버거 중앙 정렬 */
