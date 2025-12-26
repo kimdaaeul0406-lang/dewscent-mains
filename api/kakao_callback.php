@@ -96,7 +96,7 @@ try {
                 $user['kakao_id'] = $kakaoId;
             } else {
                 $newUserId = db()->insert(
-                    "INSERT INTO users (name, username, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                    "INSERT INTO users (name, username, email, password, role, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', 'user', ?, ?, NOW())",
                     [$nickname, $nickname, $kakaoEmail, $kakaoId, $profileImage]
                 );
                 $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $kakaoEmail, 'is_admin' => 0];
@@ -104,7 +104,7 @@ try {
         } else {
             $email = 'kakao_' . $kakaoId . '@dewscent.local';
             $newUserId = db()->insert(
-                "INSERT INTO users (name, username, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                "INSERT INTO users (name, username, email, password, role, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', 'user', ?, ?, NOW())",
                 [$nickname, $nickname, $email, $kakaoId, $profileImage]
             );
             $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $email, 'is_admin' => 0];
