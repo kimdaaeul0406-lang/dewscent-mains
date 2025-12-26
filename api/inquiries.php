@@ -19,19 +19,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 $isAdmin = (!empty($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
            !empty($_SESSION['admin_logged_in']);
 
-// 관리자 API 체크 함수
-function ensure_admin_api(): bool {
-    // 두 가지 방식 모두 지원: admin_logged_in 또는 role = 'admin'
-    $isAdmin = (!empty($_SESSION['role']) && $_SESSION['role'] === 'admin') || 
-               !empty($_SESSION['admin_logged_in']);
-    
-    if (!$isAdmin) {
-        http_response_code(401);
-        echo json_encode(['ok' => false, 'message' => '관리자 권한이 필요합니다.'], JSON_UNESCAPED_UNICODE);
-        return false;
-    }
-    return true;
-}
+
 
 switch ($method) {
     case 'GET':
