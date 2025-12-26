@@ -584,10 +584,19 @@ main.visible {
 
 /* 따뜻 - #FFD6B7 */
 .emotion-card.warm .emotion-visual {
-  background: #FFD6B7;
+  background: linear-gradient(135deg, #FFE8D9, #FFD6B7);
 }
 
 .emotion-card.warm:hover {
+  border-color: #FFD6B7;
+}
+
+/* 따뜻(cozy) - #FFD6B7 */
+.emotion-card.cozy .emotion-visual {
+  background: linear-gradient(135deg, #FFE8D9, #FFD6B7);
+}
+
+.emotion-card.cozy:hover {
   border-color: #FFD6B7;
 }
 
