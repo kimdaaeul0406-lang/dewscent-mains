@@ -5,6 +5,8 @@ $showIntro = ($currentPage === 'index.php');
 // pages/ 하위에서 include 된 경우 로고 경로 보정
 $inPages = strpos($_SERVER['PHP_SELF'], '/pages/') !== false;
 $basePrefix = $inPages ? '../' : '';
+// 모바일에서 햄버거 메뉴 표시할 페이지 (메인, 기분으로향찾기)
+$showMobileHamburger = ($currentPage === 'index.php' || $currentPage === 'emotions.php');
 ?>
 
 <script>
@@ -29,8 +31,8 @@ $basePrefix = $inPages ? '../' : '';
         <a href="<?php echo $basePrefix; ?>index.php" class="logo">DewScent</a>
     </div>
 
-    <!-- 모바일 햄버거 메뉴 (모바일에서만 표시) -->
-    <div class="hamburger hamburger-mobile" onclick="toggleMenu()">
+    <!-- 모바일 햄버거 메뉴 (메인/기분으로향찾기 페이지에서만 표시) -->
+    <div class="hamburger hamburger-mobile<?php echo $showMobileHamburger ? '' : ' hamburger-hidden'; ?>" onclick="toggleMenu()">
         <span></span><span></span><span></span>
     </div>
 
