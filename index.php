@@ -31,7 +31,7 @@ $pageTitle = "DewScent | 당신의 향기를 찾아서";
     <link rel="stylesheet" href="public/css/style.css?v=<?php echo time(); ?>">
 
 </head>
-<body>
+<body class="home-page">
 
     <?php include __DIR__ . '/includes/header.php'; ?>
 
