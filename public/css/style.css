@@ -4356,9 +4356,14 @@ body.cart-page .best-section {
     padding-top: 0 !important;
   }
 
-  /* 모바일: 모든 페이지 상단 여백 제거 */
+  /* 모바일: 다른 페이지 상단 여백 (헤더 높이만큼) */
   main {
     padding-top: 44px !important;
+  }
+
+  /* 모바일: 메인 페이지 패딩 제거 (우선순위 높음) */
+  .home-page main {
+    padding-top: 0 !important;
   }
 
   .emotion-page-section,
