@@ -21,9 +21,6 @@
         <input type="text" class="search-input" placeholder="찾으시는 향기를 검색하세요...">
         <button class="search-btn">검색</button>
     </div>
-    <div class="hamburger" onclick="toggleMenu()">
-        <span></span><span></span><span></span>
-    </div>
 </section>
 
 <section class="emotion-section">
