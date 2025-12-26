@@ -29,6 +29,11 @@ $basePrefix = $inPages ? '../' : '';
         <a href="<?php echo $basePrefix; ?>index.php" class="logo">DewScent</a>
     </div>
 
+    <!-- 모바일 햄버거 메뉴 -->
+    <div class="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </div>
+
     <!-- 오른쪽: 로그인 / 회원가입 / 마이페이지 / 로그아웃 / 장바구니(팝업) -->
     <div class="header-right">
         <a href="#" id="loginLink" onclick="openModal('loginModal'); return false;">로그인</a>
