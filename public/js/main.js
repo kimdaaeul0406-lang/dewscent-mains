@@ -8378,7 +8378,7 @@ function registerUser(name, email, password) {
           content = filters + content;
         }
 
-        body.innerHTML = `${tabs}${content}<button class="form-btn ivory" onclick="closeModal('mypageModal')">닫기</button>`;
+        body.innerHTML = `${tabs}${content}`;
 
         // 쿠폰 탭인 경우 렌더링 확인
         if (mypageCurrentTab === "coupons") {
@@ -9278,7 +9278,7 @@ function registerUser(name, email, password) {
     </div>
   `;
 
-    body.innerHTML = `${tabs}${content}<button class="form-btn ivory" onclick="closeModal('mypageModal')">닫기</button>`;
+    body.innerHTML = `${tabs}${content}`;
   }
 
   async function getUserCoupons(includeUsed = false) {
