@@ -4327,7 +4327,13 @@ body.cart-page .best-section {
     border-radius: 2px !important;
   }
 
+  /* 모바일: 검색바 옆 햄버거 숨김 */
   .hamburger-desktop {
+    display: none !important;
+  }
+
+  /* 모바일: 다른 페이지에서 검색 섹션 숨김 */
+  .search-section {
     display: none !important;
   }
 
@@ -4338,13 +4344,15 @@ body.cart-page .best-section {
     opacity: 0 !important;
   }
 
-  /* 메인 페이지에서만 검색 섹션 숨기기 + 여백 조정 */
+  /* 메인 페이지: 검색 섹션 보이기 + 여백 제거 */
   .home-page .search-section {
-    display: none !important;
+    display: flex !important;
+    padding: 0.5rem 1rem !important;
+    margin: 0 !important;
   }
 
   .home-page main {
-    padding-top: 44px !important;
+    padding-top: 0 !important;
   }
 
   .home-page .slider-section {
