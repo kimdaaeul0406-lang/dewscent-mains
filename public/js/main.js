@@ -6746,6 +6746,8 @@ if (window.location.pathname.includes("/admin/")) {
       alert("취소 요청 중 오류가 발생했습니다: " + errorMsg);
     }
   }
+  // 함수 정의 직후 전역 노출
+  window.cancelOrder = cancelOrder;
 
   // 페이지 로드 시 주문 완료 모달 표시 및 주문 저장
   document.addEventListener("DOMContentLoaded", function () {
