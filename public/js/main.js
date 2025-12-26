@@ -1155,20 +1155,20 @@ if (window.location.pathname.includes("/admin/")) {
   // 자동 슬라이드 시작
   sliderInterval = setInterval(nextSlide, 4000);
 
-  // 감정별 색상 매핑 (스켈레톤용)
+  // 감정별 색상 매핑 (스켈레톤용) - 통일 색상 #FFD6B7
   function getEmotionColor(emotionKey) {
     const colorMap = {
-      calm: "#a8d5ba", // 차분해지고 싶은 날 - 초록색
-      warm: "#FFCCBC", // 따뜻함이 필요한 순간 - 딥 오렌지 100
-      cozy: "#FFCCBC", // 따뜻함 (cozy) - 딥 오렌지 100
-      fresh: "#a8d5e2", // 상쾌하게 시작하고 싶을 때 - 연한 파란색/청록색
-      romantic: "#f5d5e2", // 설레는 마음을 담아 - 연한 핑크색
-      happy: "#f5e2a8", // 행복한 기분 - 밝은 노란색
-      energetic: "#f5a8a8", // 에너지 넘치는 - 밝은 오렌지/레드
-      sophisticated: "#a8a8d5", // 세련된 - 진한 보라/네이비
-      confident: "#d5a8a8", // 자신감 있는 - 진한 레드/버건디
+      calm: "#FFD6B7",
+      warm: "#FFD6B7",
+      cozy: "#FFD6B7",
+      fresh: "#FFD6B7",
+      romantic: "#FFD6B7",
+      happy: "#FFD6B7",
+      energetic: "#FFD6B7",
+      sophisticated: "#FFD6B7",
+      confident: "#FFD6B7",
     };
-    return colorMap[emotionKey] || "#e0e0e0"; // 기본 회색
+    return colorMap[emotionKey] || "#FFD6B7"; // 기본 색상도 동일
   }
 
   // 감정 카드 스켈레톤 생성

@@ -573,58 +573,58 @@ main.visible {
   opacity: 1;
 }
 
-/* 차분 - 세이지 */
+/* 감정 카드 색상 통일: #FFD6B7 */
 .emotion-card.calm .emotion-visual {
-  background: linear-gradient(135deg, var(--sage-lighter), var(--sage));
+  background: #FFD6B7;
 }
 
 .emotion-card.calm:hover {
-  border-color: var(--sage);
+  border-color: #FFD6B7;
 }
 
-/* 따뜻 - 따뜻한 귤색/주황색 */
+/* 따뜻 */
 .emotion-card.warm .emotion-visual {
-  background: linear-gradient(135deg, #ffccbc, #ffab91);
+  background: #FFD6B7;
 }
 
 .emotion-card.warm:hover {
-  border-color: #ffab91;
+  border-color: #FFD6B7;
 }
 
-/* 집중 - 아이보리/골드 */
+/* 집중 */
 .emotion-card.focus .emotion-visual {
-  background: linear-gradient(135deg, var(--ivory-light), var(--ivory));
+  background: #FFD6B7;
 }
 
 .emotion-card.focus:hover {
-  border-color: var(--ivory);
+  border-color: #FFD6B7;
 }
 
-/* 상쾌 - 세이지+로즈 믹스 */
+/* 상쾌 */
 .emotion-card.refresh .emotion-visual {
-  background: linear-gradient(135deg, var(--sage-bg), var(--rose-lighter));
+  background: #FFD6B7;
 }
 
 .emotion-card.refresh:hover {
-  border-color: var(--sage-lighter);
+  border-color: #FFD6B7;
 }
 
-/* 상쾌(fresh) - 미스트/아쿠아 */
+/* 상쾌(fresh) */
 .emotion-card.fresh .emotion-visual {
-  background: linear-gradient(135deg, var(--aqua), var(--mist));
+  background: #FFD6B7;
 }
 
 .emotion-card.fresh:hover {
-  border-color: var(--mist);
+  border-color: #FFD6B7;
 }
 
-/* 로맨틱 - 로즈 */
+/* 로맨틱 */
 .emotion-card.romantic .emotion-visual {
-  background: linear-gradient(135deg, var(--rose-lighter), var(--rose-light));
+  background: #FFD6B7;
 }
 
 .emotion-card.romantic:hover {
-  border-color: var(--rose);
+  border-color: #FFD6B7;
 }
 
 .emotion-title {
