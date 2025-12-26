@@ -96,16 +96,16 @@ try {
                 $user['kakao_id'] = $kakaoId;
             } else {
                 $newUserId = db()->insert(
-                    "INSERT INTO users (name, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, '', ?, ?, NOW())",
-                    [$nickname, $kakaoEmail, $kakaoId, $profileImage]
+                    "INSERT INTO users (name, username, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                    [$nickname, $nickname, $kakaoEmail, $kakaoId, $profileImage]
                 );
                 $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $kakaoEmail, 'is_admin' => 0];
             }
         } else {
             $email = 'kakao_' . $kakaoId . '@dewscent.local';
             $newUserId = db()->insert(
-                "INSERT INTO users (name, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, '', ?, ?, NOW())",
-                [$nickname, $email, $kakaoId, $profileImage]
+                "INSERT INTO users (name, username, email, password, kakao_id, profile_image, created_at) VALUES (?, ?, ?, '', ?, ?, NOW())",
+                [$nickname, $nickname, $email, $kakaoId, $profileImage]
             );
             $user = ['id' => (int)$newUserId, 'name' => $nickname, 'email' => $email, 'is_admin' => 0];
         }
