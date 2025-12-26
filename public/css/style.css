@@ -4338,9 +4338,18 @@ body.cart-page .best-section {
     opacity: 0 !important;
   }
 
-  /* 메인 페이지에서만 검색 섹션 숨기기 */
+  /* 메인 페이지에서만 검색 섹션 숨기기 + 여백 조정 */
   .home-page .search-section {
     display: none !important;
+  }
+
+  .home-page main {
+    padding-top: 44px !important;
+  }
+
+  .home-page .slider-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
 
   /* 모바일 헤더: 로고+햄버거 중앙 정렬 */
@@ -4348,8 +4357,8 @@ body.cart-page .best-section {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    padding: 12px 15px !important;
-    min-height: 50px !important;
+    padding: 10px 15px !important;
+    min-height: 44px !important;
   }
 
   .header-center {
