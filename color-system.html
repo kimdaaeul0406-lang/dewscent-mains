@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>DewScent Color System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f9f7f4;
+      padding: 60px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #5f7161;
+      font-size: 32px;
+      margin-bottom: 50px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .section {
+      margin-bottom: 50px;
+    }
+    .section-title {
+      color: #2a2a2a;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #5f7161;
+      display: inline-block;
+    }
+    .colors {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .color-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .color-box {
+      width: 120px;
+      height: 120px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 12px;
+    }
+    .color-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2a2a2a;
+      margin-bottom: 4px;
+    }
+    .color-hex {
+      font-size: 13px;
+      color: #888888;
+      font-family: monospace;
+    }
+    .color-use {
+      font-size: 11px;
+      color: #aaaaaa;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Color System</h1>
+
+    <div class="section">
+      <div class="section-title">Primary 메인 컬러</div>
+      <div class="colors">
+        <div class="color-card">
+          <div class="color-box" style="background: #5f7161;"></div>
+          <div class="color-name">Sage</div>
+          <div class="color-hex">#5F7161</div>
+          <div class="color-use">버튼, 헤더</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #7b8f73;"></div>
+          <div class="color-name">Sage Light</div>
+          <div class="color-hex">#7B8F73</div>
+          <div class="color-use">호버 상태</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #d6e2cf;"></div>
+          <div class="color-name">Sage Lighter</div>
+          <div class="color-hex">#D6E2CF</div>
+          <div class="color-use">배경, 태그</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #f3f5f1;"></div>
+          <div class="color-name">Sage BG</div>
+          <div class="color-hex">#F3F5F1</div>
+          <div class="color-use">섹션 배경</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Accent 포인트 컬러</div>
+      <div class="colors">
+        <div class="color-card">
+          <div class="color-box" style="background: #c96473;"></div>
+          <div class="color-name">Rose</div>
+          <div class="color-hex">#C96473</div>
+          <div class="color-use">할인, 강조</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #dfa0ab;"></div>
+          <div class="color-name">Rose Light</div>
+          <div class="color-hex">#DFA0AB</div>
+          <div class="color-use">포인트</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #b6a273;"></div>
+          <div class="color-name">Ivory</div>
+          <div class="color-hex">#B6A273</div>
+          <div class="color-use">골드 강조</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #94b1c4;"></div>
+          <div class="color-name">Mist</div>
+          <div class="color-hex">#94B1C4</div>
+          <div class="color-use">차분한 포인트</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Neutral 배경 & 텍스트</div>
+      <div class="colors">
+        <div class="color-card">
+          <div class="color-box" style="background: #ffffff; border: 1px solid #e8e6e2;"></div>
+          <div class="color-name">White</div>
+          <div class="color-hex">#FFFFFF</div>
+          <div class="color-use">카드 배경</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #f9f7f4;"></div>
+          <div class="color-name">Cream</div>
+          <div class="color-hex">#F9F7F4</div>
+          <div class="color-use">메인 배경</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #f3f2ef;"></div>
+          <div class="color-name">Cloud</div>
+          <div class="color-hex">#F3F2EF</div>
+          <div class="color-use">대체 배경</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #2a2a2a;"></div>
+          <div class="color-name">Dark</div>
+          <div class="color-hex">#2A2A2A</div>
+          <div class="color-use">본문 텍스트</div>
+        </div>
+        <div class="color-card">
+          <div class="color-box" style="background: #888888;"></div>
+          <div class="color-name">Light</div>
+          <div class="color-hex">#888888</div>
+          <div class="color-use">보조 텍스트</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
